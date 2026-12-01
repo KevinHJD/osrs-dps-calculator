@@ -87,6 +87,14 @@ async function hookWorkers(page: Page) {
   });
 }
 
+/** Wacht tot de app `count` antwoorden van de workers heeft gekregen en die heeft getekend. */
+async function waitForDelivered(page: Page, count: number) {
+  await page.waitForFunction((n) => window.__workers.delivered >= n, count);
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  );
+}
+
 interface Patch {
   [key: string]: unknown;
   /** Per slot een item-id, of null om het slot leeg te maken. */
@@ -355,5 +363,97 @@ test.describe('inventaris', () => {
     await expect(page.locator('.invpanel [role=status]')).toHaveText(
       'De beste items konden niet worden gezocht: testfout',
     );
+  });
+});
+
+test.describe('beste setup uit mijn bank', () => {
+  const whipInDeflect: Patch = {
+    monster: { name: 'Abyssal demon', version: 'Standard' },
+    equipment: { weapon: ID.abyssalWhip },
+    styleName: 'Deflect',
+    stance: 'Defensive',
+    potion: null,
+    prayer: null,
+  };
+
+  test('een betere aanvalsstijl is ook een voorstel', async ({ page }) => {
+    await openWith(page, whipInDeflect, { itemIds: [ID.abyssalWhip] });
+    const optim = page.locator('.optim');
+    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await expect(optim.locator('.proposal')).toContainText('Aanvalsstijl: Deflect →', {
+      timeout: 20_000,
+    });
+    await optim.getByRole('button', { name: 'Overnemen' }).click();
+    await expect(page.locator('.hero h2')).toHaveText('Abyssal whip');
+    await expect(page.locator('.hero .vs')).not.toContainText('Deflect');
+  });
+
+  test('een betere dart in de blowpipe is ook een voorstel', async ({ page }) => {
+    // Ranged 75 voor de blowpipe; anders doet hij in de optimizer niet mee.
+    await openWith(
+      page,
+      {
+        equipment: { weapon: ID.toxicBlowpipe, ammo: null },
+        dartId: ID.adamantDart,
+        skills: { ranged: 99 },
+      },
+      { itemIds: [ID.toxicBlowpipe, ID.dragonDart] },
+    );
+    const optim = page.locator('.optim');
+    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await expect(optim.locator('.proposal')).toContainText('Dart: Adamant dart → Dragon dart', {
+      timeout: 20_000,
+    });
+    await optim.getByRole('button', { name: 'Overnemen' }).click();
+    await expect(page.getByLabel('Dart in de blowpipe')).toHaveValue(String(ID.dragonDart));
+  });
+
+  test('het voorstel verdwijnt als je setup of monster verandert', async ({ page }) => {
+    await hookWorkers(page);
+    await openWith(page, whipInDeflect, { itemIds: [ID.abyssalWhip] });
+    const optim = page.locator('.optim');
+    const search = page.getByRole('combobox', { name: 'Zoek een monster' });
+
+    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await expect(optim.locator('.proposal')).toBeVisible({ timeout: 20_000 });
+    await search.fill('Vorkath');
+    await search.press('Enter');
+    await expect(page.locator('.hero .vs b').first()).toHaveText('Vorkath');
+    await expect(optim.locator('.proposal')).toHaveCount(0);
+
+    // Ook als het monster verandert terwijl er nog wordt gezocht.
+    await page.evaluate(() => window.__workers.hold.add('optimize'));
+    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await search.fill('Abyssal demon');
+    await search.press('Enter');
+    await expect(page.locator('.hero .vs b').first()).toHaveText('Abyssal demon');
+    const delivered = await page.evaluate(() => window.__workers.delivered);
+    await page.evaluate(() => {
+      window.__workers.hold.clear();
+      window.__workers.release();
+    });
+    await waitForDelivered(page, delivered + 1);
+    await expect(optim.locator('.proposal')).toHaveCount(0);
+  });
+
+  test('zegt het als je bank geen wapen voor de vechtstijl heeft', async ({ page }) => {
+    await hookWorkers(page);
+    await openWith(page, {}, { itemIds: [ID.runeCrossbow] });
+    // De rekenkern meldt dit met noWeaponForStyle; hier zetten we dat zelf in het antwoord.
+    await page.evaluate(() => {
+      window.__workers.edit = (request, response) => {
+        if (request.kind === 'optimize' && response.optimized) {
+          response.optimized.noWeaponForStyle = true;
+        }
+      };
+    });
+    const optim = page.locator('.optim');
+    await optim.getByLabel('Vechtstijl').selectOption('melee');
+    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await expect(optim.locator('.proposal')).toContainText(
+      'Je bank heeft geen wapen voor deze vechtstijl.',
+      { timeout: 20_000 },
+    );
+    await expect(optim.locator('.proposal')).not.toContainText('al de beste');
   });
 });
