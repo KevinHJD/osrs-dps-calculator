@@ -368,3 +368,18 @@ test.describe('na een plaatje dat niet laadt, toont dezelfde plek het volgende p
     await expect(fighter.locator('image[href*="Bronze_sq_shield"]')).toHaveCount(1);
   });
 });
+
+test('op een telefoon van 320 px breed schuift de pagina niet opzij', async ({ page }) => {
+  // 360 px test het project "smalle telefoon" (app.spec.ts); dit is het smalste gangbare scherm.
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  // Wat van de tabel Equipment Stats niet past, schuift binnen de tabel opzij, ook met het
+  // toetsenbord.
+  const stats = page.getByRole('region', { name: 'Equipment Stats' });
+  await expect(stats).toHaveAttribute('tabindex', '0');
+  await expect(stats.locator('table.stats')).toBeVisible();
+});

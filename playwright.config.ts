@@ -29,5 +29,10 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } },
     },
     { name: 'telefoon', use: { ...devices['Pixel 7'] } },
+    // Smalle telefoon (360 px breed), waar eerder de tabel Equipment Stats buiten beeld liep.
+    {
+      name: 'smalle telefoon',
+      use: { ...devices['Pixel 7'], viewport: { width: 360, height: 780 } },
+    },
   ],
 });

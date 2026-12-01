@@ -635,6 +635,15 @@ button.link {
   font-weight: 600;
 }
 
+/* Smalle telefoon: minder ruimte tussen de kolommen, zodat de tabel bij 360 px nog past. Wat dan nog
+   te breed is, schuift opzij binnen .tablewrap. */
+@media (max-width: 400px) {
+  .stats th,
+  .stats td {
+    padding: 5px 2px;
+  }
+}
+
 /* Perkamenten kaarten */
 .card {
   background: var(--parch);
@@ -1407,6 +1416,12 @@ button.act:disabled {
 .tablewrap {
   overflow-x: auto;
   margin-top: 10px;
+}
+
+/* Een tabel die je met het toetsenbord opzij kunt schuiven (Equipment Stats). */
+.tablewrap:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
 }
 
 .compare {
