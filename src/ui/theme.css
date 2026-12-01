@@ -1711,3 +1711,132 @@ button.act:disabled {
   border-radius: 4px;
   padding: 6px 8px;
 }
+
+/* Keuze voor de opmaak (Weergave in de kop) */
+.layoutswitch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.layoutswitch button,
+.tabbar button {
+  min-height: 36px;
+  padding: 0 12px;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--inset);
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 0 0 1px var(--hl);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.layoutswitch button[aria-pressed='true'],
+.tabbar button[aria-pressed='true'] {
+  color: var(--yellow);
+  background: #6b4a1c;
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+
+.tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.dock {
+  grid-area: dock;
+  display: grid;
+  gap: 14px;
+}
+
+/* De kaarten hebben elk een eigen plek in het raster; binnen de onderste balk niet. */
+.dock > * {
+  grid-area: auto;
+}
+
+.dock .tabbar {
+  margin: 0;
+  padding: 6px;
+  background: var(--stone);
+  border: 3px solid var(--edge);
+  border-radius: 6px;
+}
+
+@media (min-width: 901px) {
+  /* Horizontaal: monster, speler en gear naast elkaar, de uitkomsten in drie kolommen eronder. */
+  [data-layout='horizontaal'] .wrap {
+    max-width: 1560px;
+  }
+
+  [data-layout='horizontaal'] .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'ctl ctl ctl'
+      'hero hero ttk'
+      'rank rank upg'
+      'loadouts bank steps';
+  }
+
+  /* Zonder kill-tijdkaart (bijv. bij oneindig HP) krijgt de uitkomst de hele breedte. */
+  [data-layout='horizontaal'] .grid:not(:has(> .ttk)) {
+    grid-template-areas:
+      'ctl ctl ctl'
+      'hero hero hero'
+      'rank rank upg'
+      'loadouts bank steps';
+  }
+
+  [data-layout='horizontaal'] .ctl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 28px;
+    align-items: start;
+  }
+
+  [data-layout='horizontaal'] .ctl > fieldset {
+    margin: 0;
+  }
+
+  /* Verticaal: één kolom, de uitkomst bovenaan. */
+  [data-layout='verticaal'] .wrap {
+    max-width: 860px;
+  }
+
+  [data-layout='verticaal'] .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hero' 'ctl' 'ttk' 'upg' 'rank' 'loadouts' 'bank' 'steps';
+  }
+
+  /* Spelclient: groot beeld links, een zijpaneel met tabbladen rechts, onderin de rest. */
+  [data-layout='client'] .wrap {
+    max-width: 1440px;
+  }
+
+  [data-layout='client'] .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 410px);
+    grid-template-areas: 'hero ctl' 'dock ctl';
+  }
+
+  [data-layout='client'] .ctl {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  [data-layout='client'] .grid {
+    grid-template-areas: 'hero' 'ctl' 'dock';
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { calculate } from './engine';
 import { useGameData } from './data/gameData';
 import { GameDataProvider } from './data/GameDataProvider';
@@ -10,7 +10,10 @@ import {
   useSetupStore,
   type Setup,
 } from './state/setup';
+import { useLayoutStore } from './state/layout';
 import { DataFooter } from './ui/components/DataFooter';
+import { LayoutSwitch } from './ui/components/LayoutSwitch';
+import { Tabs } from './ui/components/Tabs';
 import { BankCard } from './ui/features/BankCard';
 import { LoadoutsCard } from './ui/features/LoadoutsCard';
 import { GearPanel } from './ui/features/GearPanel';
@@ -23,11 +26,46 @@ import { ResultCard } from './ui/features/ResultCard';
 import { StepsCard } from './ui/features/StepsCard';
 import { UpgradeCard } from './ui/features/UpgradeCard';
 
+type SideTab = 'monster' | 'speler' | 'gear';
+type DockTab = 'ttk' | 'upg' | 'rank' | 'loadouts' | 'bank' | 'steps';
+
+const SIDE_TABS: { id: SideTab; label: string }[] = [
+  { id: 'monster', label: 'Monster' },
+  { id: 'speler', label: 'Speler' },
+  { id: 'gear', label: 'Gear' },
+];
+
+const DOCK_TABS: { id: DockTab; label: string }[] = [
+  { id: 'rank', label: 'Ranglijst' },
+  { id: 'upg', label: 'Upgrades' },
+  { id: 'ttk', label: 'Kill-tijd' },
+  { id: 'loadouts', label: 'Loadouts' },
+  { id: 'bank', label: 'Mijn bank' },
+  { id: 'steps', label: 'Berekening' },
+];
+
 function CalculatorView({ setup }: { setup: Setup }) {
   const data = useGameData();
+  const layout = useLayoutStore((state) => state.layout);
+  const [side, setSide] = useState<SideTab>('gear');
+  const [dock, setDock] = useState<DockTab>('rank');
   const player = useMemo(() => resolvePlayer(setup, data), [setup, data]);
   const encounter = useMemo(() => resolveEncounter(setup, data), [setup, data]);
   const result = useMemo(() => calculate(player, encounter), [player, encounter]);
+  // In de spelclient-opmaak staat steeds één onderdeel open (zijpaneel en onderste balk).
+  const tabbed = layout === 'client';
+  const show = (tab: DockTab) => !tabbed || dock === tab;
+
+  const cards = (
+    <>
+      {show('ttk') && <KillTimeCard player={player} encounter={encounter} result={result} />}
+      {show('upg') && <UpgradeCard player={player} encounter={encounter} />}
+      {show('rank') && <RankingCard player={player} encounter={encounter} />}
+      {show('loadouts') && <LoadoutsCard encounter={encounter} />}
+      {show('bank') && <BankCard />}
+      {show('steps') && <StepsCard steps={result.steps} />}
+    </>
+  );
 
   return (
     <>
@@ -35,17 +73,20 @@ function CalculatorView({ setup }: { setup: Setup }) {
       <main className="band">
         <div className="wrap grid">
           <form className="panel ctl" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
-            <MonsterPanel encounter={encounter} />
-            <PlayerPanel player={player} />
-            <GearPanel player={player} encounter={encounter} />
+            {tabbed && <Tabs label="Bediening" items={SIDE_TABS} value={side} onChange={setSide} />}
+            {(!tabbed || side === 'monster') && <MonsterPanel encounter={encounter} />}
+            {(!tabbed || side === 'speler') && <PlayerPanel player={player} />}
+            {(!tabbed || side === 'gear') && <GearPanel player={player} encounter={encounter} />}
           </form>
           <ResultCard player={player} encounter={encounter} result={result} />
-          <KillTimeCard player={player} encounter={encounter} result={result} />
-          <UpgradeCard player={player} encounter={encounter} />
-          <RankingCard player={player} encounter={encounter} />
-          <LoadoutsCard encounter={encounter} />
-          <BankCard />
-          <StepsCard steps={result.steps} />
+          {tabbed ? (
+            <section className="dock" aria-label="Meer onderdelen">
+              <Tabs label="Onderdelen" items={DOCK_TABS} value={dock} onChange={setDock} />
+              {cards}
+            </section>
+          ) : (
+            cards
+          )}
         </div>
       </main>
     </>
@@ -70,6 +111,11 @@ function Calculator() {
 }
 
 export function App() {
+  const layout = useLayoutStore((state) => state.layout);
+  useEffect(() => {
+    // Op het hele document, zodat kop, inhoud en voet dezelfde breedte krijgen.
+    document.documentElement.dataset.layout = layout;
+  }, [layout]);
   return (
     <>
       <header className="band top">
@@ -80,6 +126,7 @@ export function App() {
             mee, met dezelfde rekenkern als de OSRS Wiki. De ranglijst laat zien welk wapen het
             snelst is.
           </p>
+          <LayoutSwitch />
         </div>
       </header>
       <GameDataProvider
