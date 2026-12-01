@@ -1,5 +1,6 @@
 import type { EquipmentPiece } from './equipment';
 import type { CombatStyle } from './player';
+import type { Spell } from './spell';
 
 /** Eén tussenstap van de berekening, voor de toelichting in de app. */
 export interface CalcStep {
@@ -71,6 +72,8 @@ export interface RankingRow {
   ammo: EquipmentPiece | null;
   /** Aanvalsstijl waarmee deze regel is berekend (de beste van het wapen). */
   style: CombatStyle;
+  /** Spell bij autocast (de gekozen spell, of de sterkste standaard-spell); anders null. */
+  spell: Spell | null;
   result: CalcResult;
   /** Gecombineerde level-eisen van wapen en ammo (leeg als ze niet zijn meegegeven). */
   requirements: { skill: string; level: number }[];

@@ -94,12 +94,16 @@ export function optimizeGear(
       player = {
         ...player,
         style: bestWeapon.style,
+        // Bij autocast hoort de spell bij het wapen (gekozen of de sterkste standaard-spell).
+        spell: bestWeapon.spell,
         blowpipeDartId: blowpipe ? (bestWeapon.ammo?.id ?? null) : player.blowpipeDartId,
         equipment: {
           ...player.equipment,
           weapon: bestWeapon.weapon,
           ...(bestWeapon.weapon.isTwoHanded ? { shield: null } : {}),
-          ...(!blowpipe && bestWeapon.ammo ? { ammo: bestWeapon.ammo } : {}),
+          // Munitie hoort bij het wapen; gebruikt het wapen geen munitie (darts, blowpipe, melee,
+          // magic), dan gaat een restje van een eerder geprobeerd wapen eruit.
+          ammo: weaponUsesAmmo(bestWeapon.weapon) ? bestWeapon.ammo : null,
         },
       };
       dps = dpsOf(player, encounter);
@@ -120,8 +124,11 @@ export function optimizeGear(
         const trial = { ...player, equipment: { ...player.equipment, [slot]: item } };
         const trialDps = dpsOf(trial, encounter);
         // Bij gelijke DPS wint het item met de betere bonussen (zie bonusScore).
+        // Alleen tussen twee items: een leeg slot vullen met iets wat niets doet, is ruis.
         const tie =
           keys !== null &&
+          item !== null &&
+          bestItem !== null &&
           Math.abs(trialDps - dps) <= 1e-9 &&
           bonusScore(item, keys) > bonusScore(bestItem, keys);
         if (trialDps > dps + 1e-9 || tie) {

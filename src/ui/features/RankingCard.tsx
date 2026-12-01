@@ -215,7 +215,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
             rankStyle === 'ranged'
               ? (a?.name ?? 'geen ammo nodig')
               : casts
-                ? `${player.spell?.name ?? 'spell'} (autocast)`
+                ? `${row.spellName ?? player.spell?.name ?? 'spell'} (autocast)`
                 : rankStyle === 'magic'
                   ? 'ingebouwde spell'
                   : `stijl ${row.styleName}`;
@@ -230,6 +230,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
                     ...s,
                     styleName: row.styleName,
                     stance: row.stance as typeof s.stance,
+                    spellName: casts ? (row.spellName ?? s.spellName) : s.spellName,
                     equipment: {
                       ...s.equipment,
                       weapon: w.id,
