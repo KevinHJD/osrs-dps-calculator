@@ -24,7 +24,8 @@
     "sync-recipes": "tsx scripts/sync-recipes.ts",
     "sync-quests": "tsx scripts/sync-quests.ts",
     "engine-items": "tsx scripts/engine-items.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "sync-banked": "tsx scripts/sync-banked.ts"
   },
   "dependencies": {
     "d3-array": "^3.2.5",
