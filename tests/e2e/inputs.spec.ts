@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import type { Setup } from '../../src/state/setup';
 
@@ -204,5 +205,97 @@ test.describe('hiscores', () => {
     await expect(others).toHaveText('Uit de hiscores, voor de level-eisen: Slayer 50');
     expect((await stored(page)).otherLevels).toEqual({ slayer: 50 });
     expect((await stored(page)).skills.atk).toBe(60);
+  });
+});
+
+test.describe('monster zoeken', () => {
+  const chosen = (page: Page) => page.locator('.hero .vs b').first();
+
+  test('met de pijltjestoetsen een monster kiezen', async ({ page }) => {
+    await open(page);
+    const search = page.getByRole('combobox', { name: 'Zoek een monster' });
+    const list = page.getByRole('listbox');
+    const options = list.getByRole('option');
+    await search.focus();
+    await page.keyboard.type('Skeleton');
+    await expect(list).toBeVisible();
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    await expect(search).not.toHaveAttribute('aria-activedescendant');
+
+    await page.keyboard.press('ArrowDown');
+    await expect(search).toHaveAttribute('aria-activedescendant', 'monster-option-0');
+    await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    await expect(search).toHaveAttribute('aria-activedescendant', 'monster-option-1');
+    await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(options.nth(0)).toHaveAttribute('aria-selected', 'false');
+    // Omhoog vanaf de eerste optie gaat naar de laatste.
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(options.last()).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+
+    const name = (await options.nth(1).textContent())?.replace(/ · \d+ versies$/, '') ?? '';
+    await page.keyboard.press('Enter');
+    await expect(chosen(page)).toHaveText(name);
+    await expect(list).toBeHidden();
+    await expect(search).toHaveValue('');
+    await expect(search).toBeFocused();
+  });
+
+  test('Enter kiest de naam die je precies typt', async ({ page }) => {
+    await open(page);
+    // Zonder leestekens zijn deze namen gelijk aan een andere naam die eerder in het alfabet staat.
+    await chooseMonster(page, 'Skeleton Mage');
+    await chooseMonster(page, 'Mummy (Ancient Pyramid)');
+    await chooseMonster(page, 'Skeleton (mage)');
+  });
+
+  test('Escape sluit de lijst, Tab ook; klikken werkt nog', async ({ page }) => {
+    await open(page);
+    const search = page.getByRole('combobox', { name: 'Zoek een monster' });
+    const list = page.getByRole('listbox');
+    await search.fill('Vork');
+    await expect(list).toBeVisible();
+    await search.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await expect(search).toHaveValue('Vork');
+    await expect(search).toBeFocused();
+    // Pijltje omlaag opent de lijst weer; nog een Escape sluit hem, de tweede maakt het veld leeg.
+    await search.press('ArrowDown');
+    await expect(list).toBeVisible();
+    await search.press('Escape');
+    await search.press('Escape');
+    await expect(search).toHaveValue('');
+
+    // Tab gaat naar het volgende veld en sluit de lijst meteen (de focus gaat niet de lijst in).
+    await search.fill('Vork');
+    await expect(list).toBeVisible();
+    await search.press('Tab');
+    await expect(list).toBeHidden();
+    await expect(search).not.toBeFocused();
+
+    await search.fill('Zulr');
+    await list.getByRole('option', { name: /^Zulrah/ }).click();
+    await expect(chosen(page)).toHaveText('Zulrah');
+  });
+
+  test('de open lijst is toegankelijk volgens axe', async ({ page }) => {
+    await open(page);
+    const search = page.getByRole('combobox', { name: 'Zoek een monster' });
+    await search.fill('Skeleton');
+    await search.press('ArrowDown');
+    const list = page.getByRole('listbox');
+    await expect(list).toBeVisible();
+    const results = await new AxeBuilder({ page })
+      .include('.combo')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(results.violations.map((v) => `${v.id} (${v.impact})`)).toEqual([]);
+    await expect(list).toHaveAccessibleName('Gevonden monsters');
   });
 });

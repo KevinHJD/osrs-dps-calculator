@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   hasInfiniteHp,
   hasToaPathLevel,
@@ -21,17 +21,31 @@ import { searchByName } from '../labels';
  */
 const PARTY_MAX: Record<Raid, number> = { tob: 5, toa: 8, cox: 100 };
 
+const LISTBOX_ID = 'monster-options';
+const optionId = (index: number) => `monster-option-${index}`;
+
 /** Monster kiezen met zoekfunctie, versie of fase, stats en de raid-instellingen. */
 export function MonsterPanel({ encounter }: { encounter: Encounter }) {
   const data = useGameData();
   const setup = useSetup();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  // De optie die je met de pijltjestoetsen hebt gekozen; -1 als er geen is.
+  const [active, setActive] = useState(-1);
+  const listRef = useRef<HTMLUListElement>(null);
   const names = useMemo(
     () => [...data.monstersByName.keys()].sort((a, b) => a.localeCompare(b, 'en')),
     [data],
   );
   const results = useMemo(() => searchByName(names, query, (n) => n).slice(0, 30), [names, query]);
+  const shown = open && query !== '' && results.length > 0;
+  const activeName = shown ? results[active] : undefined;
+
+  // Houd de actieve optie in beeld als de lijst moet scrollen.
+  useEffect(() => {
+    if (!shown || active < 0) return;
+    listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' });
+  }, [shown, active]);
 
   const monster = encounter.monster;
   const versions = data.monstersByName.get(monster.name) ?? [monster];
@@ -42,11 +56,40 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
   const infinite = hasInfiniteHp(monster);
   const d = stats.defensive;
 
+  const close = () => {
+    setOpen(false);
+    setActive(-1);
+  };
+
   const choose = (name: string) => {
     const first = data.monstersByName.get(name)?.[0];
     updateSetup((s) => ({ ...s, monster: { name, version: first?.version ?? '' }, phase: null }));
     setQuery('');
-    setOpen(false);
+    close();
+  };
+
+  /** Toetsen in het zoekveld, zoals bij een keuzelijst: pijltjes, Enter en Escape. */
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (query === '' || results.length === 0) return;
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      const first = step > 0 ? 0 : results.length - 1;
+      setOpen(true);
+      setActive(shown && active >= 0 ? (active + step + results.length) % results.length : first);
+    } else if (e.key === 'Enter') {
+      // De gekozen optie, anders de beste treffer (een naam die precies overeenkomt staat bovenaan).
+      const name = activeName ?? (query.trim() ? results[0] : undefined);
+      if (name) {
+        e.preventDefault();
+        choose(name);
+      }
+    } else if (e.key === 'Escape' && (shown || query)) {
+      // Eerst de lijst dicht, daarna het zoekveld leeg.
+      e.preventDefault();
+      if (shown) close();
+      else setQuery('');
+    }
   };
 
   return (
@@ -63,35 +106,43 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
           placeholder={`${monster.name} — zoek een ander monster`}
           autoComplete="off"
           role="combobox"
-          aria-expanded={open && results.length > 0}
-          aria-controls="monster-options"
+          aria-autocomplete="list"
+          aria-expanded={shown}
+          aria-controls={LISTBOX_ID}
+          aria-activedescendant={activeName === undefined ? undefined : optionId(active)}
           onChange={(e) => {
             setQuery(e.target.value);
             setOpen(true);
+            setActive(-1);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && results[0]) {
-              e.preventDefault();
-              choose(results[0]);
-            }
-          }}
+          onBlur={close}
+          onKeyDown={onKeyDown}
         />
-        {open && query && results.length > 0 && (
-          <ul className="options" id="monster-options" role="listbox">
-            {results.map((name) => (
-              <li key={name} role="option" aria-selected={name === monster.name}>
-                <button
-                  type="button"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => choose(name)}
-                >
-                  {name}
-                  {(data.monstersByName.get(name)?.length ?? 0) > 1 && (
-                    <small> · {data.monstersByName.get(name)?.length} versies</small>
-                  )}
-                </button>
+        {shown && (
+          // De opties zelf krijgen geen focus: je kiest met de pijltjes in het zoekveld, of klikt.
+          // Een klik in de lijst houdt de focus in het zoekveld, zodat de lijst tot de klik open blijft.
+          <ul
+            ref={listRef}
+            className="options"
+            id={LISTBOX_ID}
+            role="listbox"
+            aria-label="Gevonden monsters"
+            tabIndex={-1}
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            {results.map((name, index) => (
+              <li
+                key={name}
+                id={optionId(index)}
+                role="option"
+                aria-selected={index === active}
+                onClick={() => choose(name)}
+              >
+                {name}
+                {(data.monstersByName.get(name)?.length ?? 0) > 1 && (
+                  <small> · {data.monstersByName.get(name)?.length} versies</small>
+                )}
               </li>
             ))}
           </ul>

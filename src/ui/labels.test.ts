@@ -50,6 +50,19 @@ describe('labels en zoeken', () => {
     expect(found('black d’hide body')[0]).toBe("Black d'hide body");
   });
 
+  it('zet de naam die precies overeenkomt bovenaan', () => {
+    const names = ['Mummy (Ancient Pyramid sarcophagus)', 'Mummy (Ancient Pyramid)'];
+    expect(searchByName(names, 'mummy (ancient pyramid)', (n) => n)[0]).toBe(
+      'Mummy (Ancient Pyramid)',
+    );
+    expect(searchByName(['Skeleton (mage)', 'Skeleton Mage'], ' skeleton  MAGE', (n) => n)).toEqual(
+      ['Skeleton Mage', 'Skeleton (mage)'],
+    );
+    expect(searchByName(['Skeleton (mage)', 'Skeleton Mage'], 'Skeleton (mage)', (n) => n)).toEqual(
+      ['Skeleton (mage)', 'Skeleton Mage'],
+    );
+  });
+
   it('maakt wiki-adressen met underscores', () => {
     expect(wikiImage("Ava's assembler.png")).toBe(
       "https://oldschool.runescape.wiki/images/Ava's_assembler.png",

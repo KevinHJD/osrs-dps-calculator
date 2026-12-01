@@ -97,7 +97,14 @@ export const normalize = (text: string): string =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-/** Zoekt op naam: eerst wat met de zoekterm begint, dan woorden die ermee beginnen, dan de rest. */
+/** Kleine letters en enkele spaties, om een naam precies te vergelijken. */
+const exactKey = (text: string): string => text.trim().replace(/\s+/g, ' ').toLowerCase();
+
+/**
+ * Zoekt op naam: eerst de naam die precies overeenkomt (op hoofdletters na), dan wat met de zoekterm
+ * begint, dan woorden die ermee beginnen, dan de rest. Zo staat "Skeleton Mage" boven
+ * "Skeleton (mage)", al zijn ze zonder leestekens gelijk.
+ */
 export function searchByName<T>(
   items: readonly T[],
   query: string,
@@ -105,10 +112,17 @@ export function searchByName<T>(
 ): T[] {
   const q = normalize(query);
   if (!q) return [...items];
+  const exact = exactKey(query);
+  const rank = (raw: string): number => {
+    const n = normalize(raw);
+    if (n === q && exactKey(raw) === exact) return 0;
+    if (n.startsWith(q)) return 1;
+    if (n.includes(` ${q}`)) return 2;
+    return n.includes(q) ? 3 : -1;
+  };
   const scored: [T, number][] = [];
   for (const item of items) {
-    const n = normalize(name(item));
-    const score = n.startsWith(q) ? 0 : n.includes(` ${q}`) ? 1 : n.includes(q) ? 2 : -1;
+    const score = rank(name(item));
     if (score >= 0) scored.push([item, score]);
   }
   return scored.sort((a, b) => a[1] - b[1]).map(([item]) => item);
