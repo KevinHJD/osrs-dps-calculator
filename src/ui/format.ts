@@ -30,3 +30,24 @@ export const formatInteger = (value: number): string => integerFormat.format(val
 
 /** "2026-12-01T11:14:57Z" → "1 december 2026" */
 export const formatDate = (iso: string): string => dateFormat.format(new Date(iso));
+
+/** Getal met een vast aantal decimalen: (2,4567; 2) → "2,46" */
+export const formatNumber = (value: number, decimals: number): string =>
+  new Intl.NumberFormat(LOCALE, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
+
+/** Bonus met teken, zoals in het Equipment Stats-scherm: 12 → "+12", −3 → "−3" */
+export const formatBonus = (value: number): string =>
+  value < 0 ? `−${formatInteger(-value)}` : `+${formatInteger(value)}`;
+
+/** Tijd als m:ss (of u:mm:ss vanaf een uur): 83,4 → "1:23" */
+export function formatClock(seconds: number | null): string {
+  if (seconds === null || !Number.isFinite(seconds)) return '—';
+  const total = Math.round(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const rest = String(total % 60).padStart(2, '0');
+  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
+}
