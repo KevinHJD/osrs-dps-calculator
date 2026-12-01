@@ -115,11 +115,23 @@ export function BankCard() {
         <>
           {bankMode === 'runelite' && (
             <>
+              <ol className="info banksteps">
+                <li>
+                  Installeer in RuneLite de plugin <b>Bank Memory</b> (moersleutel →{' '}
+                  <i>Plugin Hub</i>).
+                </li>
+                <li>Open in het spel één keer je bank; de plugin onthoudt wat erin zit.</li>
+                <li>
+                  Klik in de zijbalk van RuneLite op Bank Memory, klik met de rechtermuisknop in de
+                  lijst en kies <i>Copy item data to clipboard</i>.
+                </li>
+                <li>
+                  Plak het hieronder (Ctrl+V) en klik op <b>Importeren</b>.
+                </li>
+              </ol>
               <p className="info">
-                Plak je bank uit RuneLite: plugin <b>Bank Memory</b> → rechtermuisklik op je bank →{' '}
-                <i>Copy item data to clipboard</i>. Een lijst met itemnamen (één per regel) werkt
-                ook. Alleen uitrusting telt; de rest wordt overgeslagen. De bank blijft in deze
-                browser bewaard.
+                Een lijst met itemnamen (één per regel) werkt ook. Alleen uitrusting telt; de rest
+                wordt overgeslagen. De bank blijft in deze browser bewaard.
               </p>
               <label className="sr" htmlFor="bank-text">
                 Bank plakken
