@@ -139,4 +139,13 @@ describe('upgrade-advies', { timeout: 30_000 }, () => {
     expect(darts?.current?.name).toBe('Amethyst dart');
     expect(darts?.options[0]?.item.name).toMatch(/ dart$/);
   });
+
+  it('noemt de dart in de blowpipe ook als die niet tussen de items staat (je bank)', () => {
+    const s = scenario('Elite void + Toxic blowpipe + Amethyst dart');
+    const bank = equipment.filter((item) => item.name === 'Dragon dart');
+    const advice = upgradeAdvice(buildPlayer(s), buildEncounter(s), bank);
+    const darts = advice.slots.find((entry) => entry.slot === 'ammo');
+    expect(darts?.current?.name).toBe('Amethyst dart');
+    expect(darts?.options.map((option) => option.item.name)).toEqual(['Dragon dart']);
+  });
 });

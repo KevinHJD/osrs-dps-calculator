@@ -179,9 +179,12 @@ function slotUpgrades(
       .filter((option) => option.gain > EPSILON)
       .sort((a, b) => b.gain - a.gain || a.item.name.localeCompare(b.item.name))
       .slice(0, perSlot);
+    // De dart in de blowpipe staat niet per se tussen de items (bijv. niet in je bank).
     const current =
       slot === 'ammo' && isBlowpipe(weapon)
-        ? (usable.find((item) => item.id === player.blowpipeDartId) ?? null)
+        ? player.blowpipeDartId === null
+          ? null
+          : registeredItem(player.blowpipeDartId)
         : player.equipment[slot];
     if (options.length > 0) result.push({ slot, current, options });
   }
