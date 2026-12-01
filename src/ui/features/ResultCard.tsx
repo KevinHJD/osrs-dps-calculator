@@ -9,6 +9,8 @@ import {
   type Player,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
+import { useSetup } from '../../state/setup';
+import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
 import { itemLabel, skillLabel } from '../labels';
@@ -51,6 +53,7 @@ export function ResultCard({
   result: CalcResult;
 }) {
   const data = useGameData();
+  const setup = useSetup();
   const { weapon, ammo } = player.equipment;
   const blowpipe = weapon !== null && /blowpipe/i.test(weapon.name);
   const second = blowpipe ? (data.itemsById.get(player.blowpipeDartId ?? -1) ?? null) : ammo;
@@ -64,6 +67,7 @@ export function ResultCard({
   const missing = missingRequirements(
     combinedRequirements([weapon?.id, second?.id], data.requirements),
     player.skills,
+    setup.otherLevels,
   );
   const levelText = attackLevelText(player);
 
@@ -93,11 +97,12 @@ export function ResultCard({
 
   return (
     <section className="card hero" aria-label="Uitkomst">
+      <BattleScene player={player} encounter={encounter} result={result} />
       <Hitsplat value={result.maxHit} />
       <div>
         <h2>
           {weapon ? itemLabel(weapon) : 'Zonder wapen'}
-          {second && ` + ${second.name}`}
+          {player.spell ? ` + ${player.spell.name}` : second && ` + ${second.name}`}
         </h2>
         <p className="vs">
           Tegen <b>{encounter.monster.name}</b>
