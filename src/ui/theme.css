@@ -951,9 +951,48 @@ button.link {
   font-size: 14px;
 }
 
-/* Smalle uitkomstbalk op een telefoon */
+/* Uitkomstbalk: loopt bovenaan mee zodra de cijfers van de uitkomst uit beeld zijn (overal). */
 .mini {
   display: none;
+}
+
+.mini.show {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  justify-content: center;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  background: var(--redd);
+  color: #fff;
+  font:
+    600 15px Inter,
+    sans-serif;
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--edge);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  animation: slidein 0.18s ease-out;
+}
+
+.mini b {
+  color: var(--yellow);
+}
+
+.mini .wpn {
+  color: #f3d9c4;
+  font-weight: 500;
+}
+
+@keyframes slidein {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -962,25 +1001,14 @@ button.link {
     grid-template-areas: 'hero' 'ctl' 'ttk' 'upg' 'rank' 'loadouts' 'bank' 'steps';
   }
 
-  .mini {
-    display: flex;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    justify-content: center;
-    gap: 6px 14px;
-    flex-wrap: wrap;
-    background: var(--redd);
-    color: #fff;
-    font:
-      600 14px Inter,
-      sans-serif;
-    padding: 8px 12px;
-    border-bottom: 2px solid var(--edge);
+  .mini .wpn {
+    display: none;
   }
+}
 
-  .mini b {
-    color: var(--yellow);
+@media (prefers-reduced-motion: reduce) {
+  .mini.show {
+    animation: none;
   }
 }
 
@@ -1838,8 +1866,8 @@ button.act:disabled {
 
   [data-layout='client'] .ctl {
     position: sticky;
-    top: 12px;
-    max-height: calc(100vh - 24px);
+    top: 52px;
+    max-height: calc(100vh - 64px);
     overflow: auto;
   }
 }

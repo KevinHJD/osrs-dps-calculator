@@ -26,6 +26,7 @@ import { RankingCard } from './ui/features/RankingCard';
 import { ResultCard } from './ui/features/ResultCard';
 import { StepsCard } from './ui/features/StepsCard';
 import { UpgradeCard } from './ui/features/UpgradeCard';
+import { setupTitle } from './ui/title';
 
 type SideTab = 'inventaris' | 'gear' | 'speler' | 'monster';
 type DockTab = 'ttk' | 'upg' | 'rank' | 'loadouts' | 'bank' | 'steps';
@@ -71,7 +72,7 @@ function CalculatorView({ setup }: { setup: Setup }) {
 
   return (
     <>
-      <MiniBar result={result} encounter={encounter} />
+      <MiniBar title={setupTitle(player, data)} result={result} encounter={encounter} />
       <main className="band">
         <div className="wrap grid">
           <form className="panel ctl" autoComplete="off" onSubmit={(e) => e.preventDefault()}>

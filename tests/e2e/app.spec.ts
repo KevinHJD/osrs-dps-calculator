@@ -139,6 +139,14 @@ test('weergaves verschillen ook in een smal venster', async ({ page }) => {
   await expect(page.locator('.layouttip')).toBeVisible();
 });
 
+test('de uitkomstbalk loopt mee zodra de cijfers uit beeld zijn', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.mini.show')).toHaveCount(0);
+  await page.locator('.steps').scrollIntoViewIfNeeded();
+  await expect(page.locator('.mini.show')).toBeVisible();
+  await expect(page.locator('.mini.show')).toContainText('DPS');
+});
+
 test('toegankelijkheid: geen ernstige problemen volgens axe', async ({ page }) => {
   await open(page);
   await expect(page.locator('.rank ol li').nth(5)).toBeVisible({ timeout: 20_000 });
