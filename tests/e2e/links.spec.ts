@@ -232,6 +232,32 @@ test('twee tabbladen delen loadouts, bank en inventaris, maar niet de instelling
   await expect(monsterShown(b)).toHaveText(start ?? '');
 });
 
+test('start de berekening op de achtergrond niet, dan melden de kaarten dat', async ({
+  page,
+  context,
+}) => {
+  let requests = 0;
+  await context.route(/\/assets\/ranking\.worker-[^/]*\.js$/, (route) => {
+    requests++;
+    return route.fulfill({ status: 404, contentType: 'text/plain', body: 'Niet gevonden' });
+  });
+  await open(page);
+  const failed = 'kon niet worden berekend: de berekening op de achtergrond kon niet starten';
+  await expect(page.locator('.rank')).toContainText(failed);
+  await expect(page.locator('.upg')).toContainText(failed);
+  await expect(page.getByText('Bezig met rekenen…')).toHaveCount(0);
+
+  // Na een wijziging probeert de app het opnieuw, met een nieuwe worker.
+  const before = requests;
+  const search = page.getByRole('combobox', { name: 'Zoek een monster' });
+  await search.fill('Vorkath');
+  await search.press('Enter');
+  await expect(monsterShown(page)).toHaveText('Vorkath');
+  await expect.poll(() => requests).toBeGreaterThan(before);
+  await expect(page.locator('.rank')).toContainText(failed);
+  await expect(page.getByText('Bezig met rekenen…')).toHaveCount(0);
+});
+
 test('na een onverwachte fout kun je opnieuw beginnen met de standaardinstelling', async ({
   page,
   context,
