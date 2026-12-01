@@ -72,7 +72,7 @@ test('kopieert een tekst voor Discord met een werkende link', async ({ page, con
   await expect(other.locator('.hero .vs b').first()).toHaveText('Vorkath');
 });
 
-for (const layout of ['Standaard', 'Horizontaal', 'Verticaal', 'Spelclient']) {
+for (const layout of ['Standaard', 'Horizontaal', 'Verticaal', 'In het spel']) {
   test(`opmaak ${layout}: geen horizontaal scrollen`, async ({ page }) => {
     await open(page);
     await page
@@ -87,9 +87,9 @@ for (const layout of ['Standaard', 'Horizontaal', 'Verticaal', 'Spelclient']) {
   });
 }
 
-test('spelclient: tabbladen tonen één onderdeel tegelijk', async ({ page }) => {
+test('in het spel: tabbladen tonen één onderdeel tegelijk', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Spelclient' }).click();
+  await page.getByRole('button', { name: 'In het spel' }).click();
   await page
     .getByRole('group', { name: 'Onderdelen' })
     .getByRole('button', { name: 'Upgrades' })
@@ -101,6 +101,50 @@ test('spelclient: tabbladen tonen één onderdeel tegelijk', async ({ page }) =>
     .getByRole('button', { name: 'Monster' })
     .click();
   await expect(page.getByRole('combobox', { name: 'Zoek een monster' })).toBeVisible();
+});
+
+test('in het spel: gear uit de inventaris aantrekken en weer uitdoen', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'In het spel' }).click();
+  const start = await page.locator('.hero h2').textContent();
+  await page.getByLabel('Item zoeken en in je inventaris zetten').fill('Abyssal whip');
+  await page.locator('.invresults button', { hasText: /^Abyssal whip$/ }).click();
+  await page.getByRole('button', { name: 'Abyssal whip aantrekken' }).click();
+  await expect(page.locator('.hero h2')).toHaveText('Abyssal whip');
+  // Het oude wapen ligt nu in de inventaris.
+  await expect(page.locator('.invslot').first()).toHaveAttribute(
+    'aria-label',
+    new RegExp(`^${(start ?? '').split(' + ')[0]}`),
+  );
+
+  await page
+    .getByRole('group', { name: 'Bediening' })
+    .getByRole('button', { name: 'Uitrusting' })
+    .click();
+  await page.getByRole('button', { name: /^Wapen: Abyssal whip/ }).click();
+  await expect(page.locator('.hero h2')).toHaveText('Zonder wapen');
+});
+
+test('weergaves verschillen ook in een smal venster', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await open(page);
+  const areas = async (name: string) => {
+    await page.getByRole('button', { name, exact: true }).click();
+    return page.evaluate(() => {
+      const grid = document.querySelector('.grid');
+      return grid ? getComputedStyle(grid).gridTemplateAreas : '';
+    });
+  };
+  expect(await areas('Horizontaal')).not.toEqual(await areas('Standaard'));
+  await expect(page.locator('.layouttip')).toBeVisible();
+});
+
+test('de uitkomstbalk loopt mee zodra de cijfers uit beeld zijn', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('.mini.show')).toHaveCount(0);
+  await page.locator('.steps').scrollIntoViewIfNeeded();
+  await expect(page.locator('.mini.show')).toBeVisible();
+  await expect(page.locator('.mini.show')).toContainText('DPS');
 });
 
 test('toegankelijkheid: geen ernstige problemen volgens axe', async ({ page }) => {

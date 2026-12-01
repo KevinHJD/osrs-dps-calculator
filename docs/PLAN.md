@@ -392,3 +392,10 @@ export function rankCombos(
   (Standaard, Horizontaal, Verticaal, Spelclient) en browsertests met Playwright en axe in CI. De
   optionele wekelijkse data-sync-workflow die zelf een PR opent, is nog niet gebouwd; de wekelijkse
   controle meldt wel wanneer de wiki is bijgewerkt.
+- **Na fase 6 (1 december 2026):** de weergave "In het spel" (eerst "Spelclient") heeft een
+  inventaris van 28 vakjes: klik op een item om het aan te trekken (wat je droeg, gaat terug naar dat
+  vakje; tweehandig wapen en schild volgen de regels van de game) en klik bij Uitrusting op gedragen
+  gear om het uit te doen. Items zoek je erbij of zet je erin met "Beste items erin" (het
+  upgrade-advies, uit je bank als die er is). Alles in onze eigen tekenstijl; alleen de
+  item-plaatjes komen van de wiki. De weergaves verschillen nu ook in een smaller venster (601–900
+  pixels); daaronder is alles één kolom, met een tip bij de keuze.

@@ -9,7 +9,8 @@ import {
 } from '../../engine';
 import { useGameData, type GameData } from '../../data/gameData';
 import { useOwnedItemIds } from '../../state/bank';
-import { findItemByName, updateSetup, type Setup } from '../../state/setup';
+import { removeToInventory, useInventoryStore } from '../../state/inventory';
+import { findItemByName, updateSetup, useSetupStore, type Setup } from '../../state/setup';
 import { WikiImage } from '../components/ItemIcon';
 import { OptimizerBox } from './OptimizerBox';
 import { formatBonus, formatNumber } from '../format';
@@ -220,9 +221,29 @@ function EquipmentStats({ player, encounter }: { player: Player; encounter: Enco
 }
 
 /** Uitrusting per slot, zoals het Worn Equipment-scherm, met zoeken en de totale bonussen. */
-export function GearPanel({ player, encounter }: { player: Player; encounter: Encounter }) {
+export function GearPanel({
+  player,
+  encounter,
+  game = false,
+}: {
+  player: Player;
+  encounter: Encounter;
+  /** Spelweergave: klikken op gedragen gear doet het uit naar de inventaris. */
+  game?: boolean;
+}) {
   const data = useGameData();
   const [active, setActive] = useState<EquipmentSlot | null>(null);
+  const [gameMessage, setGameMessage] = useState<string | null>(null);
+  const unequip = (slot: EquipmentSlot) => {
+    const { slots, setSlots } = useInventoryStore.getState();
+    const setup = useSetupStore.getState().setup;
+    if (!setup) return;
+    const result = removeToInventory(setup, slots, slot);
+    setGameMessage(result.message ?? null);
+    if (result.message) return;
+    setSlots(result.slots);
+    updateSetup(() => result.setup);
+  };
   const darts = useMemo(
     () =>
       data.equipment.filter(
@@ -245,10 +266,10 @@ export function GearPanel({ player, encounter }: { player: Player; encounter: En
               type="button"
               className={`slot slot-${slot}`}
               aria-pressed={active === slot}
-              aria-label={`${SLOT_LABELS[slot]}: ${item ? itemLabel(item) : blocked ? 'niet beschikbaar (tweehandig wapen)' : 'leeg'}`}
+              aria-label={`${SLOT_LABELS[slot]}: ${item ? itemLabel(item) : blocked ? 'niet beschikbaar (tweehandig wapen)' : 'leeg'}${game && item ? ' (klik om uit te doen)' : ''}`}
               title={item ? itemLabel(item) : SLOT_LABELS[slot]}
-              disabled={blocked}
-              onClick={() => setActive(active === slot ? null : slot)}
+              disabled={blocked || (game && !item)}
+              onClick={() => (game ? unequip(slot) : setActive(active === slot ? null : slot))}
             >
               {item ? (
                 <WikiImage file={item.image} size={36} fallback={item.name} />
@@ -260,7 +281,13 @@ export function GearPanel({ player, encounter }: { player: Player; encounter: En
         })}
       </div>
 
-      {active && (
+      {game && (
+        <p className="info" role="status">
+          {gameMessage ?? 'Klik op gedragen gear om het uit te doen; het gaat naar je inventaris.'}
+        </p>
+      )}
+
+      {active && !game && (
         <ItemPicker
           key={active}
           slot={active}

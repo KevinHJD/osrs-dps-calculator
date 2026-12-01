@@ -17,6 +17,7 @@ import { Tabs } from './ui/components/Tabs';
 import { BankCard } from './ui/features/BankCard';
 import { LoadoutsCard } from './ui/features/LoadoutsCard';
 import { GearPanel } from './ui/features/GearPanel';
+import { InventoryPanel } from './ui/features/InventoryPanel';
 import { KillTimeCard } from './ui/features/KillTimeCard';
 import { MiniBar } from './ui/features/MiniBar';
 import { MonsterPanel } from './ui/features/MonsterPanel';
@@ -25,14 +26,16 @@ import { RankingCard } from './ui/features/RankingCard';
 import { ResultCard } from './ui/features/ResultCard';
 import { StepsCard } from './ui/features/StepsCard';
 import { UpgradeCard } from './ui/features/UpgradeCard';
+import { setupTitle } from './ui/title';
 
-type SideTab = 'monster' | 'speler' | 'gear';
+type SideTab = 'inventaris' | 'gear' | 'speler' | 'monster';
 type DockTab = 'ttk' | 'upg' | 'rank' | 'loadouts' | 'bank' | 'steps';
 
 const SIDE_TABS: { id: SideTab; label: string }[] = [
-  { id: 'monster', label: 'Monster' },
+  { id: 'inventaris', label: 'Inventaris' },
+  { id: 'gear', label: 'Uitrusting' },
   { id: 'speler', label: 'Speler' },
-  { id: 'gear', label: 'Gear' },
+  { id: 'monster', label: 'Monster' },
 ];
 
 const DOCK_TABS: { id: DockTab; label: string }[] = [
@@ -47,12 +50,12 @@ const DOCK_TABS: { id: DockTab; label: string }[] = [
 function CalculatorView({ setup }: { setup: Setup }) {
   const data = useGameData();
   const layout = useLayoutStore((state) => state.layout);
-  const [side, setSide] = useState<SideTab>('gear');
+  const [side, setSide] = useState<SideTab>('inventaris');
   const [dock, setDock] = useState<DockTab>('rank');
   const player = useMemo(() => resolvePlayer(setup, data), [setup, data]);
   const encounter = useMemo(() => resolveEncounter(setup, data), [setup, data]);
   const result = useMemo(() => calculate(player, encounter), [player, encounter]);
-  // In de spelclient-opmaak staat steeds één onderdeel open (zijpaneel en onderste balk).
+  // In de spelweergave staat steeds één onderdeel open (zijpaneel en onderste balk).
   const tabbed = layout === 'client';
   const show = (tab: DockTab) => !tabbed || dock === tab;
 
@@ -69,14 +72,19 @@ function CalculatorView({ setup }: { setup: Setup }) {
 
   return (
     <>
-      <MiniBar result={result} encounter={encounter} />
+      <MiniBar title={setupTitle(player, data)} result={result} encounter={encounter} />
       <main className="band">
         <div className="wrap grid">
           <form className="panel ctl" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
             {tabbed && <Tabs label="Bediening" items={SIDE_TABS} value={side} onChange={setSide} />}
             {(!tabbed || side === 'monster') && <MonsterPanel encounter={encounter} />}
             {(!tabbed || side === 'speler') && <PlayerPanel player={player} />}
-            {(!tabbed || side === 'gear') && <GearPanel player={player} encounter={encounter} />}
+            {tabbed && side === 'inventaris' && (
+              <InventoryPanel player={player} encounter={encounter} />
+            )}
+            {(!tabbed || side === 'gear') && (
+              <GearPanel player={player} encounter={encounter} game={tabbed} />
+            )}
           </form>
           <ResultCard player={player} encounter={encounter} result={result} />
           {tabbed ? (

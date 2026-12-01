@@ -13,10 +13,11 @@ import { useGameData } from '../../data/gameData';
 import { knownOtherLevels, useSetup } from '../../state/setup';
 import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
+import { setupTitle } from '../title';
 import { ShareBar } from './ShareBar';
 import { SpecialAttackBox } from './SpecialAttackBox';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
-import { itemLabel, skillLabel } from '../labels';
+import { skillLabel } from '../labels';
 
 const XP_LABELS: Record<string, string> = {
   ranged: 'Ranged',
@@ -77,9 +78,7 @@ export function ResultCard({
     knownOtherLevels(setup),
   );
   const levelText = attackLevelText(player);
-  const title = `${weapon ? itemLabel(weapon) : 'Zonder wapen'}${
-    player.spell ? ` + ${player.spell.name}` : second ? ` + ${second.name}` : ''
-  }`;
+  const title = setupTitle(player, data);
 
   const notes: { text: string; tone?: 'bad' }[] = [];
   if (missing.length > 0) {
