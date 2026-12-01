@@ -4,7 +4,9 @@
  * Haalt de level-eisen van items uit de game-cache (export in Joshua-F/osrs-dumps,
  * config/dump.obj) en schrijft ze naar public/data/requirements.json, alleen voor de items die in
  * public/data/equipment.json staan. In de cache staan per item maximaal zeven eisen om het item te
- * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo).
+ * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo). Bij
+ * gemaakte items staat in dezelfde params soms het level om ze te maken; dat laat het script weg
+ * (zie MAKE_LEVEL_SKILLS).
  * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
  * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
  * bestaat (categorieën op de OSRS Wiki).
@@ -12,6 +14,7 @@
  * Achter een HTTP-proxy: start met NODE_USE_ENV_PROXY=1.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { requirementsFileSchema, type RequirementsFile } from '../src/data/schema';
 import { fetchWithRetry, resolveCommit, SyncError } from './lib/http';
@@ -29,6 +32,25 @@ const WEAR_REQUIREMENT_PARAMS: readonly [number, number][] = [
   [611, 616],
   [612, 617],
 ];
+
+/**
+ * Productie-skills waarvoor de cache in dezelfde params het level zet om iets te maken, geen eis om
+ * het item te dragen. Bij de Fire battlestaff staat er 62 Crafting (het level om hem te maken;
+ * dragen kan met 30 Attack en 30 Magic, en die eis staat niet in de cache), bij de Jade ring 13
+ * Crafting en bij de Camphor blowpipe (empty) 58 Fletching. In de cache (december 2026) staan
+ * deze skills alleen bij items die je maakt of verwerkt (ook bars, unf potions, logs, unstrung bows
+ * en bird houses), nooit als draag-eis, dus slaat het script ze over. Echte eisen buiten combat
+ * blijven: Agility (crystal armour, Bow of Faerdhinen), Slayer (leaf-bladed wapens, Boots of
+ * Brimstone) en Firemaking (Bruma torch).
+ */
+export const MAKE_LEVEL_SKILLS: ReadonlySet<string> = new Set([
+  'crafting',
+  'fletching',
+  'smithing',
+  'herblore',
+  'cooking',
+  'construction',
+]);
 
 /**
  * Ranged-level om een ranged-item te gebruiken (bijvoorbeeld bolts en pijlen). Dezelfde param
@@ -179,13 +201,11 @@ interface CacheItem {
   params: Map<number, string>;
 }
 
-const { values: args } = parseArgs({ options: { ref: { type: 'string', default: 'master' } } });
-
 const isRangedItem = (item: Item): boolean =>
   item.slot === 'ammo' || (item.slot === 'weapon' && RANGED_CATEGORIES.has(item.category));
 
 /** Leest per item-id de interne naam en de params uit dump.obj (`// <id>` opent een nieuw item). */
-function parseDump(dump: string): Map<number, CacheItem> {
+export function parseDump(dump: string): Map<number, CacheItem> {
   const items = new Map<number, CacheItem>();
   let current: CacheItem | null = null;
   for (const raw of dump.split('\n')) {
@@ -205,12 +225,12 @@ function parseDump(dump: string): Map<number, CacheItem> {
   return items;
 }
 
-function requirementsOf(params: Map<number, string>, item: Item): [string, number][] {
+export function requirementsOf(params: Map<number, string>, item: Item): [string, number][] {
   const requirements: [string, number][] = [];
   for (const [skillParam, levelParam] of WEAR_REQUIREMENT_PARAMS) {
     const skill = params.get(skillParam);
     const level = Number(params.get(levelParam));
-    if (skill && Number.isInteger(level) && level > 1) {
+    if (skill && !MAKE_LEVEL_SKILLS.has(skill) && Number.isInteger(level) && level > 1) {
       requirements.push([SKILL_KEYS[skill] ?? skill, level]);
     }
   }
@@ -227,6 +247,7 @@ function requirementsOf(params: Map<number, string>, item: Item): [string, numbe
 }
 
 async function main(): Promise<void> {
+  const { values: args } = parseArgs({ options: { ref: { type: 'string', default: 'master' } } });
   const commit = await resolveCommit(REPOSITORY, args.ref);
   console.log(`Bron: ${REPOSITORY} (${commit ?? args.ref})`);
   const response = await fetchWithRetry(
@@ -286,7 +307,12 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof SyncError ? `✖ ${error.message}` : error);
-  process.exitCode = 1;
-});
+// Alleen als script. Bij een import van MAKE_LEVEL_SKILLS, parseDump of requirementsOf (bijv. om
+// ze zonder downloaden op het bestaande requirements.json los te laten) downloadt en schrijft het
+// niets.
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof SyncError ? `✖ ${error.message}` : error);
+    process.exitCode = 1;
+  });
+}
