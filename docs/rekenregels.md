@@ -80,8 +80,10 @@ zonder overkill; de kill-tijd bovenaan de pagina is exact.
 ## Hiscores
 
 "Levels ophalen" leest de levels uit de officiële OSRS-hiscores, via de proxy van de OSRS Wiki (Jagex
-staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler; de overige levels
-(Slayer, Hunter …) gebruikt de app voor de level-eisen. Skills die te laag zijn om in de hiscores te
+staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler. De overige levels
+(Agility, Slayer, Crafting …) bewaart de app apart, ook als je daarna weer zelf invult; ze tellen
+mee voor de level-eisen (bijv. "Alleen wat ik kan dragen") en de maak-eisen ("… of zelf kan
+maken"). Zelf invullen kan alleen voor combat levels. Skills die te laag zijn om in de hiscores te
 staan, blijven ongewijzigd.
 
 ## Mijn bank
@@ -107,7 +109,8 @@ waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bo
 bewaart per uitrustingsitem de makkelijkste manier om het te maken, bijvoorbeeld 78 Fletching voor de
 Toxic blowpipe en 49 Magic voor Ruby bolts (e). Recepten zonder skill-eis (vergiftigen, opladen) tellen
 niet mee. Een item telt als "zelf te maken" als je alle levels haalt; een skill waarvan het level
-onbekend is (zonder hiscores), telt als niet gehaald.
+onbekend is (zonder hiscores), telt als niet gehaald. Met "Niet opgeven" telt elk recept, net als
+met level 99 in alle skills.
 
 ## Loadouts en deeplinks
 
@@ -159,8 +162,18 @@ minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien.
 
 De level-eisen komen uit de game-cache (`npm run sync-requirements`): per item maximaal zeven eisen
 om het te dragen, plus bij ranged-items het Ranged-level om het te gebruiken (bijv. 46 voor ruby
-bolts (e)). Eisen buiten combat (Slayer, Hunter …) worden getoond, maar tellen niet mee bij
-"Alleen wat ik kan dragen", omdat de app die levels niet kent.
+bolts (e)). Bij gemaakte items zet de cache in dezelfde velden het level om ze te maken,
+bijvoorbeeld 62 Crafting bij de Fire battlestaff en 58 Fletching bij de Camphor blowpipe (empty).
+Het script laat daarom Crafting, Fletching, Smithing, Herblore, Cooking en Construction weg
+(`MAKE_LEVEL_SKILLS`); die staan in de cache nooit als eis om te dragen. Eisen buiten combat die
+overblijven: Agility (crystal armour, Bow of Faerdhinen), Slayer (leaf-bladed wapens, Boots of
+Brimstone) en Firemaking (Bruma torch). Niet elke eis staat in de cache: de 30 Attack en 30 Magic
+van battlestaves bijvoorbeeld niet, dus die controleert de app niet.
+
+De eisen tellen mee bij "Hiervoor heb je nodig" in de uitkomst, "Alleen wat ik kan dragen" in de
+ranglijst en het upgrade-advies, en in de optimizer. Combat levels komen van de speler, levels
+buiten combat uit de hiscores; een skill waarvan het level onbekend is, telt als gehaald. Met "Niet
+opgeven" rekent de app met level 99 en tellen de eisen niet mee.
 
 ## XP per uur
 
