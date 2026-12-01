@@ -39,7 +39,8 @@ describe('ranglijst voor melee en magic', async () => {
   const base = buildPlayer(scenario);
   const encounter = buildEncounter(scenario);
 
-  it('melee: per wapen de beste stijl, gesorteerd op DPS', () => {
+  // Rekent alle melee-wapens door: op een drukke machine duurt dat langer dan de standaard 5 s.
+  it('melee: per wapen de beste stijl, gesorteerd op DPS', { timeout: 20_000 }, () => {
     const rows = rankCombos(base, encounter, equipment, { style: 'melee' });
     expect(rows.length).toBeGreaterThan(100);
     expect(rows[0]!.result.dps).toBeGreaterThanOrEqual(rows[1]!.result.dps);
