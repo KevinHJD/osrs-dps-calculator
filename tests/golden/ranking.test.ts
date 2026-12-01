@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { rankRangedCombos } from '../../src/engine';
+import { rankCombos, rankRangedCombos } from '../../src/engine';
 import { buildEncounter, buildPlayer, equipment } from './build';
-import { WEBSITE_ANCHORS } from './scenarios';
+import { SCENARIOS, WEBSITE_ANCHORS } from './scenarios';
 
 describe('ranglijst van ranged wapen- en ammo-combinaties', () => {
   const anchor = WEBSITE_ANCHORS[0]!;
@@ -60,5 +60,22 @@ describe('ranglijst voor melee en magic', async () => {
       },
     );
     expect(withSpell.some((r) => r.style.stance === 'Autocast')).toBe(true);
+  });
+});
+
+describe('gelijke DPS', () => {
+  it('zet het gewone item vóór een variant met dezelfde stats (dragon vs dragon fire arrows)', () => {
+    const scenario = SCENARIOS.find((s) => s.name.startsWith('Twisted bow, max ranged, Vorkath'))!;
+    const rows = rankCombos(buildPlayer(scenario), buildEncounter(scenario), equipment, {
+      style: 'ranged',
+    });
+    const index = (ammo: string) =>
+      rows.findIndex((row) => row.weapon.name === 'Twisted bow' && row.ammo?.name === ammo);
+    const dragon = index('Dragon arrow');
+    const fire = index('Dragon fire arrow');
+    expect(dragon).toBeGreaterThanOrEqual(0);
+    expect(fire).toBeGreaterThanOrEqual(0);
+    expect(rows[dragon]!.result.dps).toBeCloseTo(rows[fire]!.result.dps, 12);
+    expect(dragon).toBeLessThan(fire);
   });
 });

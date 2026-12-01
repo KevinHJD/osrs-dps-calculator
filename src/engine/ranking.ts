@@ -195,7 +195,17 @@ export function rankCombos(
         : [],
     });
   }
-  return [...best.values()].sort((a, b) => b.result.dps - a.result.dps);
+  return [...best.values()].sort(byDpsThenOriginal);
+}
+
+/**
+ * Hoogste DPS eerst. Bij gelijke DPS (bijv. dragon arrows en dragon fire arrows, met dezelfde
+ * stats) eerst het gewone, oudste item: het laagste item-nummer.
+ */
+function byDpsThenOriginal(a: RankingRow, b: RankingRow): number {
+  const diff = b.result.dps - a.result.dps;
+  if (Math.abs(diff) > 1e-9) return diff;
+  return (a.ammo?.id ?? 0) - (b.ammo?.id ?? 0) || a.weapon.id - b.weapon.id;
 }
 
 /** Ranglijst voor ranged (bestaande naam, blijft werken). */

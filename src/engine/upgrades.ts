@@ -188,7 +188,7 @@ function slotUpgrades(
         (a, b) =>
           (Math.abs(b.gain - a.gain) > EPSILON ? b.gain - a.gain : 0) ||
           bonusScore(b.item, keys) - bonusScore(a.item, keys) ||
-          a.item.name.localeCompare(b.item.name),
+          a.item.id - b.item.id,
       )
       .slice(0, perSlot);
     const current =
