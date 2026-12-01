@@ -5,6 +5,7 @@ import {
   missingRequirements,
   scaledMaxHp,
   type Encounter,
+  type EquipmentPiece,
   type Player,
   type RankingStyle,
 } from '../../engine';
@@ -206,6 +207,15 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
                 : rankStyle === 'magic'
                   ? 'ingebouwde spell'
                   : `stijl ${style ? styleLabel(style, styles) : row.styleName}`;
+          // Met "Alleen wat ik heb": wat je zelf kunt maken ("… of zelf kan maken"), en wat je
+          // niet hebt en ook niet (op die manier) maakt, bijv. je huidige ammo als je bank geen
+          // ammo voor dit wapen heeft.
+          const unowned =
+            onlyOwned && owned
+              ? [w, a].filter((item): item is EquipmentPiece => !!item && !owned.has(item.id))
+              : [];
+          const toMake = unowned.filter((item) => makeable?.has(item.id));
+          const notInBank = unowned.filter((item) => !makeable?.has(item.id));
           return (
             <li key={`${row.weaponId}-${row.ammoId}-${row.styleName}`}>
               <button
@@ -230,15 +240,17 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
                 <span className="nm">
                   <b>{w.name}</b>
                   <small>{detail}</small>
-                  {onlyOwned && owned && [w, a].some((item) => item && !owned.has(item.id)) && (
+                  {toMake.length > 0 && (
                     <i className="make">
                       zelf te maken:{' '}
-                      {[w, a]
-                        .filter((item) => item && !owned.has(item.id))
-                        .flatMap((item) => data.recipes[String(item?.id)] ?? [])
+                      {toMake
+                        .flatMap((item) => data.recipes[String(item.id)] ?? [])
                         .map(([skill, level]) => `${level} ${skillLabel(skill)}`)
                         .join(', ')}
                     </i>
+                  )}
+                  {notInBank.length > 0 && (
+                    <i>niet in je bank: {notInBank.map((item) => item.name).join(', ')}</i>
                   )}
                   {missing.length > 0 && (
                     <i>

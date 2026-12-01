@@ -482,4 +482,33 @@ test.describe('ranglijst', () => {
       'true',
     );
   });
+
+  test('zegt welk item niet in je bank zit', async ({ page }) => {
+    await hookWorkers(page);
+    await openWith(page, {}, { itemIds: [ID.runeCrossbow] });
+    // Zonder ammo in je bank rekent de ranglijst met je huidige ammo (Ruby bolts (e)).
+    await page.evaluate(
+      ({ crossbow, ammo }) => {
+        window.__workers.edit = (request, response) => {
+          if (request.kind !== 'rank') return;
+          for (const row of response.rows ?? []) {
+            if (row.weaponId === crossbow && row.ammoId === null) row.ammoId = ammo;
+          }
+        };
+      },
+      { crossbow: ID.runeCrossbow, ammo: ID.rubyBoltsE },
+    );
+    const rank = page.locator('section.rank');
+    await rank.getByLabel('Alleen wat ik heb (Mijn bank)').check();
+    const row = rank.locator('ol li button.row', { hasText: 'Rune crossbow' }).first();
+    await expect(row.locator('.nm')).toContainText('niet in je bank: Ruby bolts (e)', {
+      timeout: 20_000,
+    });
+    await expect(row.locator('.nm')).not.toContainText('zelf te maken');
+
+    // Met "… of zelf kan maken" telt ammo die je kunt maken, met het recept erbij.
+    await rank.getByLabel('… of zelf kan maken').check();
+    await expect(row.locator('.nm')).toContainText(/zelf te maken: \d+ Magic/, { timeout: 20_000 });
+    await expect(row.locator('.nm')).not.toContainText('niet in je bank');
+  });
 });
