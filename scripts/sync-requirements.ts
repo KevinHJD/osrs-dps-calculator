@@ -46,6 +46,8 @@ const RESTRICTED_PREFIXES: readonly [prefix: string, label: string][] = [
   ['pvpa_', 'PvP Arena'],
   ['league_', 'Leagues'],
   ['trailblazer_', 'Leagues'],
+  // Bounty Hunter-varianten (bh): PvP-winkelitems die na korte tijd verslijten.
+  ['bh_', 'Bounty Hunter'],
 ];
 
 /**
@@ -296,13 +298,17 @@ async function main(): Promise<void> {
     const match = RESTRICTED_PREFIXES.find(([prefix]) => entry?.internalName.startsWith(prefix));
     if (match) labels.set(id, (labels.get(id) ?? new Set()).add(match[1]));
   }
-  // Een League-item met een tweeling uit de gewone game (dezelfde stats, bijv. een
-  // ornament-variant) bestaat ook gewoon; alleen echte League-items vallen af.
+  // Een League- of Bounty Hunter-item met een tweeling uit de gewone game (dezelfde stats, bijv.
+  // een ornament-variant) bestaat ook gewoon; alleen echte League- en BH-items vallen af.
   const regular = new Set(
     equipment.filter((item) => !labels.has(item.id)).map((item) => statsKey(item)),
   );
   for (const [id, set] of labels) {
-    if (set.has(LEAGUES) && regular.has(statsKey(byId.get(id)!))) set.delete(LEAGUES);
+    // Een variant met precies dezelfde stats als een gewoon item (ornament, recolour) doet mee.
+    if (regular.has(statsKey(byId.get(id)!))) {
+      set.delete(LEAGUES);
+      set.delete('Bounty Hunter');
+    }
     // Volgorde: minigame of spelmodus uit de cache, dan Deadman, verdwenen content, Leagues.
     const label =
       [...set].find((l) => ![LEAGUES, DEADMAN, DISCONTINUED].includes(l)) ??

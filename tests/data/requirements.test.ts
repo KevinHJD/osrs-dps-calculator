@@ -45,6 +45,11 @@ describe('level-eisen uit de game-cache', () => {
     expect(file.restricted['21433']).toBe('Niet meer verkrijgbaar'); // Wilderness champion amulet
   });
 
+  it('markeert Bounty Hunter-varianten (bh), die na korte tijd verslijten', () => {
+    expect(file.restricted['27837']).toBe('Bounty Hunter'); // Morrigan's leather body (bh)
+    expect(file.restricted['27238']).toBeUndefined(); // Masori body (f)
+  });
+
   it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {
     expect(file.restricted['26482']).toBeUndefined(); // Abyssal whip (or)
     expect(file.restricted['4151']).toBeUndefined(); // Abyssal whip

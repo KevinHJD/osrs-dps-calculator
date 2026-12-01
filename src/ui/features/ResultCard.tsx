@@ -1,6 +1,7 @@
 import {
   combinedRequirements,
   hasInfiniteHp,
+  hasWardenDamageCap,
   missingRequirements,
   monsterXpModifier,
   playerBoosts,
@@ -96,6 +97,11 @@ export function ResultCard({
   if (result.maxHitWithEffects > result.maxHit) {
     notes.push({
       text: `${second ? `Het effect van ${second.name}` : 'Een speciaal effect'} kan één aanval tot ${result.maxHitWithEffects} schade laten doen. Dat zit al in de DPS.`,
+    });
+  }
+  if (hasWardenDamageCap(encounter.monster)) {
+    notes.push({
+      text: 'Bij deze fase van de Wardens raak je altijd, en boven een bepaalde accuracy telt extra aanvalsbonus niet meer mee; alleen strength telt nog, in kleine stapjes. Gear-advies is hier dus anders dan bij gewone monsters.',
     });
   }
   if (infinite) {

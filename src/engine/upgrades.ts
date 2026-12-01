@@ -101,6 +101,13 @@ export function statKeys(type: CombatType | null): StatKeys | null {
   return null;
 }
 
+/**
+ * Volgorde bij gelijke DPS (bijv. bij een monster met een schadeplafond): eerst de strength-bonus
+ * van de stijl, dan de aanvalsbonus. Zo wint het item dat in het algemeen beter is.
+ */
+export const bonusScore = (item: EquipmentPiece | null, keys: StatKeys): number =>
+  item ? item.bonuses[keys.strength] * 1000 + item.offensive[keys.attack] : -1;
+
 /** Kent de rekenkern dit item bij naam (een effect naast de bonussen)? */
 const hasEngineEffect = (item: EquipmentPiece): boolean =>
   ENGINE_ITEMS.has(item.name) ||
@@ -177,7 +184,12 @@ function slotUpgrades(
     }
     options = options
       .filter((option) => option.gain > EPSILON)
-      .sort((a, b) => b.gain - a.gain || a.item.name.localeCompare(b.item.name))
+      .sort(
+        (a, b) =>
+          (Math.abs(b.gain - a.gain) > EPSILON ? b.gain - a.gain : 0) ||
+          bonusScore(b.item, keys) - bonusScore(a.item, keys) ||
+          a.item.name.localeCompare(b.item.name),
+      )
       .slice(0, perSlot);
     const current =
       slot === 'ammo' && isBlowpipe(weapon)
