@@ -6,7 +6,9 @@
  * public/data/equipment.json staan. In de cache staan per item maximaal zeven eisen om het item te
  * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo). Bij
  * gemaakte items staat in dezelfde params soms het level om ze te maken; dat laat het script weg
- * (zie MAKE_LEVEL_SKILLS).
+ * (zie MAKE_LEVEL_SKILLS). Geeft de cache een item geen eis, dan vult het script die aan uit een
+ * kleine lijst die met de hand op de OSRS Wiki is nagekeken (MANUAL_REQUIREMENTS: battlestaves en
+ * mystic staves).
  * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
  * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
  * bestaat (categorieën op de OSRS Wiki).
@@ -36,12 +38,12 @@ const WEAR_REQUIREMENT_PARAMS: readonly [number, number][] = [
 /**
  * Productie-skills waarvoor de cache in dezelfde params het level zet om iets te maken, geen eis om
  * het item te dragen. Bij de Fire battlestaff staat er 62 Crafting (het level om hem te maken;
- * dragen kan met 30 Attack en 30 Magic, en die eis staat niet in de cache), bij de Jade ring 13
- * Crafting en bij de Camphor blowpipe (empty) 58 Fletching. In de cache (december 2026) staan
- * deze skills alleen bij items die je maakt of verwerkt (ook bars, unf potions, logs, unstrung bows
- * en bird houses), nooit als draag-eis, dus slaat het script ze over. Echte eisen buiten combat
- * blijven: Agility (crystal armour, Bow of Faerdhinen), Slayer (leaf-bladed wapens, Boots of
- * Brimstone) en Firemaking (Bruma torch).
+ * dragen kan met 30 Attack en 30 Magic, en die eis staat niet in de cache maar in
+ * MANUAL_REQUIREMENTS), bij de Jade ring 13 Crafting en bij de Camphor blowpipe (empty) 58
+ * Fletching. In de cache (december 2026) staan deze skills alleen bij items die je maakt of
+ * verwerkt (ook bars, unf potions, logs, unstrung bows en bird houses), nooit als draag-eis, dus
+ * slaat het script ze over. Echte eisen buiten combat blijven: Agility (crystal armour, Bow of
+ * Faerdhinen), Slayer (leaf-bladed wapens, Boots of Brimstone) en Firemaking (Bruma torch).
  */
 export const MAKE_LEVEL_SKILLS: ReadonlySet<string> = new Set([
   'crafting',
@@ -246,6 +248,72 @@ export function requirementsOf(params: Map<number, string>, item: Item): [string
   return requirements;
 }
 
+type Requirements = readonly (readonly [skill: string, level: number])[];
+
+const BATTLESTAFF: Requirements = [
+  ['magic', 30],
+  ['atk', 30],
+];
+const MYSTIC_STAFF: Requirements = [
+  ['magic', 40],
+  ['atk', 40],
+];
+
+/**
+ * Draag-eisen die niet in de cache staan, met de hand aangevuld. Bron: de pagina van elk item op de
+ * OSRS Wiki (https://oldschool.runescape.wiki/w/<naam>; de eis staat in de eerste alinea, bijv.
+ * "requiring 30 Attack and 30 Magic to wield"), nagekeken op 1 december 2026. Alleen voor items
+ * waaraan de cache geen eis geeft (withManualRequirements); geeft de cache er na een sync wel een,
+ * dan wint de cache en meldt het script dat de regel hier weg kan.
+ *
+ * Ornamentvarianten (Lava battlestaff (or), Mystic steam staff (or) …) staan er niet in: die
+ * krijgen in de app via canonicalItemId de eisen van het basisitem.
+ */
+export const MANUAL_REQUIREMENTS: Readonly<Record<number, Requirements>> = {
+  // Battlestaves, ook de elementaire en de combinatie-battlestaves: 30 Attack en 30 Magic.
+  1391: BATTLESTAFF, // Battlestaff
+  1393: BATTLESTAFF, // Fire battlestaff
+  1395: BATTLESTAFF, // Water battlestaff
+  1397: BATTLESTAFF, // Air battlestaff
+  1399: BATTLESTAFF, // Earth battlestaff
+  3053: BATTLESTAFF, // Lava battlestaff
+  6562: BATTLESTAFF, // Mud battlestaff
+  11787: BATTLESTAFF, // Steam battlestaff
+  11998: BATTLESTAFF, // Smoke battlestaff
+  20730: BATTLESTAFF, // Mist battlestaff
+  20736: BATTLESTAFF, // Dust battlestaff
+  // Mystic staves: 40 Attack en 40 Magic (de Mystic smoke staff heeft die eis al in de cache).
+  1401: MYSTIC_STAFF, // Mystic fire staff
+  1403: MYSTIC_STAFF, // Mystic water staff
+  1405: MYSTIC_STAFF, // Mystic air staff
+  1407: MYSTIC_STAFF, // Mystic earth staff
+  3054: MYSTIC_STAFF, // Mystic lava staff
+  6563: MYSTIC_STAFF, // Mystic mud staff
+  11789: MYSTIC_STAFF, // Mystic steam staff
+  20733: MYSTIC_STAFF, // Mystic mist staff
+  20739: MYSTIC_STAFF, // Mystic dust staff
+};
+
+/** De eisen uit de cache, of als de cache het item geen eis geeft die uit MANUAL_REQUIREMENTS. */
+export function withManualRequirements(
+  id: number,
+  fromCache: [string, number][],
+): [string, number][] {
+  if (fromCache.length > 0) return fromCache;
+  return (MANUAL_REQUIREMENTS[id] ?? []).map(([skill, level]) => [skill, level]);
+}
+
+/** Inhoud van requirements.json: één regel per item, zodat een diff per item leesbaar blijft. */
+export function formatRequirementsFile(file: RequirementsFile): string {
+  const lines = Object.entries(file.items).map(
+    ([id, reqs]) => `${JSON.stringify(id)}:${JSON.stringify(reqs)}`,
+  );
+  return (
+    `{"bron":${JSON.stringify(file.bron)},\n"restricted":${JSON.stringify(file.restricted)},\n` +
+    `"items":{\n${lines.join(',\n')}\n}}\n`
+  );
+}
+
 async function main(): Promise<void> {
   const { values: args } = parseArgs({ options: { ref: { type: 'string', default: 'master' } } });
   const commit = await resolveCommit(REPOSITORY, args.ref);
@@ -264,9 +332,12 @@ async function main(): Promise<void> {
   const items: RequirementsFile['items'] = {};
   const restricted: RequirementsFile['restricted'] = {};
   const labels = await wikiLabels(equipment);
+  const manual = new Set<number>();
   for (const id of ids) {
     const entry = cache.get(id);
-    const requirements = requirementsOf(entry?.params ?? new Map(), byId.get(id)!);
+    const fromCache = requirementsOf(entry?.params ?? new Map(), byId.get(id)!);
+    if (fromCache.length === 0 && MANUAL_REQUIREMENTS[id]) manual.add(id);
+    const requirements = withManualRequirements(id, fromCache);
     if (requirements.length > 0) items[String(id)] = requirements;
     const match = RESTRICTED_PREFIXES.find(([prefix]) => entry?.internalName.startsWith(prefix));
     if (match) labels.set(id, (labels.get(id) ?? new Set()).add(match[1]));
@@ -287,29 +358,30 @@ async function main(): Promise<void> {
   const counts = new Map<string, number>();
   for (const label of Object.values(restricted)) counts.set(label, (counts.get(label) ?? 0) + 1);
   console.log(`Niet in de gewone game: ${[...counts].map(([l, n]) => `${n} × ${l}`).join(', ')}`);
+  const unused = Object.keys(MANUAL_REQUIREMENTS).filter((id) => !manual.has(Number(id)));
+  if (unused.length > 0) {
+    console.log(
+      `Niet gebruikt uit MANUAL_REQUIREMENTS (de cache geeft nu zelf een eis, of het item staat ` +
+        `niet in equipment.json; haal ze daar weg): ${unused.join(', ')}`,
+    );
+  }
 
   const file = requirementsFileSchema.parse({
     bron: { repository: REPOSITORY, commit, syncedAt: new Date().toISOString() },
     restricted,
     items,
   });
-  const lines = Object.entries(file.items).map(
-    ([id, reqs]) => `${JSON.stringify(id)}:${JSON.stringify(reqs)}`,
-  );
-  await writeFile(
-    OUT,
-    `{"bron":${JSON.stringify(file.bron)},\n"restricted":${JSON.stringify(file.restricted)},\n` +
-      `"items":{\n${lines.join(',\n')}\n}}\n`,
-  );
+  await writeFile(OUT, formatRequirementsFile(file));
   console.log(
-    `Klaar: level-eisen van ${lines.length} van de ${ids.length} items en ` +
-      `${Object.keys(file.restricted).length} items die alleen in een minigame werken, in ${OUT}.`,
+    `Klaar: level-eisen van ${Object.keys(file.items).length} van de ${ids.length} items ` +
+      `(${manual.size} met de hand aangevuld) en ${Object.keys(file.restricted).length} items ` +
+      `die alleen in een minigame werken, in ${OUT}.`,
   );
 }
 
 // Alleen als script: `import.meta.main`, of vóór Node 22.18 via het pad van het script. Bij een
-// import van MAKE_LEVEL_SKILLS, parseDump of requirementsOf (bijv. om ze zonder downloaden op het
-// bestaande requirements.json los te laten) downloadt en schrijft het niets.
+// import van bijv. parseDump, requirementsOf of withManualRequirements (om ze zonder downloaden op
+// het bestaande requirements.json los te laten) downloadt en schrijft het niets.
 if (import.meta.main ?? import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   main().catch((error: unknown) => {
     console.error(error instanceof SyncError ? `✖ ${error.message}` : error);

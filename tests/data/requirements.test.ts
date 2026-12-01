@@ -1,8 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { MANUAL_REQUIREMENTS, withManualRequirements } from '../../scripts/sync-requirements';
 import { requirementsFileSchema } from '../../src/data/schema';
+import { combinedRequirements } from '../../src/engine/requirements';
 
-/* Bewaakt public/data/requirements.json (npm run sync-requirements, bron: de game-cache). */
+/*
+ * Bewaakt public/data/requirements.json (npm run sync-requirements, bron: de game-cache, aangevuld
+ * met MANUAL_REQUIREMENTS uit de OSRS Wiki).
+ */
 
 const file = requirementsFileSchema.parse(
   JSON.parse(readFileSync(new URL('../../public/data/requirements.json', import.meta.url), 'utf8')),
@@ -27,7 +32,10 @@ describe('level-eisen uit de game-cache', () => {
 
   it('neemt geen maak-levels over als eis om te dragen', () => {
     // De cache zet bij gemaakte items het level om ze te maken in dezelfde params.
-    expect(of(1393)).toBeUndefined(); // Fire battlestaff (62 Crafting om te maken)
+    expect(of(1393)).toEqual([
+      ['magic', 30],
+      ['atk', 30],
+    ]); // Fire battlestaff: niet 62 Crafting (om te maken), wel de eis uit MANUAL_REQUIREMENTS
     expect(of(21084)).toBeUndefined(); // Jade ring (13 Crafting)
     expect(of(31577)).toBeUndefined(); // Camphor blowpipe (empty) (58 Fletching)
     expect(of(31575)).toEqual([['ranged', 45]]); // Camphor blowpipe (geladen)
@@ -71,5 +79,57 @@ describe('level-eisen uit de game-cache', () => {
   it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {
     expect(file.restricted['26482']).toBeUndefined(); // Abyssal whip (or)
     expect(file.restricted['4151']).toBeUndefined(); // Abyssal whip
+  });
+});
+
+describe('eisen die de cache mist, met de hand aangevuld (MANUAL_REQUIREMENTS)', () => {
+  const battlestaff = [
+    ['magic', 30],
+    ['atk', 30],
+  ];
+  const mysticStaff = [
+    ['magic', 40],
+    ['atk', 40],
+  ];
+
+  it('battlestaves: 30 Attack en 30 Magic', () => {
+    expect(of(1391)).toEqual(battlestaff); // Battlestaff
+    expect(of(1393)).toEqual(battlestaff); // Fire battlestaff
+    expect(of(1399)).toEqual(battlestaff); // Earth battlestaff
+    expect(of(3053)).toEqual(battlestaff); // Lava battlestaff
+    expect(of(11998)).toEqual(battlestaff); // Smoke battlestaff
+    expect(of(20730)).toEqual(battlestaff); // Mist battlestaff
+  });
+
+  it('mystic staves: 40 Attack en 40 Magic, zoals de Mystic smoke staff in de cache', () => {
+    expect(MANUAL_REQUIREMENTS[12000]).toBeUndefined(); // Mystic smoke staff: uit de cache
+    expect(of(12000)).toEqual(mysticStaff);
+    expect(of(1401)).toEqual(mysticStaff); // Mystic fire staff
+    expect(of(11789)).toEqual(mysticStaff); // Mystic steam staff
+    expect(of(20733)).toEqual(mysticStaff); // Mystic mist staff
+  });
+
+  it('ornamentvarianten krijgen de eis van het basisitem', () => {
+    expect(of(21198)).toBeUndefined(); // Lava battlestaff (or): geen eigen regel …
+    expect(combinedRequirements([21198], file.items)).toEqual([
+      { skill: 'magic', level: 30 },
+      { skill: 'atk', level: 30 },
+    ]); // … maar die van de Lava battlestaff
+    expect(combinedRequirements([12796], file.items)).toEqual([
+      { skill: 'magic', level: 40 },
+      { skill: 'atk', level: 40 },
+    ]); // Mystic steam staff (or)
+  });
+
+  it('staat zo in requirements.json (anders: de lijst opnieuw toepassen)', () => {
+    for (const [id, requirements] of Object.entries(MANUAL_REQUIREMENTS)) {
+      expect([id, file.items[id]]).toEqual([id, requirements]);
+    }
+  });
+
+  it('vult alleen aan als de cache geen eis geeft', () => {
+    expect(withManualRequirements(1391, [])).toEqual(battlestaff);
+    expect(withManualRequirements(1391, [['magic', 35]])).toEqual([['magic', 35]]);
+    expect(withManualRequirements(4151, [])).toEqual([]); // Abyssal whip: niet in de lijst
   });
 });
