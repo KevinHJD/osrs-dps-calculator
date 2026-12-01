@@ -300,7 +300,7 @@ test.describe('monster zoeken', () => {
   });
 });
 
-test('de versiekeuze toont elke versie één keer', async ({ page }) => {
+test('de versiekeuze toont elke versie die verschilt één keer', async ({ page }) => {
   await open(page);
   const version = page.getByRole('combobox', { name: 'Versie' });
   const labels = () => version.locator('option').allTextContents();
@@ -310,11 +310,19 @@ test('de versiekeuze toont elke versie één keer', async ({ page }) => {
   await version.selectOption('Tanzanite');
   await expect(page.locator('.mhead small')).toHaveText(' (Tanzanite)');
 
-  // Zes regels in de data, maar twee versies.
+  // Zes regels in de data: per versie een ranger, mage en warrior, elk met eigen stats.
   await chooseMonster(page, "Outlaw (Mudfoot's Big Adventure)");
-  expect(await labels()).toEqual(['Before confrontation', 'During confrontation']);
+  expect(await labels()).toEqual([
+    'Before confrontation (ranged)',
+    'Before confrontation (magic)',
+    'Before confrontation (slash)',
+    'During confrontation (ranged)',
+    'During confrontation (magic)',
+    'During confrontation (slash)',
+  ]);
 
-  // Twee of vijf keer dezelfde versie: dan valt er niets te kiezen.
+  // Twee keer met hetzelfde id (Jhallan) of vijf keer met dezelfde stats (Fortress Guard): dan
+  // valt er niets te kiezen.
   for (const name of ['Jhallan', 'Fortress Guard']) {
     await chooseMonster(page, name);
     await expect(version).toHaveCount(0);
