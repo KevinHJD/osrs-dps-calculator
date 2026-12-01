@@ -87,12 +87,13 @@ export interface UpgradeOptions {
 }
 
 type MeleeType = 'stab' | 'slash' | 'crush';
-type StatKeys = {
+export type StatKeys = {
   attack: MeleeType | 'ranged' | 'magic';
   strength: 'str' | 'ranged_str' | 'magic_str';
 };
 
-function statKeys(type: CombatType | null): StatKeys | null {
+/** De twee bonussen die bij deze vechtstijl tellen (aanval en strength); null zonder stijl. */
+export function statKeys(type: CombatType | null): StatKeys | null {
   if (type === 'ranged') return { attack: 'ranged', strength: 'ranged_str' };
   if (type === 'magic') return { attack: 'magic', strength: 'magic_str' };
   if (type === 'stab' || type === 'slash' || type === 'crush')
@@ -110,7 +111,10 @@ const hasEngineEffect = (item: EquipmentPiece): boolean =>
  * de bijbehorende strength-bonus. Een item dat op beide niet beter is dan een ander gewoon item,
  * kan nooit het beste zijn; die slaan we over. Items met een effect rekenen we altijd door.
  */
-function withoutDominated(items: readonly EquipmentPiece[], keys: StatKeys): EquipmentPiece[] {
+export function withoutDominated(
+  items: readonly EquipmentPiece[],
+  keys: StatKeys,
+): EquipmentPiece[] {
   const plain = items.filter((item) => !hasEngineEffect(item));
   const attack = (item: EquipmentPiece) => item.offensive[keys.attack];
   const strength = (item: EquipmentPiece) => item.bonuses[keys.strength];

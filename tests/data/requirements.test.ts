@@ -31,6 +31,13 @@ describe('level-eisen uit de game-cache', () => {
     expect(file.restricted['20997']).toBeUndefined(); // Twisted bow
   });
 
+  it('leidt de eisen van skillcapes en max capes af uit de naam', () => {
+    expect(of(9747)).toContainEqual(['atk', 99]); // Attack cape
+    expect(of(28902)).toContainEqual(['ranged', 99]); // Dizana's max cape
+    expect(of(28902)).toContainEqual(['sailing', 99]);
+    expect(of(21285)).toContainEqual(['slayer', 99]); // Infernal max cape
+  });
+
   it('markeert items uit Leagues, Deadman Mode en verdwenen content (wiki-categorieën)', () => {
     expect(file.restricted['33247']).toBe('Leagues'); // V's helm
     expect(file.restricted['30371']).toBe('Leagues'); // Devil's element

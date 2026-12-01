@@ -101,6 +101,17 @@ test('inventaris: met één klik wisselen tussen twee wapens; de ranglijst volgt
   await expect(page.locator('.hero h2')).toHaveText(new RegExp(`^${start.split(' + ')[0]}`));
 });
 
+test('best in slot voor je levels: zoeken en overnemen', async ({ page }) => {
+  await open(page);
+  const start = await dps(page);
+  await page.getByRole('button', { name: 'Voor mijn levels' }).click();
+  await expect(page.locator('.optim .proposal')).toContainText('Best in slot voor je levels', {
+    timeout: 45_000,
+  });
+  await page.getByRole('button', { name: 'Overnemen' }).click();
+  await expect.poll(() => dps(page)).toBeGreaterThan(start);
+});
+
 test('bank en loadouts staan dicht zolang je ze niet gebruikt', async ({ page }) => {
   await open(page);
   await expect(page.locator('details.bank')).not.toHaveAttribute('open', '');
