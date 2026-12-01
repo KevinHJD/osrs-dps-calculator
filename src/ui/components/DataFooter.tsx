@@ -2,12 +2,15 @@ import { useDataMeta } from '../../data/useDataMeta';
 import { formatDate, formatInteger } from '../format';
 import styles from './DataFooter.module.css';
 
-/** Herkomst en datum van de data, plus de verplichte bronvermeldingen. */
+/**
+ * Herkomst en datum van de data, plus de verplichte bronvermeldingen. Staat in de `<footer>` van
+ * App, dus zelf een `<div>`: een tweede footer erin is geen geldige landmark.
+ */
 export function DataFooter() {
   const state = useDataMeta();
 
   return (
-    <footer className={styles.footer}>
+    <div className={styles.footer}>
       <p className={styles.data}>
         {state.status === 'loading' && 'Gegevens laden…'}
         {state.status === 'error' && `De gegevens konden niet worden geladen: ${state.message}`}
@@ -38,6 +41,6 @@ export function DataFooter() {
         <a href="https://github.com/weirdgloop/osrs-dps-calc">wiki-DPS-calculator</a> (GPL-3.0). Old
         School RuneScape is een handelsmerk van Jagex Ltd.; deze site is daar niet aan verbonden.
       </p>
-    </footer>
+    </div>
   );
 }

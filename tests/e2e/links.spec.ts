@@ -1,10 +1,11 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 // lz-string is CommonJS: in Node alleen als default-import bruikbaar.
 import LZString from 'lz-string';
 
 /*
- * Links (#s=…), opgeslagen gegevens en wat er gebeurt als er iets misgaat: de pagina mag nooit
- * leeg blijven, en je moet altijd verder kunnen.
+ * Links (#s=…), opgeslagen gegevens, meer tabbladen en wat er gebeurt als er iets misgaat: de
+ * pagina mag nooit leeg blijven, en je moet altijd verder kunnen. Plus de opbouw van de pagina.
  */
 
 const SETUP_KEY = 'osrsdps.setup.v1';
@@ -295,4 +296,14 @@ test('na een onverwachte fout kun je opnieuw beginnen met de standaardinstelling
   expect((await storedSetup(page)).monster.name).toBe(setup.monster.name);
   await page.reload();
   await expect(monsterShown(page)).toHaveText(setup.monster.name);
+});
+
+test('de pagina heeft één footer, op het hoogste niveau', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('footer')).toHaveCount(1);
+  await expect(page.getByRole('contentinfo')).toHaveCount(1);
+  const results = await new AxeBuilder({ page })
+    .withRules(['landmark-contentinfo-is-top-level', 'landmark-no-duplicate-contentinfo'])
+    .analyze();
+  expect(results.violations.map((violation) => violation.id)).toEqual([]);
 });
