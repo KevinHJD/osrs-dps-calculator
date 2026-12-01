@@ -1,11 +1,39 @@
 import { useMemo, useState } from 'react';
-import { calculate, hasInfiniteHp, weaponUsesAmmo, type Encounter } from '../../engine';
+import {
+  calculate,
+  EQUIPMENT_SLOTS,
+  hasInfiniteHp,
+  weaponUsesAmmo,
+  type Encounter,
+  type Player,
+} from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { setupLink } from '../../state/deeplink';
 import { useLoadoutStore, withLoadout } from '../../state/loadouts';
 import { resolvePlayer, updateSetup, useSetup } from '../../state/setup';
-import { formatClock, formatDps, formatInteger, formatPercent } from '../format';
-import { itemLabel } from '../labels';
+import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
+import { itemLabel, SLOT_LABELS } from '../labels';
+
+/** De slots waarin een set iets anders draagt dan de huidige setup, met wat erin zit. */
+function gearDifferences(player: Player, current: Player): string[] {
+  return EQUIPMENT_SLOTS.filter(
+    (slot) => player.equipment[slot]?.id !== current.equipment[slot]?.id,
+  ).map((slot) => {
+    const item = player.equipment[slot];
+    return `${SLOT_LABELS[slot]}: ${item ? itemLabel(item) : 'leeg'}`;
+  });
+}
+
+/** "+0,412 (+9,8%)": hoeveel DPS een set meer (of minder) doet dan de huidige setup. */
+function differenceText(dps: number, current: number): string {
+  const diff = dps - current;
+  if (Math.abs(diff) < 0.0005) return 'gelijk';
+  const sign = diff > 0 ? '+' : '−';
+  const share = current > 0 ? Math.abs(diff / current) * 100 : null;
+  const percent =
+    share === null ? '' : share < 0.05 ? ' (<0,1%)' : ` (${sign}${formatNumber(share, 1)}%)`;
+  return `${sign}${formatDps(Math.abs(diff))}${percent}`;
+}
 
 /** Loadouts opslaan, laden en naast elkaar vergelijken, plus de instelling delen via een link. */
 export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
@@ -36,6 +64,8 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
     });
   }, [setup, loadouts, data, encounter, infinite]);
   const best = Math.max(...rows.map((r) => r.result.dps));
+  // De eerste regel is altijd de huidige setup.
+  const [current] = rows as [(typeof rows)[number], ...typeof rows];
 
   const copyLink = async () => {
     const link = setupLink(setup, window.location);
@@ -48,9 +78,9 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
   };
 
   return (
-    <details className="card loadouts" open={loadouts.length > 0}>
+    <details id="sets-vergelijken" className="card loadouts" open={loadouts.length > 0}>
       <summary>
-        Loadouts vergelijken <small>({loadouts.length} opgeslagen)</small>
+        Sets vergelijken <small>({loadouts.length} opgeslagen)</small>
       </summary>
       <div className="rhead">
         <button type="button" className="act" onClick={() => void copyLink()}>
@@ -86,10 +116,11 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
         <table className="compare">
           <thead>
             <tr>
-              <th scope="col">Loadout</th>
+              <th scope="col">Set</th>
               <th scope="col">Max hit</th>
               <th scope="col">Accuracy</th>
               <th scope="col">DPS</th>
+              <th scope="col">Verschil met nu</th>
               <th scope="col">{infinite ? 'XP/uur' : 'Kill-tijd'}</th>
               <th />
             </tr>
@@ -103,10 +134,29 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
                 <th scope="row">
                   {row.name}
                   <small>{row.label}</small>
+                  {row.id !== 'huidig' && (
+                    <small className="diffs">
+                      {gearDifferences(row.player, current.player).join(' · ') ||
+                        'Zelfde uitrusting als nu'}
+                    </small>
+                  )}
                 </th>
                 <td>{row.result.maxHit}</td>
                 <td>{formatPercent(row.result.accuracy)}</td>
                 <td>{formatDps(row.result.dps)}</td>
+                <td
+                  className={
+                    row.id === 'huidig'
+                      ? undefined
+                      : row.result.dps > current.result.dps + 0.0005
+                        ? 'up'
+                        : row.result.dps < current.result.dps - 0.0005
+                          ? 'down'
+                          : undefined
+                  }
+                >
+                  {row.id === 'huidig' ? '—' : differenceText(row.result.dps, current.result.dps)}
+                </td>
                 <td>
                   {infinite
                     ? formatInteger(
@@ -143,8 +193,9 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
         </table>
       </div>
       <p className="info">
-        Alle loadouts tegen {encounter.monster.name}, met de levels van elke loadout. Ze blijven in
-        deze browser bewaard; de link bevat alleen de huidige instelling.
+        Alle sets tegen {encounter.monster.name}, met de levels van elke set. "Verschil met nu" is
+        de DPS van die set min die van je huidige setup. Sets blijven in deze browser bewaard; de
+        link bevat alleen de huidige instelling.
       </p>
     </details>
   );

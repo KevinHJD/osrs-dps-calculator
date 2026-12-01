@@ -7,7 +7,8 @@
  * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo).
  * Sommige items hebben daar geen eis, terwijl ze er in de game wel een hebben (bijv. de Hueycoatl
  * hide coif: 70 Ranged, 40 Defence). Voor die items komt de eis uit de Skill Guide van de game
- * (config/dump.dbrow, tabel skill_features).
+ * (config/dump.dbrow, tabel skill_features), en voor losse stukken van bekende sets uit een korte
+ * lijst die op de wiki is nagekeken.
  * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
  * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
  * bestaat (categorieën op de OSRS Wiki).
@@ -69,6 +70,7 @@ const RESTRICTED_NAMES: readonly [pattern: RegExp, label: string][] = [
   [/\(bh\)/i, 'Bounty Hunter'],
   [/^Echo /, 'Leagues'],
   [/\(beta\)/i, 'Niet meer verkrijgbaar'],
+  [/\(unobtainable item\)/i, 'Niet meer verkrijgbaar'],
 ];
 
 /**
@@ -130,6 +132,94 @@ const GUIDE_SKILLS: Record<string, string> = {
 const GUIDE_ENTRY = /^skill_feature_(attack|strength|defence|ranged|magic|prayer|hitpoints)_(.+)$/;
 /** Regels die niet over dragen gaan: overzicht, skillcape, bolts betoveren, zegenen, maken. */
 const GUIDE_SKIP = /^(overview|skillcape)|^bolts_|stringstar|_make$|fortified/;
+
+const VOID: [string, number][] = [
+  ['atk', 42],
+  ['str', 42],
+  ['def', 42],
+  ['hp', 42],
+  ['ranged', 42],
+  ['magic', 42],
+  ['prayer', 22],
+];
+
+/**
+ * Stukken van bekende sets zonder eis in de params en in de Skill Guide (die noemt per set één
+ * icoon, bijv. alleen Ahrim's robetop). Nagekeken op de itempagina's van de OSRS Wiki, 1 december
+ * 2026. Een eis kopiëren naar de hele set kan niet: binnen een set verschillen de eisen soms (de
+ * Guthix d'hide body vraagt 40 Defence, de chaps en bracers niet).
+ */
+const WIKI_REQUIREMENTS: Record<string, [string, number][]> = {
+  "Ahrim's hood": [
+    ['magic', 70],
+    ['def', 70],
+  ],
+  "Ahrim's robeskirt": [
+    ['magic', 70],
+    ['def', 70],
+  ],
+  "Karil's coif": [
+    ['ranged', 70],
+    ['def', 70],
+  ],
+  "Karil's leatherskirt": [
+    ['ranged', 70],
+    ['def', 70],
+  ],
+  "Dharok's platebody": [['def', 70]],
+  "Dharok's platelegs": [['def', 70]],
+  "Guthan's platebody": [['def', 70]],
+  "Guthan's chainskirt": [['def', 70]],
+  "Torag's platebody": [['def', 70]],
+  "Torag's platelegs": [['def', 70]],
+  "Verac's brassard": [['def', 70]],
+  "Verac's plateskirt": [['def', 70]],
+  'Void melee helm': VOID,
+  'Void ranger helm': VOID,
+  'Void mage helm': VOID,
+  'Void knight robe': VOID,
+  'Void knight gloves': VOID,
+  'Mystic gloves': [
+    ['magic', 40],
+    ['def', 20],
+  ],
+  'Mystic boots': [
+    ['magic', 40],
+    ['def', 20],
+  ],
+  'Granite body': [
+    ['def', 50],
+    ['str', 50],
+  ],
+  'Granite legs': [
+    ['def', 50],
+    ['str', 50],
+  ],
+  'Lunar helm': [
+    ['magic', 65],
+    ['def', 40],
+  ],
+  'Lunar legs': [
+    ['magic', 65],
+    ['def', 40],
+  ],
+  "Dagon'hai hat": [
+    ['magic', 70],
+    ['def', 40],
+  ],
+  "Dagon'hai robe bottom": [
+    ['magic', 70],
+    ['def', 40],
+  ],
+  'Splitbark helm': [
+    ['magic', 40],
+    ['def', 40],
+  ],
+  'Splitbark legs': [
+    ['magic', 40],
+    ['def', 40],
+  ],
+};
 
 interface GuideEntry {
   icon: string;
@@ -389,15 +479,19 @@ async function main(): Promise<void> {
     }
   }
   let fromGuide = 0;
+  let fromWiki = 0;
   for (const id of ids) {
     const entry = cache.get(id);
     const item = byId.get(id)!;
     const requirements = requirementsOf(entry?.params ?? new Map(), item);
-    // Geen eis in de params: dan uit de Skill Guide (bijv. de Hueycoatl hide coif).
-    const fromSkillGuide = requirements.length === 0 ? guideByName.get(item.name) : undefined;
-    if (fromSkillGuide) {
-      requirements.push(...structuredClone(fromSkillGuide));
-      fromGuide++;
+    // Geen eis in de params: dan uit de Skill Guide (bijv. de Hueycoatl hide coif), of anders
+    // uit de nagekeken lijst van de wiki (bijv. Ahrim's hood).
+    if (requirements.length === 0) {
+      const fromSkillGuide = guideByName.get(item.name);
+      const fromWikiList = WIKI_REQUIREMENTS[item.name];
+      if (fromSkillGuide) fromGuide++;
+      else if (fromWikiList) fromWiki++;
+      requirements.push(...structuredClone(fromSkillGuide ?? fromWikiList ?? []));
     }
     for (const [skill, level] of capeRequirements(item.name)) {
       const existing = requirements.find(([s]) => s === skill);
@@ -414,6 +508,31 @@ async function main(): Promise<void> {
       : RESTRICTED_PREFIXES.find(([prefix]) => internalName.startsWith(prefix));
     if (match) labels.set(id, (labels.get(id) ?? new Set()).add(match[1]));
   }
+  // Een versie zonder eigen eis (bijv. Locked of Broken) krijgt de eis van een andere versie met
+  // dezelfde naam, en een variant zoals "Void knight top (or)" of "Rune platebody (g)" die van het
+  // basisitem ("Void knight top"). Niet bij Castle Wars: "Saradomin cloak (Castle Wars)" is een
+  // gratis teamcape, geen variant van de Saradomin cloak (40 Prayer).
+  const requirementsByName = new Map<string, [string, number][]>();
+  for (const id of ids) {
+    const name = byId.get(id)!.name;
+    const own = items[String(id)];
+    if (own && !requirementsByName.has(name)) requirementsByName.set(name, own);
+  }
+  let fromBase = 0;
+  for (const id of ids) {
+    if (items[String(id)]) continue;
+    const name = byId.get(id)!.name;
+    const base = /\(Castle Wars\)$/.test(name) ? undefined : /^(.+) \([^()]+\)$/.exec(name)?.[1];
+    const inherited =
+      requirementsByName.get(name) ??
+      (base === undefined ? undefined : requirementsByName.get(base));
+    if (inherited) {
+      items[String(id)] = structuredClone(inherited);
+      fromBase++;
+    }
+  }
+  console.log(`Eisen van een andere versie of het basisitem overgenomen voor ${fromBase} items.`);
+
   // Een League- of Bounty Hunter-item met een tweeling uit de gewone game (dezelfde stats, bijv.
   // een ornament-variant) bestaat ook gewoon; alleen echte League- en BH-items vallen af.
   const regular = new Set(
@@ -436,7 +555,9 @@ async function main(): Promise<void> {
       [DEADMAN, DISCONTINUED, LEAGUES].find((l) => set.has(l));
     if (label) restricted[String(id)] = label;
   }
-  console.log(`Eisen uit de Skill Guide aangevuld voor ${fromGuide} items.`);
+  console.log(
+    `Eisen aangevuld: ${fromGuide} items uit de Skill Guide, ${fromWiki} uit de wiki-lijst.`,
+  );
   const counts = new Map<string, number>();
   for (const label of Object.values(restricted)) counts.set(label, (counts.get(label) ?? 0) + 1);
   console.log(`Niet in de gewone game: ${[...counts].map(([l, n]) => `${n} × ${l}`).join(', ')}`);
