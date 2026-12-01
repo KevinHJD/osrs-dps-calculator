@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { calculate } from './engine';
 import { useGameData } from './data/gameData';
 import { GameDataProvider } from './data/GameDataProvider';
@@ -65,37 +65,84 @@ function Calculator() {
   return setup ? <CalculatorView setup={setup} /> : null;
 }
 
+/* De trainingsplanner staat los van de calculator en wordt pas geladen als je hem opent. */
+const PlannerPage = lazy(() => import('./planner/ui/PlannerPage'));
+
+type View = 'calculator' | 'planner';
+const PLANNER_HASH = '#planner';
+const viewFromHash = (hash: string): View => (hash === PLANNER_HASH ? 'planner' : 'calculator');
+
+function useView(): View {
+  const [view, setView] = useState<View>(() =>
+    typeof window === 'undefined' ? 'calculator' : viewFromHash(window.location.hash),
+  );
+  useEffect(() => {
+    const onChange = () => setView(viewFromHash(window.location.hash));
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return view;
+}
+
+const loadingBand = (text: string) => (
+  <main className="band">
+    <div className="wrap">
+      <p className="loading">{text}</p>
+    </div>
+  </main>
+);
+
 export function App() {
+  const view = useView();
+  const planner = view === 'planner';
   return (
     <>
       <header className="band top">
         <div className="wrap">
-          <h1>OSRS DPS-calculator</h1>
-          <p>
-            Kies een monster, je levels en je gear. Max hit, accuracy, DPS en kill-tijd rekenen live
-            mee, met dezelfde rekenkern als de OSRS Wiki. De ranglijst laat zien welk wapen het
-            snelst is.
-          </p>
+          <nav className="views" aria-label="Onderdelen">
+            <a href="#" aria-current={planner ? undefined : 'page'}>
+              DPS-calculator
+            </a>
+            <a href={PLANNER_HASH} aria-current={planner ? 'page' : undefined}>
+              Trainingsplanner
+            </a>
+          </nav>
+          <h1>{planner ? 'OSRS trainingsplanner' : 'OSRS DPS-calculator'}</h1>
+          {planner ? (
+            <p>
+              Kies een skill en je doel. De planner zet quests, lampen, achievement diaries en Tears
+              of Guthix op een rij en vult de rest aan met de trainingsmethode die past bij jouw
+              keuze: snelst, goedkoopst, slimst voor een ironman of het meest AFK.
+            </p>
+          ) : (
+            <p>
+              Kies een monster, je levels en je gear. Max hit, accuracy, DPS en kill-tijd rekenen
+              live mee, met dezelfde rekenkern als de OSRS Wiki. De ranglijst laat zien welk wapen
+              het snelst is.
+            </p>
+          )}
         </div>
       </header>
-      <GameDataProvider
-        fallback={(state) => (
-          <main className="band">
-            <div className="wrap">
-              <p className="loading">
-                {state === 'loading'
-                  ? 'Gegevens laden…'
-                  : `De gegevens konden niet worden geladen: ${state}`}
-              </p>
-            </div>
-          </main>
-        )}
-      >
-        <Calculator />
-      </GameDataProvider>
+      {planner ? (
+        <Suspense fallback={loadingBand('Planner laden…')}>
+          <PlannerPage />
+        </Suspense>
+      ) : (
+        <GameDataProvider
+          fallback={(state) =>
+            loadingBand(
+              state === 'loading'
+                ? 'Gegevens laden…'
+                : `De gegevens konden niet worden geladen: ${state}`,
+            )
+          }
+        >
+          <Calculator />
+        </GameDataProvider>
+      )}
       <footer className="band foot">
         <div className="wrap">
-          <DataFooter />
+          <DataFooter showData={!planner} />
         </div>
       </footer>
     </>
