@@ -31,8 +31,17 @@ export interface OptimizeResult {
   changes: { slot: EquipmentSlot; from: EquipmentPiece | null; to: EquipmentPiece | null }[];
 }
 
-const dpsOf = (player: Player, encounter: Encounter): number =>
-  calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
+/**
+ * DPS van een tussenstap. Een combinatie die niet kan (bijv. een ranged-stijl zonder wapen, als je
+ * huidige wapen niet in je bank staat) telt als 0 in plaats van de zoektocht te laten vastlopen.
+ */
+function dpsOf(player: Player, encounter: Encounter): number {
+  try {
+    return calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
+  } catch {
+    return 0;
+  }
+}
 
 /**
  * Zoekt de uitrusting met de hoogste DPS uit de opgegeven items (je bank, of alles wat je kunt
