@@ -96,7 +96,7 @@ a {
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  grid-template-areas: 'ctl hero' 'ctl rank' 'ctl steps';
+  grid-template-areas: 'ctl hero' 'ctl rank' 'ctl bank' 'ctl steps';
   gap: 18px 24px;
   align-items: start;
 }
@@ -112,6 +112,9 @@ a {
 }
 .steps {
   grid-area: steps;
+}
+.bank {
+  grid-area: bank;
 }
 
 .panel {
@@ -630,6 +633,10 @@ button.link {
   color: var(--ink-muted);
 }
 
+.card .info b {
+  color: var(--ink);
+}
+
 .hero {
   display: grid;
   grid-template-columns: minmax(140px, 210px) minmax(0, 1fr);
@@ -928,7 +935,7 @@ button.link {
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hero' 'ctl' 'rank' 'steps';
+    grid-template-areas: 'hero' 'ctl' 'rank' 'bank' 'steps';
   }
 
   .mini {
@@ -1158,4 +1165,98 @@ button.link {
   .tiny-splat {
     opacity: 1;
   }
+}
+
+/* Mijn bank */
+.bank {
+  padding: 14px 18px;
+}
+
+.bank summary {
+  cursor: pointer;
+  font-family: var(--display);
+  font-size: 20px;
+}
+
+.bank summary small {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.bank textarea,
+.bank input[type='search'] {
+  width: 100%;
+  margin-top: 8px;
+  font:
+    14px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--ink);
+  background: #f3e7c4;
+  border: 2px solid var(--parch2);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+
+.bank input[type='search'] {
+  font-family: Inter, system-ui, sans-serif;
+  min-height: 40px;
+}
+
+.bankbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 8px;
+}
+
+.bank .chk {
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 32px;
+}
+
+button.act {
+  min-height: 38px;
+  padding: 0 14px;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--yellow);
+  background: #6b4a1c;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button.act:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.banklist {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 260px;
+  overflow: auto;
+  columns: 2 220px;
+}
+
+.banklist li {
+  break-inside: avoid;
+}
+
+.bank .info.bad {
+  color: #8f1d10;
+  font-weight: 700;
+}
+
+.unknown {
+  margin-top: 4px;
+  font-size: 13px;
 }
