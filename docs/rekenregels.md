@@ -86,8 +86,9 @@ HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact.
 
 "Levels ophalen" leest de levels uit de officiële OSRS-hiscores, via de proxy van de OSRS Wiki (Jagex
 staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler; de overige levels
-(Slayer, Hunter …) gebruikt de app voor de level-eisen. Skills die te laag zijn om in de hiscores te
-staan, blijven ongewijzigd.
+(Slayer, Hunter …) gebruikt de app voor de level-eisen. Een rank krijgen alleen de beste 2 miljoen
+spelers per skill, maar de hiscores geven het level en de XP ook daarbuiten (met rank −1). De app
+gebruikt die levels gewoon. Alleen een skill zonder XP in de hiscores blijft ongewijzigd.
 
 ## Mijn bank
 

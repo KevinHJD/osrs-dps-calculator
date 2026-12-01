@@ -23,13 +23,23 @@ const ENGINE_SKILLS: Record<string, string> = {
 };
 
 const hiscoresSchema = z.object({
-  skills: z.array(z.object({ name: z.string(), rank: z.number(), level: z.number() })),
+  skills: z.array(
+    z.object({ name: z.string(), rank: z.number(), level: z.number(), xp: z.number() }),
+  ),
 });
+
+/**
+ * Staat het level van deze skill in de hiscores? Een rank krijgen alleen de beste 2 miljoen spelers
+ * per skill; daarbuiten is de rank -1, maar staan het level en de XP er wel gewoon in (bijv. Magic
+ * 66 met rank -1). Alleen zonder XP (-1) is het level onbekend.
+ */
+const hasLevel = (skill: { level: number; xp: number }): boolean =>
+  skill.xp >= 0 && skill.level >= 1;
 
 export interface HiscoreLevels {
   /** Levels per skill, met de sleutels van de rekenkern (atk, str …) of de naam in kleine letters. */
   levels: Record<string, number>;
-  /** Skills die niet in de hiscores staan (te laag level om gerankt te zijn). */
+  /** Skills zonder level in de hiscores (geen XP); die blijven zoals ze waren. */
   unranked: string[];
 }
 
@@ -39,7 +49,7 @@ export function parseHiscores(json: unknown): HiscoreLevels {
   const unranked: string[] = [];
   for (const skill of skills) {
     if (skill.name === 'Overall') continue;
-    if (skill.rank < 1) {
+    if (!hasLevel(skill)) {
       unranked.push(skill.name);
       continue;
     }
@@ -80,7 +90,7 @@ const statsSchema = z.object({
 export interface HiscoreStat {
   level: number;
   xp: number;
-  /** False als de skill te laag is voor de hiscores (dan is de XP onbekend). */
+  /** False als de hiscores geen XP voor de skill geven; een rank is niet nodig. */
   ranked: boolean;
 }
 
@@ -89,7 +99,7 @@ export function parseHiscoreStats(json: unknown): Record<string, HiscoreStat> {
   const stats: Record<string, HiscoreStat> = {};
   for (const skill of statsSchema.parse(json).skills) {
     if (skill.name === 'Overall') continue;
-    const ranked = skill.rank > 0 && skill.xp >= 0;
+    const ranked = hasLevel(skill);
     stats[skill.name.toLowerCase()] = {
       level: Math.max(1, skill.level),
       xp: ranked ? skill.xp : 0,

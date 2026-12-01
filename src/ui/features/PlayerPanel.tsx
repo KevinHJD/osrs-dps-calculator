@@ -51,7 +51,7 @@ function HiscoresLookup() {
       });
       setStatus({
         kind: 'ok',
-        text: `Levels van ${setup.username.trim()} opgehaald.${unranked.length > 0 ? ` Niet in de hiscores (te laag): ${unranked.join(', ')}.` : ''}`,
+        text: `Levels van ${setup.username.trim()} opgehaald.${unranked.length > 0 ? ` Niet in de hiscores: ${unranked.join(', ')}; die blijven zoals ze waren.` : ''}`,
       });
     } catch (error) {
       setStatus({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
