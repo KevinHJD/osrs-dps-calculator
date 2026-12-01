@@ -1,5 +1,6 @@
 import { calculate, weaponUsesAmmo } from './calculate';
 import { candidates, rankCombos, type RankingStyle } from './ranking';
+import { statKeys, withoutDominated } from './upgrades';
 import type { Encounter, EquipmentPiece, EquipmentSlot, Player } from './types';
 
 /** Slots die de optimizer per stuk langsloopt (wapen en ammo komen uit de ranglijst). */
@@ -16,6 +17,11 @@ const GEAR_SLOTS: readonly EquipmentSlot[] = [
   'ammo',
 ];
 const MAX_ROUNDS = 4;
+/** Hoeveel wapens na de eerste ronde opnieuw worden doorgerekend. */
+const TOP_WEAPONS = 30;
+
+const isDart = (item: EquipmentPiece): boolean =>
+  item.category === 'Thrown' && / dart$/i.test(item.name);
 
 export interface OptimizeResult {
   /** De speler met de beste gevonden uitrusting en aanvalsstijl. */
@@ -29,7 +35,8 @@ const dpsOf = (player: Player, encounter: Encounter): number =>
   calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
 
 /**
- * Zoekt de uitrusting met de hoogste DPS uit de opgegeven items (bijv. je bank), voor één vechtstijl.
+ * Zoekt de uitrusting met de hoogste DPS uit de opgegeven items (je bank, of alles wat je kunt
+ * dragen voor "best in slot"), voor één vechtstijl.
  * Eerst het beste wapen met ammo en stijl, daarna per slot het beste item, en dat herhaald tot er
  * niets meer verbetert. Alleen DPS telt; defence en prayer-bonus niet.
  */
@@ -43,14 +50,36 @@ export function optimizeGear(
   const bySlot = new Map<EquipmentSlot, EquipmentPiece[]>();
   for (const item of usable) bySlot.set(item.slot, [...(bySlot.get(item.slot) ?? []), item]);
 
-  let player: Player = { ...base, equipment: { ...base.equipment } };
+  // Het voorstel bestaat alleen uit toegestane items: wat je nu draagt maar niet in de lijst staat
+  // (niet in je bank, of niet te dragen met je levels), gaat eerst uit.
+  const allowed = new Set(items.map((item) => item.id));
+  const baseDps = dpsOf(base, encounter);
+  let player: Player = {
+    ...base,
+    equipment: Object.fromEntries(
+      Object.entries(base.equipment).map(([slot, item]) => [
+        slot,
+        item && allowed.has(item.id) ? item : null,
+      ]),
+    ) as Player['equipment'],
+  };
   let dps = dpsOf(player, encounter);
-  const baseDps = dps;
+
+  // Na de eerste ronde verschuift de top van de wapens nauwelijks door andere gear: dan rekenen we
+  // alleen de beste wapens uit die ronde opnieuw door (scheelt seconden bij "alle items").
+  let weaponPool: readonly EquipmentPiece[] = usable;
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     let improved = false;
 
-    const [bestWeapon] = rankCombos(player, encounter, usable, { style });
+    const ranked = rankCombos(player, encounter, weaponPool, { style });
+    if (round === 0) {
+      const top = new Set(ranked.slice(0, TOP_WEAPONS).map((row) => row.weapon.id));
+      weaponPool = usable.filter(
+        (item) => item.slot !== 'weapon' || top.has(item.id) || isDart(item),
+      );
+    }
+    const [bestWeapon] = ranked;
     if (bestWeapon && bestWeapon.result.dps > dps + 1e-9) {
       const blowpipe = /blowpipe/i.test(bestWeapon.weapon.name);
       player = {
@@ -72,7 +101,12 @@ export function optimizeGear(
       if (slot === 'shield' && player.equipment.weapon?.isTwoHanded) continue;
       if (slot === 'ammo' && weaponUsesAmmo(player.equipment.weapon)) continue;
       let bestItem = player.equipment[slot];
-      for (const item of [null, ...(bySlot.get(slot) ?? [])]) {
+      // Items die op aanval én strength niet beter zijn dan een ander gewoon item, kunnen nooit
+      // het beste zijn (zie upgrades.ts); dat scheelt veel rekenwerk bij "alle items".
+      const keys = statKeys(player.style.type);
+      const inSlot = bySlot.get(slot) ?? [];
+      const pool = keys ? withoutDominated(inSlot, keys) : inSlot;
+      for (const item of [null, ...pool]) {
         if (item?.id === player.equipment[slot]?.id) continue;
         const trial = { ...player, equipment: { ...player.equipment, [slot]: item } };
         const trialDps = dpsOf(trial, encounter);
