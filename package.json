@@ -19,14 +19,16 @@
     "test:watch": "vitest",
     "sync-data": "tsx scripts/sync-data.ts",
     "vendor-engine": "tsx scripts/vendor-engine.ts",
-    "golden:generate": "tsx scripts/golden-generate.ts"
+    "golden:generate": "tsx scripts/golden-generate.ts",
+    "sync-requirements": "tsx scripts/sync-requirements.ts"
   },
   "dependencies": {
     "d3-array": "^3.2.5",
     "lodash.mergewith": "^4.6.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

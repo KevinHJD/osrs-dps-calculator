@@ -119,3 +119,19 @@ export const dataMetaSchema = z.object({
   files: z.record(z.string(), fileInfoSchema),
 });
 export type DataMeta = z.infer<typeof dataMetaSchema>;
+
+/** Inhoud van public/data/requirements.json: per item-id de eisen als [skill, level]. */
+export const requirementsFileSchema = z.object({
+  bron: z.object({
+    repository: z.string(),
+    commit: z.string().nullable(),
+    syncedAt: z.iso.datetime(),
+  }),
+  items: z.record(
+    z.string().regex(/^\d+$/),
+    z.array(z.tuple([z.string().min(1), z.number().int().min(2).max(120)])),
+  ),
+  /** Items die je alleen in een minigame of spelmodus kunt gebruiken, met de naam daarvan. */
+  restricted: z.record(z.string().regex(/^\d+$/), z.string()),
+});
+export type RequirementsFile = z.infer<typeof requirementsFileSchema>;

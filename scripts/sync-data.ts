@@ -7,12 +7,12 @@
  *
  * Achter een HTTP-proxy: start met NODE_USE_ENV_PROXY=1.
  */
-import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parseArgs, promisify } from 'node:util';
+import { parseArgs } from 'node:util';
 import type { z } from 'zod';
+import { fetchWithRetry, resolveCommit, SyncError } from './lib/http';
 import { diffDataset, isIdentified, type Identified } from '../src/data/diff';
 import {
   findUnknownKeys,
@@ -32,11 +32,7 @@ import {
 } from '../src/data/schema';
 
 const REPOSITORY = 'weirdgloop/osrs-dps-calc';
-const USER_AGENT = 'osrs-dps-calculator-sync';
-const SHA = /^[0-9a-f]{40}$/;
 const nl = new Intl.NumberFormat('nl-NL');
-
-class SyncError extends Error {}
 
 const { values: args } = parseArgs({
   options: {
@@ -45,58 +41,6 @@ const { values: args } = parseArgs({
     'dry-run': { type: 'boolean', default: false },
   },
 });
-
-async function fetchWithRetry(
-  url: string,
-  init: RequestInit = {},
-  attempts = 3,
-): Promise<Response> {
-  let lastError = 'onbekende fout';
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    try {
-      const response = await fetch(url, {
-        ...init,
-        headers: { 'User-Agent': USER_AGENT, ...init.headers },
-      });
-      if (response.ok) return response;
-      lastError = `HTTP ${response.status} ${response.statusText}`;
-      if (response.status < 500 && response.status !== 429) break;
-    } catch (error) {
-      lastError = error instanceof Error ? error.message : String(error);
-    }
-    if (attempt < attempts)
-      await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
-  }
-  throw new SyncError(`Ophalen mislukt: ${url} (${lastError})`);
-}
-
-/** Zet een branchnaam om naar een vaste commit, zodat meta.json precies vastlegt welke data het is. */
-async function resolveCommit(ref: string): Promise<string | null> {
-  if (SHA.test(ref)) return ref;
-  try {
-    const response = await fetchWithRetry(
-      `https://api.github.com/repos/${REPOSITORY}/commits/${encodeURIComponent(ref)}`,
-      { headers: { Accept: 'application/vnd.github.sha' } },
-      1,
-    );
-    const sha = (await response.text()).trim();
-    if (SHA.test(sha)) return sha;
-  } catch {
-    // Geen toegang tot de GitHub API: probeer het via git.
-  }
-  try {
-    const { stdout } = await promisify(execFile)('git', [
-      'ls-remote',
-      `https://github.com/${REPOSITORY}.git`,
-      ref,
-    ]);
-    const sha = stdout.split(/\s+/)[0] ?? '';
-    if (SHA.test(sha)) return sha;
-  } catch {
-    // Geen git beschikbaar.
-  }
-  return null;
-}
 
 function describePath(issuePath: readonly PropertyKey[], data: unknown): string {
   const [first, ...rest] = issuePath;
@@ -177,7 +121,7 @@ async function main(): Promise<void> {
   const outDir = path.resolve(args.out);
 
   console.log(`Bron: ${REPOSITORY} (${ref})`);
-  const commit = await resolveCommit(ref);
+  const commit = await resolveCommit(REPOSITORY, ref);
   if (commit) console.log(`  commit ${commit}`);
   else console.warn(`  ! Commit kon niet worden bepaald; de data komt van '${ref}'.`);
 
