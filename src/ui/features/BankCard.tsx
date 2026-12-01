@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import type { EquipmentPiece } from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { parseBank, type BankExport, type BankImportResult } from '../../data/bankImport';
+import { parseBankItems } from '../../data/bankItems';
+import { useBankItemsStore } from '../../state/bankItems';
 import { useBankStore, useOwnedItemIds, type BankMode } from '../../state/bank';
 import { WikiImage } from '../components/ItemIcon';
 import { formatDate, formatInteger } from '../format';
@@ -60,6 +62,14 @@ export function BankCard() {
       const parsed = parseBank(input, data);
       if (importMode === 'replace') replace(parsed.itemIds);
       else add(parsed.itemIds);
+      // Alle items met aantallen bewaren voor banked XP in de skill calculator.
+      if (!input.trim().startsWith('{')) {
+        const { items } = parseBankItems(input);
+        if (Object.keys(items).length > 0) {
+          const store = useBankItemsStore.getState();
+          store.replace(importMode === 'replace' ? items : { ...store.items, ...items });
+        }
+      }
       setResult(parsed);
       setError(null);
       setText('');
