@@ -1,4 +1,5 @@
 import {
+  combatStylesFor,
   combinedRequirements,
   hasInfiniteHp,
   missingRequirements,
@@ -18,7 +19,7 @@ import { ShareBar } from './ShareBar';
 import { SpecialAttackBox } from './SpecialAttackBox';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
 import { damageNotes, type Note } from '../issues';
-import { skillLabel } from '../labels';
+import { skillLabel, styleLabel } from '../labels';
 import { xpLabel, xpSummary } from '../xp';
 
 /** Het level waarmee wordt aangevallen, bijv. "Ranged 66 + 10 = 76". */
@@ -106,7 +107,7 @@ export function ResultCard({
         <p className="vs">
           Tegen <b>{encounter.monster.name}</b>
           {encounter.monster.version && ` (${encounter.monster.version})`} · stijl{' '}
-          {player.style.name}
+          {styleLabel(player.style, combatStylesFor(weapon))}
           {levelText && ` · ${levelText}`}
         </p>
         <dl className="figs">

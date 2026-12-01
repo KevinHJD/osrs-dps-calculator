@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  combatStylesFor,
   hasInfiniteHp,
   missingRequirements,
   scaledMaxHp,
@@ -19,7 +20,7 @@ import { makeableItemIds, useOwnedItemIds } from '../../state/bank';
 import { useRanking } from '../../state/useRanking';
 import type { RankingRowData } from '../../workers/ranking.worker';
 import { formatClock, formatDps, formatNumber } from '../format';
-import { skillLabel } from '../labels';
+import { skillLabel, styleLabel } from '../labels';
 
 const PAGE = 40;
 
@@ -193,6 +194,8 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
             (rankStyle !== 'ranged' || row.ammoId === currentSecond);
           const blowpipe = /blowpipe/i.test(w.name);
           const casts = CAST_STANCES.includes(row.stance as (typeof CAST_STANCES)[number]);
+          const styles = combatStylesFor(w);
+          const style = styles.find((s) => s.name === row.styleName && s.stance === row.stance);
           const detail =
             rankStyle === 'ranged'
               ? (a?.name ?? 'geen ammo nodig')
@@ -200,7 +203,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
                 ? `${player.spell?.name ?? 'spell'} (autocast)`
                 : rankStyle === 'magic'
                   ? 'ingebouwde spell'
-                  : `stijl ${row.styleName}`;
+                  : `stijl ${style ? styleLabel(style, styles) : row.styleName}`;
           return (
             <li key={`${row.weaponId}-${row.ammoId}-${row.styleName}`}>
               <button

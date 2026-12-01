@@ -126,4 +126,26 @@ test.describe('uitkomst', () => {
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`${xp} XP/uur`);
     await expect(page.locator('.mini')).toContainText(`XP/u ${xp}`);
   });
+
+  test('toont stijlnamen zoals in de game', async ({ page }) => {
+    await openWith(
+      page,
+      {
+        equipment: { weapon: ID.obligator, ammo: null },
+        styleName: 'Thrust-Agg',
+        stance: 'Aggressive',
+      },
+      { itemIds: [ID.obligator] },
+    );
+    await expect(page.locator('.hero .vs')).toContainText('stijl Thrust (Aggressive)');
+
+    // In de ranglijst (melee, alleen wat je hebt) ook geen interne namen als "Thrust-Agg".
+    const rank = page.locator('section.rank');
+    await rank.getByLabel('Alleen wat ik heb (Mijn bank)').check();
+    const row = rank.locator('ol li button.row', { hasText: 'Obligator' });
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    await expect(row.locator('.nm small')).toHaveText(
+      /^stijl (Thrust \((Accurate|Aggressive)\)|Smash)$/,
+    );
+  });
 });
