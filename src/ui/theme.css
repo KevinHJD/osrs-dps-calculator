@@ -1684,3 +1684,30 @@ button.act:disabled {
     justify-self: start;
   }
 }
+
+/* Delen (Discord) */
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.share .info {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.sharetext {
+  width: 100%;
+  font:
+    13px/1.4 ui-monospace,
+    monospace;
+  color: var(--ink);
+  background: #f3e7c4;
+  border: 2px solid var(--parch2);
+  border-radius: 4px;
+  padding: 6px 8px;
+}

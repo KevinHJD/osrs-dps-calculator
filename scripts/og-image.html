@@ -1,0 +1,161 @@
+<!doctype html>
+<!--
+  Voorbeeldplaatje voor de linkvoorvertoning (Discord, WhatsApp …): public/og.png.
+  Opnieuw maken: open dit bestand in een browser op 1200 × 630 pixels en maak een screenshot,
+  bijvoorbeeld met Playwright: page.setViewportSize({ width: 1200, height: 630 }) en
+  page.screenshot({ path: 'public/og.png' }).
+-->
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        background:
+          radial-gradient(circle at 22% 45%, rgba(192, 40, 28, 0.28), transparent 42%),
+          linear-gradient(160deg, #3a3125, #1d1812 70%);
+        color: #f1e6c9;
+        font-family: Inter, system-ui, sans-serif;
+        display: grid;
+        grid-template-columns: 440px 1fr;
+        align-items: center;
+        box-sizing: border-box;
+        padding: 0 70px 0 40px;
+        border: 10px solid #100d09;
+      }
+      svg {
+        width: 400px;
+        height: 400px;
+      }
+      h1 {
+        margin: 0 0 18px;
+        font:
+          700 68px/1.05 'Pixelify Sans',
+          Inter,
+          sans-serif;
+        color: #ff981f;
+        text-shadow: 3px 3px 0 #000;
+      }
+      p {
+        margin: 0 0 26px;
+        font-size: 28px;
+        line-height: 1.35;
+        color: #f1e6c9;
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 12px;
+        font-size: 25px;
+        font-weight: 600;
+      }
+      li::before {
+        content: '';
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        margin-right: 14px;
+        background: #ffdf3a;
+        box-shadow: 2px 2px 0 #000;
+        vertical-align: 2px;
+      }
+      .card {
+        background: #dfcfa6;
+        color: #24190d;
+        border: 4px solid #100d09;
+        border-radius: 8px;
+        box-shadow:
+          inset 0 0 0 3px #f3e7c4,
+          inset 0 0 50px rgba(110, 80, 30, 0.3);
+        padding: 26px 32px;
+      }
+      .card p {
+        color: #5a4527;
+        font-size: 24px;
+        margin-bottom: 20px;
+      }
+      .card ul {
+        color: #24190d;
+      }
+      .card h1 {
+        color: #6c120c;
+        text-shadow: none;
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="g" cx="38%" cy="32%" r="75%">
+          <stop offset="0" stop-color="#ef5a3f" />
+          <stop offset=".55" stop-color="#c0281c" />
+          <stop offset="1" stop-color="#7a140c" />
+        </radialGradient>
+      </defs>
+      <path id="blob" fill="url(#g)" stroke="#2c0703" stroke-width="5" />
+      <path id="shine" fill="#ffb59f" opacity=".45" />
+      <text
+        x="100"
+        y="114"
+        text-anchor="middle"
+        font-size="58"
+        font-weight="700"
+        fill="#fff"
+        stroke="#3a0905"
+        stroke-width="7"
+        paint-order="stroke"
+        font-family="Inter, sans-serif"
+      >
+        DPS
+      </text>
+    </svg>
+    <div class="card">
+      <h1>OSRS DPS-calculator</h1>
+      <p>Max hit, accuracy, DPS en kill-tijd, met de rekenkern van de OSRS Wiki</p>
+      <ul>
+        <li>Ranglijst: welk wapen is het snelst?</li>
+        <li>Upgrade-advies voor je gear en levels</li>
+        <li>Bank uit RuneLite, levels uit de hiscores</li>
+      </ul>
+    </div>
+    <script>
+      // Dezelfde grillige hitsplat-vorm als in de app (src/ui/components/Hitsplat.tsx).
+      function blobPath(cx, cy, radius, bumps, seed) {
+        let s = seed;
+        const random = () => {
+          s = (s * 16807) % 2147483647;
+          return s / 2147483647;
+        };
+        const n = bumps * 2;
+        const points = [];
+        for (let i = 0; i < n; i++) {
+          const angle = (i / n) * Math.PI * 2;
+          const r = radius * (i % 2 ? 0.8 + random() * 0.08 : 1 + random() * 0.07);
+          points.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
+        }
+        const at = (i) => points[i % n];
+        const mid = (a, b) => `${((a[0] + b[0]) / 2).toFixed(1)},${((a[1] + b[1]) / 2).toFixed(1)}`;
+        let d = `M${mid(at(0), at(1))}`;
+        for (let i = 0; i < n; i++) {
+          const q = at(i + 1);
+          d += ` Q${q[0].toFixed(1)},${q[1].toFixed(1)} ${mid(q, at(i + 2))}`;
+        }
+        return `${d}Z`;
+      }
+      document.getElementById('blob').setAttribute('d', blobPath(100, 100, 82, 9, 7));
+      document.getElementById('shine').setAttribute('d', blobPath(78, 70, 24, 6, 11));
+    </script>
+  </body>
+</html>

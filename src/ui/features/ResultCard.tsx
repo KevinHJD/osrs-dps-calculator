@@ -13,6 +13,7 @@ import { useGameData } from '../../data/gameData';
 import { knownOtherLevels, useSetup } from '../../state/setup';
 import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
+import { ShareBar } from './ShareBar';
 import { SpecialAttackBox } from './SpecialAttackBox';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
 import { itemLabel, skillLabel } from '../labels';
@@ -76,6 +77,9 @@ export function ResultCard({
     knownOtherLevels(setup),
   );
   const levelText = attackLevelText(player);
+  const title = `${weapon ? itemLabel(weapon) : 'Zonder wapen'}${
+    player.spell ? ` + ${player.spell.name}` : second ? ` + ${second.name}` : ''
+  }`;
 
   const notes: { text: string; tone?: 'bad' }[] = [];
   if (missing.length > 0) {
@@ -106,10 +110,7 @@ export function ResultCard({
       <BattleScene player={player} encounter={encounter} result={result} />
       <Hitsplat value={result.maxHit} />
       <div>
-        <h2>
-          {weapon ? itemLabel(weapon) : 'Zonder wapen'}
-          {player.spell ? ` + ${player.spell.name}` : second && ` + ${second.name}`}
-        </h2>
+        <h2>{title}</h2>
         <p className="vs">
           Tegen <b>{encounter.monster.name}</b>
           {encounter.monster.version && ` (${encounter.monster.version})`} · stijl{' '}
@@ -168,6 +169,7 @@ export function ResultCard({
             ))}
           </ul>
         )}
+        <ShareBar title={title} encounter={encounter} result={result} />
       </div>
     </section>
   );
