@@ -191,22 +191,25 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
           const w = data.itemsById.get(row.weaponId);
           const a = row.ammoId === null ? null : data.itemsById.get(row.ammoId);
           if (!w) return null;
-          const on =
-            w.id === weapon?.id &&
-            row.styleName === player.style.name &&
-            (rankStyle !== 'ranged' || row.ammoId === currentSecond);
+          // Je huidige wapen (met dezelfde ammo, dart of tar als de regel die heeft), ook als je
+          // een andere stijl gebruikt dan de beste waarmee de ranglijst rekent.
+          const on = w.id === weapon?.id && (row.ammoId === null || row.ammoId === currentSecond);
           const blowpipe = /blowpipe/i.test(w.name);
           const casts = CAST_STANCES.includes(row.stance as (typeof CAST_STANCES)[number]);
           const styles = combatStylesFor(w);
           const style = styles.find((s) => s.name === row.styleName && s.stance === row.stance);
+          const attack = casts
+            ? `${player.spell?.name ?? 'spell'} (autocast)`
+            : rankStyle === 'magic'
+              ? 'ingebouwde spell'
+              : `stijl ${style ? styleLabel(style, styles) : row.styleName}`;
+          // Melee en magic hebben meestal geen ammo; een salamander wel (tar), en die noemen we.
           const detail =
             rankStyle === 'ranged'
               ? (a?.name ?? 'geen ammo nodig')
-              : casts
-                ? `${player.spell?.name ?? 'spell'} (autocast)`
-                : rankStyle === 'magic'
-                  ? 'ingebouwde spell'
-                  : `stijl ${style ? styleLabel(style, styles) : row.styleName}`;
+              : a
+                ? `${attack} · ${a.name}`
+                : attack;
           // Met "Alleen wat ik heb": wat je zelf kunt maken ("… of zelf kan maken"), en wat je
           // niet hebt en ook niet (op die manier) maakt, bijv. je huidige ammo als je bank geen
           // ammo voor dit wapen heeft.

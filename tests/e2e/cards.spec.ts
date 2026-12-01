@@ -19,6 +19,8 @@ const ID = {
   toxicBlowpipe: 12926,
   adamantDart: 810,
   dragonDart: 11230,
+  redSalamander: 10147,
+  tarrominTar: 10144,
 } as const;
 
 /** Haken in de Web Workers van de app, zodat een test antwoorden kan aanpassen of tegenhouden. */
@@ -510,6 +512,57 @@ test.describe('ranglijst', () => {
     await rank.getByLabel('… of zelf kan maken').check();
     await expect(row.locator('.nm')).toContainText(/zelf te maken: \d+ Magic/, { timeout: 20_000 });
     await expect(row.locator('.nm')).not.toContainText('niet in je bank');
+  });
+
+  test('markeert je wapen ook als je niet de beste stijl gebruikt', async ({ page }) => {
+    await openWith(
+      page,
+      { equipment: { weapon: ID.abyssalWhip }, styleName: 'Deflect', stance: 'Defensive' },
+      { itemIds: [ID.abyssalWhip] },
+    );
+    const rank = page.locator('section.rank');
+    await rank.getByLabel('Alleen wat ik heb (Mijn bank)').check();
+    const row = rank.locator('ol li button.row', { hasText: 'Abyssal whip' });
+    await expect(row).toBeVisible({ timeout: 20_000 });
+    // De ranglijst rekent met de beste stijl van de whip, niet met Deflect.
+    await expect(row.locator('.nm small')).not.toContainText('Deflect');
+    await expect(row).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('noemt de tar van een salamander, ook bij melee', async ({ page }) => {
+    await hookWorkers(page);
+    await openWith(
+      page,
+      {
+        equipment: { weapon: ID.redSalamander, ammo: ID.tarrominTar },
+        styleName: 'Scorch',
+        stance: 'Aggressive',
+      },
+      { itemIds: [ID.redSalamander, ID.tarrominTar] },
+    );
+    // Zoals de rekenkern na de reparatie aan de ranglijst: de regel krijgt de tar mee.
+    await page.evaluate(
+      ({ salamander, tar }) => {
+        window.__workers.edit = (request, response) => {
+          if (request.kind !== 'rank') return;
+          for (const row of response.rows ?? []) {
+            if (row.weaponId === salamander && row.ammoId === null) row.ammoId = tar;
+          }
+        };
+      },
+      { salamander: ID.redSalamander, tar: ID.tarrominTar },
+    );
+    const rank = page.locator('section.rank');
+    await expect(rank.locator('.tabs').getByRole('button', { name: 'Melee' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await rank.getByLabel('Alleen wat ik heb (Mijn bank)').check();
+    const row = rank.locator('ol li button.row', { hasText: 'Red salamander' });
+    await expect(row.locator('.nm small')).toHaveText('stijl Scorch · Tarromin tar', {
+      timeout: 20_000,
+    });
+    await expect(row).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
