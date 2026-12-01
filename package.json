@@ -21,7 +21,8 @@
     "vendor-engine": "tsx scripts/vendor-engine.ts",
     "golden:generate": "tsx scripts/golden-generate.ts",
     "sync-requirements": "tsx scripts/sync-requirements.ts",
-    "sync-recipes": "tsx scripts/sync-recipes.ts"
+    "sync-recipes": "tsx scripts/sync-recipes.ts",
+    "sync-quests": "tsx scripts/sync-quests.ts"
   },
   "dependencies": {
     "d3-array": "^3.2.5",
