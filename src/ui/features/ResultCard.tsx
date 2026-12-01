@@ -9,7 +9,7 @@ import {
   type Player,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { useSetup } from '../../state/setup';
+import { knownOtherLevels, useSetup } from '../../state/setup';
 import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
@@ -67,7 +67,7 @@ export function ResultCard({
   const missing = missingRequirements(
     combinedRequirements([weapon?.id, second?.id], data.requirements),
     player.skills,
-    setup.otherLevels,
+    knownOtherLevels(setup),
   );
   const levelText = attackLevelText(player);
 
