@@ -20,6 +20,7 @@ export function readGameData(): GameData {
     spells: read('spells.json') as Spell[],
     requirements: requirements.items,
     restricted: requirements.restricted,
+    aliases: read('equipment_aliases.json') as Record<string, number>,
     itemsById: new Map(equipment.map((item) => [item.id, item])),
     monstersByName,
   };
