@@ -82,6 +82,24 @@ cosmetische varianten, lege of kapotte versies (ook Barrows-items op 0; van Barr
 onbeschadigde versie) en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is
 HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact.
 
+**Rekentijd.** Een volledige ranged-ranglijst is zo'n 2.800 pogingen (wapen × ammo × stijl). Om die
+vlot te houden, zonder iets aan de uitkomst te veranderen:
+
+- Het monster wordt per ranglijst één keer opgebouwd (en bevroren, zodat de rekenkern het niet kan
+  wijzigen), niet per poging.
+- Per poging rekent de ranglijst alleen de DPS uit; max hit, accuracy en XP alleen voor de beste stijl
+  per wapen en ammo, uit dezelfde berekening.
+- De bonussen van de uitrusting rekent de ranglijst één keer per uitrusting uit, niet per stijl: de
+  stijlen van een wapen met dezelfde ammo hebben dezelfde bonussen (alleen Manual Cast en de
+  cast-stances tellen apart, voor Tumeken's shadow en Virtus). Dat scheelt veel, want de wiki zoekt
+  daarvoor bij elk item het basisitem op door alle varianten te doorlopen.
+- Ook bij het aanmaken van elke berekening zoekt de rekenkern de basisitems op; dat doen we via een
+  opzoektabel, met dezelfde uitkomst.
+
+De beste setup en het upgrade-advies rekenen op dezelfde manier. Een test vergelijkt de ranglijst
+regel voor regel met de gewone berekening (`calculate`) per poging, voor zes gevechten en alle drie
+de vechtstijlen. Een volledige ranged-ranglijst kost zo in Node ongeveer 0,6 s in plaats van 2,5 s.
+
 ## Hiscores
 
 "Levels ophalen" leest de levels uit de officiële OSRS-hiscores, via de proxy van de OSRS Wiki (Jagex
