@@ -130,6 +130,19 @@ Discord" zet zo'n link met de uitkomst als korte tekst op je klembord. Een link 
 tabblad waar de app al openstaat (dan verandert alleen het #-deel). Na het laden haalt de app de
 link uit de adresbalk, zodat herladen je latere wijzigingen niet vervangt door die van de link.
 
+Van het monster bewaart de instelling (en dus ook een link) de naam, de versie en het id. Sommige
+monsters staan meer dan eens met dezelfde naam en versie in de data, elk met een eigen id en
+andere stats: Metzli valt aan met magic of met ranged, de Outlaw uit Mudfoot's Big Adventure is er
+als ranger, mage en warrior (level 6, 6 en 8), en de Totems van de Nightmare met en zonder zwakte
+voor fire. De keuzelijst Versie toont ze apart. Zou het label gelijk zijn, dan komt er een kort
+detail bij: het eerste van aanvalsstijl, level, HP, Defence en zwakte dat verschilt ("Standaard
+(ranged)", "Before confrontation (slash)"). Monsters die alleen in id en plaatje verschillen
+(Fortress Guard vijf keer, Xamphur, Assassin) zijn één keuze (`src/data/monsterVersions.ts`). Een
+oudere link of opgeslagen instelling zonder id krijgt, zoals voorheen, de eerste met die naam en
+versie. Jhallan staat twee keer in de data met hetzelfde id, dezelfde naam en dezelfde versie: met
+1500 HP en met 1 HP (de klonen). De app en de rekenkern zoeken een monster op id, naam en versie
+en rekenen dus allebei met de eerste; de klonen zijn niet apart te kiezen.
+
 Staat de app in meer tabbladen open, dan blijven loadouts, bank en inventaris gelijk: slaat een
 tabblad ze op, dan lezen de andere tabbladen ze opnieuw in (`src/state/sync.ts`). De instelling zelf
 (monster, levels, gear) houdt elk tabblad voor zich, zodat je twee setups naast elkaar kunt
@@ -137,12 +150,12 @@ bekijken; na het herladen zie je de instelling die je het laatst hebt gewijzigd.
 
 Een link, de opgeslagen instelling en elke opgeslagen loadout worden bij het openen gecontroleerd
 (`sanitizeSetup` in `src/state/setup.ts`), ook als ze van dezelfde versie zijn. Wat ontbreekt of
-niet klopt, krijgt de standaardwaarde: een onbekende potion of prayer valt weg, levels worden
-begrensd op 1–99 (een ontbrekend level wordt 99) en alleen item-id's in bekende slots blijven
-staan. Zonder monster, levels of uitrusting is er niets te herstellen: zo'n link wordt genegeerd
-en zo'n loadout valt weg. Kan de calculator een instelling toch niet tonen, dan zie je een melding
-met een knop om opnieuw te beginnen met de standaardinstelling; je bank en loadouts blijven dan
-bewaard.
+niet klopt, krijgt de standaardwaarde: een onbekende potion of prayer valt weg, net als een
+ongeldig monster-id, levels worden begrensd op 1–99 (een ontbrekend level wordt 99) en alleen
+item-id's in bekende slots blijven staan. Zonder monster, levels of uitrusting is er niets te
+herstellen: zo'n link wordt genegeerd en zo'n loadout valt weg. Kan de calculator een instelling
+toch niet tonen, dan zie je een melding met een knop om opnieuw te beginnen met de
+standaardinstelling; je bank en loadouts blijven dan bewaard.
 
 ## Special attacks
 
