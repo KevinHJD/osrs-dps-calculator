@@ -202,10 +202,11 @@ opgeven" rekent de app met level 99 en tellen de eisen niet mee.
 
 ## XP per uur
 
-XP per uur = DPS × 3.600 × XP per schadepunt. Ranged: 4 XP (longrange 2 ranged + 2 defence), plus
-1⅓ hitpoints-XP. De Gemstone Crab geeft 12,5% minder XP (factor 0,875, overgenomen uit de geteste
-ranged-calculator). Andere monster-specifieke XP-bonussen en de basis-XP van spells zitten nog niet
-in de data.
+XP per uur = DPS × 3.600 × XP per schadepunt. Ranged: 4 XP (longrange 2 ranged + 2 defence), plus 1⅓
+hitpoints-XP. Magic: 2 magic-XP; defensief casten en een powered staff op Longrange geven 1⅓ magic +
+1 defence (zoals de OSRS Wiki), ook plus 1⅓ hitpoints-XP. De Gemstone Crab geeft 12,5% minder XP
+(factor 0,875, overgenomen uit de geteste ranged-calculator). Andere monster-specifieke XP-bonussen
+en de basis-XP van spells zitten nog niet in de data.
 
 ## Tests
 

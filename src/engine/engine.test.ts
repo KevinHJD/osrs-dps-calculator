@@ -9,6 +9,7 @@ import {
   potionBoosts,
   POTIONS,
   PRAYERS,
+  xpPerDamage,
   xpPerHour,
 } from './index';
 
@@ -56,5 +57,19 @@ describe('XP per uur', () => {
 
   it('longrange: verdeeld over ranged en defence', () => {
     expect(xpPerHour(4, style('Longrange'))).toMatchObject({ ranged: 28_800, def: 28_800 });
+  });
+
+  it('powered staff op longrange: magic, defence en hitpoints, zoals defensief casten', () => {
+    const longrange = { name: 'Longrange', type: 'magic' as const, stance: 'Longrange' as const };
+    const defensive = {
+      name: 'Spell',
+      type: 'magic' as const,
+      stance: 'Defensive Autocast' as const,
+    };
+    expect(xpPerDamage(longrange)).toEqual({ magic: 4 / 3, def: 1, hp: 4 / 3 });
+    expect(xpPerDamage(longrange)).toEqual(xpPerDamage(defensive));
+    const xp = xpPerHour(3, longrange);
+    expect(xp.magic).toBeCloseTo(14_400, 6);
+    expect(xp.def).toBeCloseTo(10_800, 6);
   });
 });
