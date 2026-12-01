@@ -372,3 +372,9 @@ export function rankCombos(
   effecten voor magic (Charge, Mark of Darkness, Sunfire runes) en melee (Soulreaper-stacks), levels
   ophalen uit de hiscores (ook Slayer, Hunter … voor de level-eisen) en een klein gevecht als
   animatie in de uitkomst. De uitkomst is leesbaarder gemaakt (DPS voorop, gewone cijfers).
+- **Fase 5, deel 1 (1 december 2026):** "Mijn bank" met import uit RuneLite (Bank Memory), een
+  namenlijst of JSON, zelf afvinken, export en import als JSON, en de filters "Alleen wat ik heb"
+  (ranglijst) en "Alleen uit mijn bank" (itemkiezer). Op verzoek is alles optioneel: levels zelf
+  invullen, uit de hiscores of niet opgeven; de bank importeren, afvinken of niet gebruiken.
+  Volgende stappen: beste setup uit je bank, maak-eisen (recepten van de wiki), loadouts en
+  deeplinks.
