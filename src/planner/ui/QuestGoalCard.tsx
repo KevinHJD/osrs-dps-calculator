@@ -16,9 +16,7 @@ export function QuestGoalCard({ quests }: { quests: QuestsFile }) {
     [quests],
   );
   const goal = settings.goalQuest ? questGoal(quests.quests, settings.goalQuest) : null;
-  const questPoints =
-    settings.tears.questPoints ??
-    guideQuestPoints(quests.guides[settings.guide], settings.guideDone);
+  const questPoints = guideQuestPoints(quests.guides[settings.guide], settings.guideDone);
   const known = Object.keys(settings.xp).length > 0;
 
   return (
@@ -50,7 +48,7 @@ export function QuestGoalCard({ quests }: { quests: QuestsFile }) {
             {goal.questPoints > 0 && (
               <>
                 {' '}
-                {goal.questPoints} quest points (jij: {questPoints}).
+                {goal.questPoints} quest points (jij volgens je questvoortgang: {questPoints}).
               </>
             )}
           </p>

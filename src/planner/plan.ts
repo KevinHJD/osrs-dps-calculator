@@ -296,16 +296,17 @@ function guideEvents(input: PlanInput, data: QuestsFile): RewardEvent[] {
     let lampMinLevel = 0;
     let note: string | null = null;
     const allowing = step.lamps.filter((l) => lampAllowsSkill(l, input.skill));
-    if (input.lampMode === 'gids') {
-      const extra = Math.max(0, (step.xp[input.skill] ?? 0) - fixed);
-      if (extra > 0 && allowing.length > 0) {
-        lamp = extra;
-        lampMinLevel = Math.min(...allowing.map((l) => l.minLevel));
-        const all = allowing.reduce((sum, l) => sum + l.xp * l.count, 0);
-        note = lampNote(allowing, isDiary ? 'diary' : 'quest');
-        if (extra < all) note += ` (de gids zet hier ${fmt.format(extra)} XP op)`;
-      } else fixed += extra;
-    } else if (input.lampMode === 'doel' && allowing.length > 0) {
+    // XP in de gids boven de vaste beloning: lamp-XP als er een lamp voor deze skill is, anders
+    // XP die de wiki niet als vaste beloning noemt (bijv. XP tijdens de quest) en die telt altijd.
+    const extra = Math.max(0, (step.xp[input.skill] ?? 0) - fixed);
+    if (allowing.length === 0) fixed += extra;
+    else if (input.lampMode === 'gids' && extra > 0) {
+      lamp = extra;
+      lampMinLevel = Math.min(...allowing.map((l) => l.minLevel));
+      const all = allowing.reduce((sum, l) => sum + l.xp * l.count, 0);
+      note = lampNote(allowing, isDiary ? 'diary' : 'quest');
+      if (extra < all) note += ` (de gids zet hier ${fmt.format(extra)} XP op)`;
+    } else if (input.lampMode === 'doel') {
       lamp = allowing.reduce((sum, l) => sum + l.xp * l.count, 0);
       lampMinLevel = Math.min(...allowing.map((l) => l.minLevel));
       note = lampNote(allowing, isDiary ? 'diary' : 'quest');
@@ -513,6 +514,8 @@ export function buildPlan(input: PlanInput, data: PlanData): Plan {
         previous.xp += amount;
         previous.hours += stepHours;
         previous.actions = method.xpPerAction ? Math.ceil(previous.xp / method.xpPerAction) : null;
+        // Alternatieven van het laatste level: daar kunnen nieuwe methodes bij zijn gekomen.
+        previous.alternatives = ranked.slice(1, 4);
       } else {
         const warnings: string[] = [];
         if (input.guideDone > 0)

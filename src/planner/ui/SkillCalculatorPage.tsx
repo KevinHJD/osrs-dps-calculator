@@ -85,6 +85,12 @@ function CalculatorCard({ skill }: { skill: SkillId }) {
             Nog <b>{formatInteger(targetXp - startXp)} XP</b>. Per methode: hoeveel acties, hoeveel
             speeltijd en wat het kost, van je huidige XP tot je doel.
           </p>
+          {settings.xp[skill] === undefined && (
+            <p className="info err">
+              Je huidige {skillName(skill)}-level is onbekend, dus de berekening begint bij level{' '}
+              {levelForXp(startXp)}. Vul je level links in of haal je XP op met je RuneScape-naam.
+            </p>
+          )}
           <div className="seg" role="group" aria-label="Sorteren">
             {SORTS.map((s) => (
               <button

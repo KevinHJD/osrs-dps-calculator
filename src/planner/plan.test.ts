@@ -240,6 +240,29 @@ describe('Herblore voor een nieuwe ironman, met de echte questdata', () => {
   });
 });
 
+describe('lampmodi', () => {
+  it('telt XP uit de gids zonder lamp in elke modus als vaste XP', () => {
+    // Temple of the Eye: de gids noemt meer Runecraft-XP dan de vaste beloning, zonder lamp.
+    const step = quests.guides.ironman.find((s) => s.id === 'Temple of the Eye')!;
+    expect(step.lamps).toEqual([]);
+    const totalFor = (lampMode: PlanInput['lampMode']) => {
+      const plan = buildPlan(
+        input({
+          skill: 'runecraft',
+          lampMode,
+          targetLevel: 99,
+          sources: { quests: true, diaries: false, tears: false, training: false },
+        }),
+        { quests, methods: [] },
+      );
+      return plan.steps.find((s) => s.type === 'reward' && s.title === 'Temple of the Eye')?.xp;
+    };
+    expect(totalFor('gids')).toBe(step.xp.runecraft);
+    expect(totalFor('doel')).toBe(step.xp.runecraft);
+    expect(totalFor('geen')).toBe(step.xp.runecraft);
+  });
+});
+
 describe('quest als doel', () => {
   it('telt de eisen van alle voorgaande quests mee', () => {
     const goal = questGoal(quests.quests, "Eadgar's Ruse")!;
