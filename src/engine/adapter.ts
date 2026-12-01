@@ -163,9 +163,16 @@ export function toWikiPlayer(player: Player, monster: WikiMonster): WikiPlayer {
 }
 
 function definitionFor(monster: Monster): WikiMonsterDefinition {
-  definitions ??= new Map(
-    getMonsters().map((definition) => [monsterKey(definition as never), definition]),
-  );
+  if (!definitions) {
+    definitions = new Map();
+    // Staat een monster dubbel in de data (zelfde id, naam en versie, bijv. Jhallan met 1500 en
+    // met 1 HP), dan telt het eerste, net als bij resolveMonster in de app. Op objectidentiteit
+    // kan het niet: in de worker is het monster een kopie.
+    for (const definition of getMonsters()) {
+      const key = monsterKey(definition as never);
+      if (!definitions.has(key)) definitions.set(key, definition);
+    }
+  }
   const definition = definitions.get(monsterKey(monster));
   if (!definition) {
     throw new Error(
