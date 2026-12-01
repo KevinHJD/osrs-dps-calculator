@@ -1,0 +1,754 @@
+{
+  "skill": "fishing",
+  "summaryIronman": "Sea Slug (genoeg voor level 24), Fishing Contest en Freeing Pirate Pete brengen Fishing naar ca. 27. Daarna fly fishing voor trout en salmon (20–58); bak de vis meteen op het vuur in Barbarian Village om Cooking mee te trainen. Vanaf 58 is Barbarian Fishing, liefst 3-tick, de snelste route: het geeft ook Agility- en Strength-XP en levert caviar en roe voor Herblore; vanaf 78 zijn leechfins (The Blood Moon Rises) nog sneller. Tempoross (35+) levert fish barrel, tackle box en grondstoffen, en voor voedsel zijn karambwans (65+), haaien via minnows (82+) en anglerfish (82+) de aangewezen bronnen. De gids merkt op dat koopbaar voedsel (zoals cooked karambwans en jugs of wine) of Saradomin brews vaak efficiënter is dan zelf vissen en koken.",
+  "summaryMain": "Doe eerst de Fishing-quests (tot ca. 27). Met tick manipulation is 3-tick fly fishing het snelst tot 58, daarna 3-tick Barbarian Fishing en vanaf 71 2-tick harpooning met crystal harpoon (tot ca. 133k XP/u); leechfins (78+) zitten daartussen. Zonder tick manipulation: Tempoross of Barbarian Fishing, of drift net/aerial fishing als je ook Hunter wilt trainen. Winstgevend zijn onder meer karambwans, minnows, anglerfish en dark crabs.",
+  "methods": [
+    {
+      "id": "fishing-shrimps-herring",
+      "skill": "fishing",
+      "name": "Shrimps, sardines en herring",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 2250
+        },
+        {
+          "level": 5,
+          "xpPerHour": 3000
+        },
+        {
+          "level": 10,
+          "xpPerHour": 8000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Small fishing net (shrimps/anchovies) of fishing rod + fishing bait (sardines/herring)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Small fishing net, fishing rod en fishing bait uit een visserswinkel."
+      },
+      "yields": "Rauwe shrimps, anchovies, sardines en herring",
+      "feeds": ["cooking"],
+      "notes": "Alleen voor de allereerste levels; Sea Slug (naar 24) en andere quests slaan dit over. Herring (vanaf 10) geeft ca. 8k XP/u, anchovies (15) ca. 7,5k. Drop de vis voor de beste rates of bak hem voor Cooking.",
+      "source": "Free-to-play Fishing training#Levels 1–20 – Raw shrimps and raw anchovies; Free-to-play Fishing training#Alternative for levels 5–20 – raw sardines and raw herring"
+    },
+    {
+      "id": "fishing-fly-fishing",
+      "skill": "fishing",
+      "name": "Fly fishing (trout/salmon)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 13000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 25000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 34000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 37000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 41000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 44000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 47000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 50000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Fly fishing rod en feathers"
+      },
+      "main": {
+        "gpPerXp": 0.05
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Fly fishing rod en feathers uit visserswinkels (feathers in bulk te koop)."
+      },
+      "consumes": "Feathers (1 per vis)",
+      "yields": "Raw trout en salmon",
+      "feeds": ["cooking"],
+      "notes": "Standaardmethode van 20 tot 58 en daarna een goede AFK-optie; de spots ten zuidoosten van Prifddinas bewegen nooit (ca. 10% sneller). Ironmen bakken de vis direct op het permanente vuur in Barbarian Village voor Cooking-XP.",
+      "source": "Pay-to-play Fishing training#Levels 20–47/58: Fly fishing; Ironman Guide/Fishing#Levels 20–58: Fly fishing"
+    },
+    {
+      "id": "fishing-fly-fishing-3-tick",
+      "skill": "fishing",
+      "name": "3-tick fly fishing",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 20,
+      "maxLevel": 58,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 23000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 53000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 61000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Tick manipulation-items (clean herb + swamp tar, of knife + teak logs); fly fishing rod en feathers"
+      },
+      "main": {
+        "gpPerXp": 0.05
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Feathers, swamp tar en een clean herb (of knife + teak logs)."
+      },
+      "consumes": "Feathers",
+      "notes": "Snelste methode tot 58 met tick manipulation: drop de vis tussen de vangsten door. Vanaf 58 is 3-tick Barbarian Fishing beter door de extra Agility- en Strength-XP. In free-to-play kan het met snow (snow globe) of needle + leather (4-tick), iets trager.",
+      "source": "Pay-to-play Fishing training#Levels 20–47/58: Fly fishing; Free-to-play Fishing training#Levels 20–40/99 – Raw trout and raw salmon"
+    },
+    {
+      "id": "fishing-barbarian-fishing",
+      "skill": "fishing",
+      "name": "Barbarian Fishing",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 48,
+      "rates": [
+        {
+          "level": 48,
+          "xpPerHour": 23000
+        },
+        {
+          "level": 58,
+          "xpPerHour": 37000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 52000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 54000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 57000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "agility",
+            "level": 15
+          },
+          {
+            "skill": "strength",
+            "level": 15
+          }
+        ],
+        "other": "Fishing-deel van de miniquest Barbarian Training; 30 Agility/Strength voor leaping salmon, 45 voor leaping sturgeon; barbarian rod"
+      },
+      "main": {
+        "gpPerXp": 0.05
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Feathers of fishing bait (later fish offcuts en roe als aas); de barbarian rod haal je bij Otto's Grotto."
+      },
+      "consumes": "Feathers of bait",
+      "yields": "Leaping trout/salmon/sturgeon; doorgesneden: roe/caviar en fish offcuts",
+      "feeds": ["herblore"],
+      "alsoXp": {
+        "agility": 4500,
+        "strength": 4500
+      },
+      "notes": "Lage-aandachtsvariant met passieve Agility- en Strength-XP (ca. 9k per 100k Fishing XP). Beste spot: de vijver bij Otto's Grotto (droppen) of Mount Quidamortem (banken met fish barrel). De wiki raadt aan pas vanaf 58 te beginnen; daarvoor is fly fishing sneller.",
+      "source": "Pay-to-play Fishing training#Levels 58–71/99: Barbarian Fishing; Ironman Guide/Fishing#Levels 58–99: Barbarian Fishing"
+    },
+    {
+      "id": "fishing-barbarian-fishing-3-tick",
+      "skill": "fishing",
+      "name": "3-tick Barbarian Fishing",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 48,
+      "rates": [
+        {
+          "level": 48,
+          "xpPerHour": 41000
+        },
+        {
+          "level": 58,
+          "xpPerHour": 68000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 90000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 97000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 103000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 108000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "agility",
+            "level": 15
+          },
+          {
+            "skill": "strength",
+            "level": 15
+          }
+        ],
+        "other": "Barbarian Training (Fishing-deel); tick manipulation-items; 80 Cooking aanbevolen voor de cut-eat-methode"
+      },
+      "main": {
+        "gpPerXp": 0.05
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Feathers (later fish offcuts), clean herb + swamp tar en een knife."
+      },
+      "yields": "Caviar en roe (Herblore), fish offcuts",
+      "feeds": ["herblore", "cooking"],
+      "alsoXp": {
+        "agility": 8500,
+        "strength": 8500,
+        "cooking": 13000
+      },
+      "notes": "Volgens de ironmangids voor de meeste ironmen de snelste route vanaf 58, en efficiënt bij lage Agility/Strength. Bij cut-eat snijd je de vis en eet je roe/caviar als tick manipulation (Cooking-XP); \"barblore\" combineert dit met potion mixes maken. Caviar banken helpt Herblore.",
+      "source": "Pay-to-play Fishing training#Levels 58–71/99: Barbarian Fishing; Ironman Guide/Fishing#Levels 58–99: Barbarian Fishing"
+    },
+    {
+      "id": "fishing-harpoon-2-tick",
+      "skill": "fishing",
+      "name": "2-tick harpooning swordfish/tuna",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 25400
+        },
+        {
+          "level": 50,
+          "xpPerHour": 60700
+        },
+        {
+          "level": 61,
+          "xpPerHour": 79900
+        },
+        {
+          "level": 71,
+          "xpPerHour": 91000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 104900
+        },
+        {
+          "level": 99,
+          "xpPerHour": 120000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Harpoon (dragon vanaf 61, crystal vanaf 71 met Song of the Elves); twee ratten bij Port Piscarilius als tick-bron en een shortbow zonder ammo"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies; alleen een harpoon (dragon harpoon o.a. via Tempoross)."
+      },
+      "notes": "Snelste Fishing-XP vanaf 71, vooral met crystal harpoon (tot ca. 133k XP/u); vóór 71 zijn andere methodes sneller. Ook de snelste route naar de heron-pet. Rates met dragon harpoon vanaf 61; de infernal harpoon geeft ca. 20–26k passieve Cooking XP/u.",
+      "source": "Pay-to-play Fishing training#Levels 71–99: 2-tick harpooning swordfish/tuna; Ironman Guide/Fishing#Levels 71–99: 2-tick harpooning swordfish/tuna"
+    },
+    {
+      "id": "fishing-leechfin",
+      "skill": "fishing",
+      "name": "Leechfins (Vampyrium)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 78,
+      "rates": [
+        {
+          "level": 78,
+          "xpPerHour": 109000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 116000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 122000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 127000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 130000
+        }
+      ],
+      "xpPerAction": 33.2,
+      "actionLabel": "leechfin",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["The Blood Moon Rises"],
+        "other": "Big fishing net; boostbaar vanaf 72 met een super fishing potion"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies; alleen een big fishing net."
+      },
+      "yields": "Blood sacs bij doorsnijden (vials of blood voor bastion- en battlemage potions)",
+      "feeds": ["herblore"],
+      "notes": "Nieuwe methode (juni 2026) tussen 3-tick Barbarian Fishing en 2-tick harpooning in: elke tick je net op de leechfins richten en tussen de golven door droppen. Rates gaan uit van maximale efficiëntie met (spirit) angler's outfit. Doorsnijden voor blood sacs kost ca. 40% XP.",
+      "source": "Pay-to-play Fishing training#Levels 78–99: Leechfin Fishing; Ironman Guide/Fishing#Levels 78–99: Leechfins; Leechfin"
+    },
+    {
+      "id": "fishing-tempoross",
+      "skill": "fishing",
+      "name": "Tempoross",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 62000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 65000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 68000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 70000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; harpoons, buckets en touw liggen in de minigame. Ironmen krijgen loot als ze samen met anderen winnen."
+      },
+      "yields": "Reward permits: fish barrel, tackle box, dragon harpoon, tome of water, spirit angler's outfit, raw fish en planks",
+      "feeds": ["cooking", "construction"],
+      "notes": "Lage-inspanningsmethode op massawerelden. Niet koken geeft meer Fishing-XP; wel koken (aanbevolen voor ironmen) geeft meer punten en loot bij ca. 22–64k XP/u. Met crystal harpoon tot ca. 95k XP/u; de solo-methode uit de ironmangids haalt ca. 50k XP/u.",
+      "source": "Pay-to-play Fishing training#Levels 35–99: Tempoross; Ironman Guide/Fishing#Level 35+: Tempoross; Tempoross"
+    },
+    {
+      "id": "fishing-drift-net",
+      "skill": "fishing",
+      "name": "Drift net fishing",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 47,
+      "rates": [
+        {
+          "level": 47,
+          "xpPerHour": 53100
+        },
+        {
+          "level": 50,
+          "xpPerHour": 57500
+        },
+        {
+          "level": 55,
+          "xpPerHour": 64700
+        },
+        {
+          "level": 60,
+          "xpPerHour": 72500
+        },
+        {
+          "level": 65,
+          "xpPerHour": 80300
+        },
+        {
+          "level": 70,
+          "xpPerHour": 88600
+        }
+      ],
+      "xpPerAction": 77,
+      "actionLabel": "fish shoal (op 70+)",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "hunter",
+            "level": 44
+          }
+        ],
+        "quests": ["Bone Voyage"],
+        "other": "Fishbowl helmet + diving apparatus (Recipe for Disaster: Freeing Pirate Pete) en flippers; 200 numulite per dag of 20.000 eenmalig"
+      },
+      "main": {
+        "gpPerXp": 4.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Drift nets weven van jute fibre (Farming + Crafting); voor Hunter 44–99 zijn ca. 12.900 nets nodig."
+      },
+      "consumes": "Drift nets",
+      "yields": "Vis (bij banken 5 numulite per volle net)",
+      "feeds": ["cooking"],
+      "needsFrom": ["farming", "crafting"],
+      "alsoXp": {
+        "hunter": 90000
+      },
+      "notes": "Efficiëntste manier om Fishing en Hunter tegelijk te trainen (Hunter krijgt meer XP dan Fishing); stap over zodra Hunter klaar is. Kost ca. 3–5 gp per Fishing XP (1,4–2,5 gp per gecombineerde XP). Een trident of dragon harpoon vergroot de kans dat shoals het net in zwemmen.",
+      "source": "Pay-to-play Fishing training#Levels 47–99: Drift net fishing"
+    },
+    {
+      "id": "fishing-aerial-fishing",
+      "skill": "fishing",
+      "name": "Aerial fishing (Lake Molch)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 43,
+      "rates": [
+        {
+          "level": 43,
+          "xpPerHour": 27600
+        },
+        {
+          "level": 56,
+          "xpPerHour": 30100
+        },
+        {
+          "level": 73,
+          "xpPerHour": 49300
+        },
+        {
+          "level": 91,
+          "xpPerHour": 77500
+        },
+        {
+          "level": 99,
+          "xpPerHour": 93900
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "hunter",
+            "level": 35
+          }
+        ]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen: na eenmalig 20 Molch pearls eet de cormorant vis uit je inventory; anders king worms of fish offcuts als aas."
+      },
+      "yields": "Molch pearls (angler's outfit, pearl rods), fish offcuts, shark lures",
+      "alsoXp": {
+        "hunter": 60000
+      },
+      "notes": "Traint Fishing en Hunter tegelijk zonder drift nets, maar is klikintensiever. Goede manier om het angler's outfit te verdienen (3,5–6 uur pearls). De rates gaan uit van gelijk oplopende Fishing- en Hunter-levels en ca. 2.400 vissen per uur.",
+      "source": "Pay-to-play Fishing training#Levels 43–99: Aerial fishing; Aerial fishing#Experience rates"
+    },
+    {
+      "id": "fishing-karambwan",
+      "skill": "fishing",
+      "name": "Karambwans",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 65,
+      "rates": [
+        {
+          "level": 65,
+          "xpPerHour": 29000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 31000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 32900
+        },
+        {
+          "level": 80,
+          "xpPerHour": 34900
+        },
+        {
+          "level": 85,
+          "xpPerHour": 36800
+        },
+        {
+          "level": 90,
+          "xpPerHour": 38700
+        },
+        {
+          "level": 95,
+          "xpPerHour": 40600
+        },
+        {
+          "level": 99,
+          "xpPerHour": 42000
+        }
+      ],
+      "xpPerAction": 50,
+      "actionLabel": "karambwan",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Tai Bwo Wannai Trio"],
+        "other": "Toegang tot fairy rings (DKP); karambwan vessel en raw karambwanji"
+      },
+      "main": {
+        "gpPerXp": -3.9
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Raw karambwanji zelf vangen met een small fishing net (bij fairy ring CKR); fish barrel aanbevolen."
+      },
+      "consumes": "Raw karambwanji",
+      "yields": "Raw karambwans (combo-food)",
+      "feeds": ["cooking"],
+      "notes": "Winstgevende AFK-methode: de spots bewegen niet en een inventory duurt 3–5 minuten met fish barrel. Bank via POH-fairy ring, quest point cape of Crafting cape. Voor ironmen ook een bron van uitstekend voedsel en ca. 150k gebankte Cooking XP per uur; de ironmangids noemt voorzichtiger 22,5–34k XP/u.",
+      "source": "Pay-to-play Fishing training#Levels 65–99: Karambwan; Ironman Guide/Fishing#Level 65+: Karambwans"
+    },
+    {
+      "id": "fishing-minnows",
+      "skill": "fishing",
+      "name": "Minnows (Fishing Guild)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 82,
+      "rates": [
+        {
+          "level": 82,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 43000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 56000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Fishing Contest"],
+        "other": "Volledig angler's outfit; small fishing net"
+      },
+      "main": {
+        "gpPerXp": -5.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies; minnows ruil je bij Kylie Minnow in voor noted raw sharks."
+      },
+      "yields": "Noted raw sharks (ca. 375–625 per uur)",
+      "feeds": ["cooking"],
+      "notes": "Relatief trage XP, maar voor ironmen een prima bron van haaien als voedsel. De spots verschuiven elke 15 seconden en flying fish eten je minnows op; verplaats je dan. Rada's blessing geeft meer minnows (geen extra XP).",
+      "source": "Pay-to-play Fishing training#Levels 82–99: Minnows; Ironman Guide/Fishing#Levels 82–99: Minnows"
+    },
+    {
+      "id": "fishing-anglerfish",
+      "skill": "fishing",
+      "name": "Anglerfish",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 82,
+      "rates": [
+        {
+          "level": 82,
+          "xpPerHour": 15000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 23000
+        }
+      ],
+      "xpPerAction": 120,
+      "actionLabel": "anglerfish",
+      "intensity": 1,
+      "requirements": {
+        "other": "Fishing rod en sandworms; op zee: een eigen boot (Sailing) met cargo hold"
+      },
+      "main": {
+        "gpPerXp": -9.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Sandworms kopen bij Tynan's Fishing Supplies (Port Piscarilius); diabolic worms verdubbelen ongeveer de XP."
+      },
+      "consumes": "Sandworms",
+      "yields": "Raw anglerfish",
+      "feeds": ["cooking"],
+      "notes": "Traag maar zeer winstgevend en topvoedsel voor ironmen. Op zee (spot ten noordoosten van de Piscarilius foodhall) is het extreem AFK (6–10 minuten per inventory) bij gelijke XP. Met diabolic worms ca. 30–39k XP/u.",
+      "source": "Pay-to-play Fishing training#Levels 82–99: Anglerfish; Ironman Guide/Fishing#Levels 82-99: Anglerfish"
+    },
+    {
+      "id": "fishing-deep-sea-trawling",
+      "skill": "fishing",
+      "name": "Deep sea trawling (Sailing)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 69,
+      "rates": [
+        {
+          "level": 69,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 73,
+          "xpPerHour": 21000
+        },
+        {
+          "level": 83,
+          "xpPerHour": 34500
+        },
+        {
+          "level": 87,
+          "xpPerHour": 40000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 56
+          },
+          {
+            "skill": "construction",
+            "level": 45
+          }
+        ],
+        "other": "Boot met trawling net (rope net: 56 Sailing en 45 Construction; betere nets voor diepere shoals), bij voorkeur een sloop met twee nets en crewmates"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Trawling nets bouwen (rope, planks, steel/mithril bars, lead bars); fish offcuts als aas komen uit de eigen vangst."
+      },
+      "yields": "Grote hoeveelheden deep sea fish (giant krill, haddock, yellowfin, halibut, bluefin, marlin)",
+      "feeds": ["cooking"],
+      "needsFrom": ["construction", "sailing"],
+      "alsoXp": {
+        "sailing": 20000
+      },
+      "notes": "Fishing/Sailing-activiteit (sinds november 2025) met lage XP maar veel vis per uur. De wiki markeert de XP-rates als onvolledig; gebruikt zijn middenwaarden van de wiki-schattingen (sloop met twee nets, met aas). Getrawlde vis verbrandt makkelijk, dus een hoog Cooking-level is aan te raden.",
+      "source": "Pay-to-play Fishing training#Levels 69-99: Deep sea trawling; Deep sea trawling"
+    }
+  ]
+}

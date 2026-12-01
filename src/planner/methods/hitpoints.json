@@ -1,0 +1,825 @@
+{
+  "skill": "hitpoints",
+  "summaryIronman": "Hitpoints train je als ironman net als op een main account: het komt vanzelf mee met alle combat-training (1,33 HP-XP per schadepunt, ongeveer een derde van de combat-XP), en de Ironman Guide/Hitpoints verwijst daarom naar de melee-, ranged- en magic-gidsen. Witch's House (6.325 HP-XP, geen eisen) is de aanbevolen eerste quest, zeker voor hardcores, als veiligheidsmarge voor de andere combat-quests. Daarna loopt HP mee met de Gemstone Crab, Sulphur Naguas (geen eigen supplies dankzij moonlight potions), de Nightmare Zone en vooral Slayer. De snelste HP-XP komt van chinchompas of Ice Burst/Barrage op maniacal monkeys, maar daarvoor moet je zelf chinchompas vangen (63+ Hunter) of grote hoeveelheden chaos/death runes maken.",
+  "summaryMain": "Hitpoints stijgt automatisch mee met Attack, Strength, Defence, Ranged en Magic (ongeveer een derde van de combat-XP). De snelste HP-XP komt van chinchompas of Ice Burst/Barrage op maniacal monkeys (100k–200k HP-XP/u); voor AFK-training de Gemstone Crab of de Nightmare Zone. Wie HP los wil trainen, kan Pest Control- of Soul Wars-punten op Hitpoints zetten.",
+  "methods": [
+    {
+      "id": "hitpoints-f2p-monsters",
+      "skill": "hitpoints",
+      "name": "F2P-monsters (melee of ranged)",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 10,
+      "rates": [
+        {
+          "level": 10,
+          "xpPerHour": 1800
+        },
+        {
+          "level": 20,
+          "xpPerHour": 2700
+        },
+        {
+          "level": 30,
+          "xpPerHour": 4700
+        },
+        {
+          "level": 40,
+          "xpPerHour": 6300
+        },
+        {
+          "level": 50,
+          "xpPerHour": 7700
+        },
+        {
+          "level": 60,
+          "xpPerHour": 9000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 10300
+        },
+        {
+          "level": 80,
+          "xpPerHour": 12000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 13300
+        },
+        {
+          "level": 99,
+          "xpPerHour": 14700
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": -3.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Voedsel uit de omgeving; wapens en arrows uit F2P-winkels."
+      },
+      "consumes": "voedsel, strength potions of arrows",
+      "yields": "bones/big bones, cowhides, feathers",
+      "feeds": ["prayer", "crafting"],
+      "alsoXp": {
+        "strength": 18000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. F2P-route: kippen/koeien, (giant) frogs en minotaurs, daarna hill/moss giants of flesh crawlers. Afgeleid als 1/3 van de (zelf berekende) F2P-melee-rates; de wiki geeft geen rate.",
+      "source": "Free-to-play Hitpoints training; Free-to-play Melee training#Suggested training methods for best experience"
+    },
+    {
+      "id": "hitpoints-brutus",
+      "skill": "hitpoints",
+      "name": "Brutus (F2P-boss)",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 6300
+        },
+        {
+          "level": 30,
+          "xpPerHour": 10000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 13700
+        },
+        {
+          "level": 50,
+          "xpPerHour": 16000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 19700
+        },
+        {
+          "level": 80,
+          "xpPerHour": 21300
+        },
+        {
+          "level": 90,
+          "xpPerHour": 23000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 24700
+        }
+      ],
+      "xpPerAction": 154,
+      "actionLabel": "kill",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["The Ides of Milk"]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "T-bone steaks en logs uit Brutus' eigen drops dienen als voedsel."
+      },
+      "consumes": "eventueel wat voedsel",
+      "yields": "bull bones, t-bone steaks, beginner clues",
+      "feeds": ["prayer", "cooking"],
+      "alsoXp": {
+        "strength": 48000,
+        "prayer": 4000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. De 2× XP-multiplier van Brutus geldt ook voor Hitpoints. Afgeleid als 1/3 van de berekende melee-rate (58 HP per kill, 7,8 s respawn met cowbell amulet).",
+      "source": "Free-to-play Ironman guide#Fastest Experience: Brutus; Brutus"
+    },
+    {
+      "id": "hitpoints-sand-ammonite-crabs",
+      "skill": "hitpoints",
+      "name": "Sand Crabs / Ammonite Crabs",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 10,
+      "rates": [
+        {
+          "level": 10,
+          "xpPerHour": 2700
+        },
+        {
+          "level": 20,
+          "xpPerHour": 3700
+        },
+        {
+          "level": 30,
+          "xpPerHour": 6000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 8000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 10000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 14300
+        },
+        {
+          "level": 70,
+          "xpPerHour": 16700
+        },
+        {
+          "level": 80,
+          "xpPerHour": 20300
+        },
+        {
+          "level": 99,
+          "xpPerHour": 24000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Sand Crabs zonder eisen; Ammonite Crabs vereisen Bone Voyage."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Weinig of geen voedsel nodig."
+      },
+      "consumes": "eventueel wat voedsel",
+      "yields": "numulite, seaweed, gems",
+      "feeds": ["crafting"],
+      "alsoXp": {
+        "strength": 36000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. AFK met agressie-reset elke 10 minuten. Afgeleid als 1/3 van de berekende melee-rates.",
+      "source": "Ironman Guide/Melee#Gemstone/ammonite/sand crabs; Sand Crab#Strategy"
+    },
+    {
+      "id": "hitpoints-gemstone-crab",
+      "skill": "hitpoints",
+      "name": "Gemstone Crab",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 10,
+      "rates": [
+        {
+          "level": 10,
+          "xpPerHour": 2700
+        },
+        {
+          "level": 20,
+          "xpPerHour": 3700
+        },
+        {
+          "level": 30,
+          "xpPerHour": 6000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 8700
+        },
+        {
+          "level": 50,
+          "xpPerHour": 11000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 16000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 18700
+        },
+        {
+          "level": 80,
+          "xpPerHour": 22700
+        },
+        {
+          "level": 90,
+          "xpPerHour": 25300
+        },
+        {
+          "level": 99,
+          "xpPerHour": 27000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Children of the Sun"]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen voedsel nodig; pickaxe voor de gems."
+      },
+      "consumes": "optioneel potions",
+      "yields": "3 uncut gems per 10 minuten",
+      "feeds": ["crafting"],
+      "alsoXp": {
+        "strength": 55000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. Ook de HP-XP is hier 87,5% van normaal. Afgeleid als 1/3 van de berekende melee-rate (ranged op de crab geeft vergelijkbare HP-XP).",
+      "source": "Gemstone Crab; Pay-to-play Melee training#Levels 30–55: Gemstone Crab"
+    },
+    {
+      "id": "hitpoints-scurrius",
+      "skill": "hitpoints",
+      "name": "Scurrius (rat bone weapon)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 23300
+        },
+        {
+          "level": 60,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 33300
+        },
+        {
+          "level": 75,
+          "xpPerHour": 35000
+        }
+      ],
+      "xpPerAction": 787,
+      "actionLabel": "kill (solo-instance)",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "other": "Bone mace (50 Attack) of bone shortbow (50 Ranged) van Scurrius' spine."
+      },
+      "main": {
+        "gpPerXp": -6.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Voedsel, prayer- en combat potions uit eigen Cooking en Herblore."
+      },
+      "consumes": "prayer potions, voedsel, combat potions",
+      "yields": "rune-items, runen, arrows",
+      "feeds": ["magic", "prayer"],
+      "needsFrom": ["herblore", "cooking"],
+      "alsoXp": {
+        "strength": 94000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. De money making guide geeft 31,5k HP-XP/u naast 94k combat-XP bij 40 kills/u; overige punten afgeleid.",
+      "source": "Money making guide/Killing Scurrius; Pay-to-play Melee training#Levels 50–75: Scurrius"
+    },
+    {
+      "id": "hitpoints-sulphur-naguas",
+      "skill": "hitpoints",
+      "name": "Sulphur Naguas",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 21700
+        },
+        {
+          "level": 60,
+          "xpPerHour": 25000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 36700
+        },
+        {
+          "level": 90,
+          "xpPerHour": 43300
+        },
+        {
+          "level": 99,
+          "xpPerHour": 45000
+        }
+      ],
+      "xpPerAction": 140,
+      "actionLabel": "kill",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "attack",
+            "level": 55
+          },
+          {
+            "skill": "slayer",
+            "level": 48
+          },
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Perilous Moons"],
+        "other": "Gedeeltelijke voltooiing van Perilous Moons; twee-hits wapen (glacial temotli/sulphur blades)."
+      },
+      "main": {
+        "gpPerXp": -4.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen eigen supplies: moonlight potions maak je ter plekke in Neypotzli."
+      },
+      "consumes": "niets van buiten",
+      "yields": "noted ertsen, runen, sulphurous essence, hard clues",
+      "feeds": ["runecraft", "prayer", "smithing", "magic"],
+      "alsoXp": {
+        "strength": 110000,
+        "runecraft": 3600
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. De money making guide geeft 40,6k HP-XP/u bij 290 kills/u; overige punten zijn 1/3 van de melee-rates (75k op 60 tot ~140k met Piety).",
+      "source": "Money making guide/Killing sulphur naguas; Ironman Guide/Melee#Sulphur Naguas"
+    },
+    {
+      "id": "hitpoints-nmz",
+      "skill": "hitpoints",
+      "name": "Nightmare Zone (absorptions, AFK)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 23300
+        },
+        {
+          "level": 80,
+          "xpPerHour": 26700
+        },
+        {
+          "level": 90,
+          "xpPerHour": 29300
+        },
+        {
+          "level": 99,
+          "xpPerHour": 31700
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": [
+          "Vampyre Slayer",
+          "Tree Gnome Village",
+          "Fight Arena",
+          "The Grand Tree",
+          "Witch's House"
+        ],
+        "other": "Elke 5 quests uit de NMZ-lijst volstaan; 22.000 coins per custom rumble."
+      },
+      "main": {
+        "gpPerXp": 0.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Absorptions en overloads met NMZ-punten; eerste runs eigen potions."
+      },
+      "consumes": "coins (dream-fee), absorptions/overloads (punten)",
+      "yields": "NMZ-punten (imbues)",
+      "alsoXp": {
+        "strength": 80000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. Meest AFK optie: één klik per 20 minuten. Afgeleid als 1/3 van de melee-rates uit de wiki (70k mid-game tot 100k–105k met topgear).",
+      "source": "Nightmare Zone/Strategies; Ironman Guide/Melee#Nightmare Zone"
+    },
+    {
+      "id": "hitpoints-slayer",
+      "skill": "hitpoints",
+      "name": "Slayer-taken",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 16700
+        },
+        {
+          "level": 85,
+          "xpPerHour": 23300
+        },
+        {
+          "level": 99,
+          "xpPerHour": 28300
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Slayer-level bepaalt de taken; 70+ combat-stats aanbevolen."
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Voedsel en potions uit eigen Cooking en Herblore."
+      },
+      "consumes": "voedsel, prayer potions, combat potions",
+      "yields": "Slayer XP, gear-unlocks, herbs, seeds, alchables",
+      "feeds": ["slayer", "herblore", "farming", "magic", "prayer"],
+      "needsFrom": ["herblore", "cooking"],
+      "alsoXp": {
+        "strength": 70000,
+        "slayer": 17000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. Voor ironmen de hoofdbron van combat-XP. Afgeleid als 1/3 van de (zelf afgeleide) melee-Slayer-rates.",
+      "source": "Ironman Guide/Melee#Slayer; Ironman Guide/Slayer"
+    },
+    {
+      "id": "hitpoints-chinning",
+      "skill": "hitpoints",
+      "name": "Chinchompas op maniacal monkeys",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 45,
+      "rates": [
+        {
+          "level": 45,
+          "xpPerHour": 72500
+        },
+        {
+          "level": 55,
+          "xpPerHour": 107700
+        },
+        {
+          "level": 65,
+          "xpPerHour": 135000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 167700
+        },
+        {
+          "level": 85,
+          "xpPerHour": 185000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 202700
+        },
+        {
+          "level": 99,
+          "xpPerHour": 210000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "ranged",
+            "level": 45
+          },
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Monkey Madness II"],
+        "other": "Gedeeltelijke Monkey Madness II (Kruk's Dungeon); 55 Ranged voor rode chinchompas."
+      },
+      "main": {
+        "gpPerXp": 13.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Rode chinchompas zelf vangen (63 Hunter, liefst 80+): ~430 per uur op 80 Hunter tegen ~1.870 gegooid per uur."
+      },
+      "consumes": "chinchompas, ranging potions",
+      "yields": "prayer potions (drops), Prayer XP via bonecrusher",
+      "feeds": ["prayer"],
+      "needsFrom": ["hunter"],
+      "alsoXp": {
+        "ranged": 500000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. De wiki noemt chinning als een van de snelste HP-methodes; de strategietabel toont HP = Ranged/3. Hier 1/3 van de realistische ranged-rates (wiki-tabel min 25%). HP-level dient als benadering: de rate hangt af van Ranged.",
+      "source": "Pay-to-play Hitpoints training#Chinchompas; Maniacal monkey/Strategies#Detailed strategy by training method"
+    },
+    {
+      "id": "hitpoints-ice-burst-barrage",
+      "skill": "hitpoints",
+      "name": "Ice Burst/Barrage op monkeys",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 105000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 130000
+        },
+        {
+          "level": 94,
+          "xpPerHour": 145000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 70
+          },
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Desert Treasure I", "Monkey Madness II"],
+        "other": "Skeletal monkeys (Ape Atoll Dungeon) kunnen al na Monkey Madness I; maniacal monkeys (MM2) geven meer. Ice Barrage vanaf 94 Magic."
+      },
+      "main": {
+        "gpPerXp": 6.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Chaos- en death runes (Barrage: blood + death) zelf runecraften of uit drops; ~1.085 casts per uur."
+      },
+      "consumes": "chaos, death en water runes (Barrage: blood en death runes)",
+      "yields": "prayer potions (drops)",
+      "feeds": ["prayer"],
+      "needsFrom": ["runecraft"],
+      "alsoXp": {
+        "magic": 170000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. Wiki-tabel (1.085 casts/u): 104k HP-XP/u bij Ice Burst zonder magic-damage-gear tot 137k bij max hit 29; Ice Barrage 142k (max hit 30) tot 184k+ met topgear. HP-level dient als benadering; de rate hangt af van Magic en gear. Kost ~725k–875k gp/u aan runen.",
+      "source": "Pay-to-play Hitpoints training#Ice Burst/Barrage; Maniacal monkey/Strategies#Detailed strategy by training method"
+    },
+    {
+      "id": "hitpoints-maniacal-monkeys-hallowfell",
+      "skill": "hitpoints",
+      "name": "Maniacal monkeys met Hallowfell",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 75,
+      "rates": [
+        {
+          "level": 75,
+          "xpPerHour": 50000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 66700
+        },
+        {
+          "level": 99,
+          "xpPerHour": 73300
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "attack",
+            "level": 75
+          },
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Monkey Madness II", "Fallen From Grace"],
+        "other": "Hallowfell is een 1/127-drop van de Mad Angel."
+      },
+      "main": {
+        "gpPerXp": 0.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Prayer potions vallen uit de monkeys; bonecrusher necklace voor prayer."
+      },
+      "consumes": "super strength potions, bonecrusher-charges",
+      "yields": "prayer potions, Prayer XP via bonecrusher",
+      "feeds": ["prayer"],
+      "needsFrom": ["herblore"],
+      "alsoXp": {
+        "strength": 200000
+      },
+      "notes": "Hitpoints-XP is 1,33 per schadepunt, ongeveer een derde van de combat-XP; je kiest daarnaast zelf welke combat-skill je traint. Snelste melee-methode (200k+ combat-XP/u volgens de wiki); HP-rate is 1/3 daarvan, met de lagere 150k voor rustig spel op 75.",
+      "source": "Pay-to-play Melee training#Levels 75–99: Maniacal monkeys with Hallowfell"
+    },
+    {
+      "id": "hitpoints-pest-control",
+      "skill": "hitpoints",
+      "name": "Pest Control (punten op Hitpoints)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 61400
+        },
+        {
+          "level": 74,
+          "xpPerHour": 67400
+        },
+        {
+          "level": 78,
+          "xpPerHour": 73400
+        },
+        {
+          "level": 82,
+          "xpPerHour": 79400
+        },
+        {
+          "level": 85,
+          "xpPerHour": 85400
+        },
+        {
+          "level": 89,
+          "xpPerHour": 91400
+        },
+        {
+          "level": 92,
+          "xpPerHour": 97400
+        },
+        {
+          "level": 95,
+          "xpPerHour": 103400
+        },
+        {
+          "level": 98,
+          "xpPerHour": 109400
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Combat level 100+ (veteran boat) aanbevolen; punten inruilen vanaf level 25."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig."
+      },
+      "consumes": "niets",
+      "yields": "Void Knight commendation points",
+      "alsoXp": {
+        "attack": 40000
+      },
+      "notes": "Commendation points kun je direct op Hitpoints zetten (35 × floor(level²/600) XP per punt, +10% per 100). Afgeleid met de aannames van de Ranged-gids: 26 games/u, 6 punten per game, plus ~13k HP-XP/u (1/3 van ~40k combat-XP uit het vechten).",
+      "source": "Pay-to-play Hitpoints training#Training Hitpoints alone; Void Knights' Reward Options#Experience rewards; Pay-to-play Ranged training#Levels 70–99: Pest Control"
+    },
+    {
+      "id": "hitpoints-soul-wars",
+      "skill": "hitpoints",
+      "name": "Soul Wars (Zeal Tokens op Hitpoints)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 4200
+        },
+        {
+          "level": 40,
+          "xpPerHour": 8400
+        },
+        {
+          "level": 50,
+          "xpPerHour": 16800
+        },
+        {
+          "level": 60,
+          "xpPerHour": 25200
+        },
+        {
+          "level": 70,
+          "xpPerHour": 33600
+        },
+        {
+          "level": 80,
+          "xpPerHour": 42000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 50400
+        },
+        {
+          "level": 90,
+          "xpPerHour": 54600
+        },
+        {
+          "level": 95,
+          "xpPerHour": 63000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 67200
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Total level 500 en combat level 40; XP kopen vanaf level 30; max 1 miljoen XP per dag."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig: veilige minigame."
+      },
+      "consumes": "niets",
+      "yields": "Zeal Tokens (ook voor imbues)",
+      "notes": "Zeal Tokens zijn in te ruilen voor Hitpoints-XP (30 × floor(level²/600) per token); bruikbaar voor skillers/pures die HP los willen trainen. Afgeleid met de wiki-aanname van 15-minuten-games en 35 zeal per game.",
+      "source": "Pay-to-play Hitpoints training#Training Hitpoints alone; Zeal Tokens#Experience; Defence pure"
+    }
+  ]
+}

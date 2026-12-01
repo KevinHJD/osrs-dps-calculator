@@ -1,0 +1,380 @@
+{
+  "skill": "sailing",
+  "summaryIronman": "Sailing begint met de quest Pandemonium; daarna doe je courier tasks tussen Port Sarim en The Pandemonium (vanaf 7 twee tegelijk, vanaf 10 ook Musa Point) en pak je onderweg zoveel mogelijk sea charting mee, met Prying Times (12, crowbar) en Current Affairs (22, current duck) voor extra charting-taken. Op 15 koop je een skiff (15.000 coins) en ga je met een salvaging hook en cargo hold salvagen: AFK, ongeveer dezelfde XP als courier tasks en nuttige grondstoffen zoals zaden, planks, bars, sawmill coupons en de sailors' amulet. Vanaf 30 zijn de Barracuda Trials het snelst: The Tempor Tantrum (iron helm en oak mast and linen sails), op 55 The Jubbly Jive (mithril helm en inoculation station) en op 72 The Gwenith Glide (Regicide en adamant keel). De grootste uitdaging is materiaal voor boot-upgrades: zorg voor planks (sawmill coupons, Managing Miscellania, Razmire Builders Merchants na Shades of Mort'ton, sawmill vouchers uit Forestry), metal bars voor nails, cannonballs en keel parts, en linen of canvas via Farming en Crafting; runite bars krijg je door rune platelegs te offeren bij de nest in Aldarin.",
+  "summaryMain": "Train tot 30 met de Sailing-quests, sea charting (circa 10k XP/u en samen met de quests genoeg voor circa level 45–50) en courier tasks. Vanaf 30 zijn de Barracuda Trials de snelste herhaalbare methode: The Tempor Tantrum (30–54, circa 20–25k XP/u), The Jubbly Jive (55–71, circa 65–89k) en The Gwenith Glide (72–99, circa 115–185k, tot 200k met crystal extractor en rosewood hull). Rustiger zijn de courier-routes (Rellekka vanaf 62, Lunar Isle vanaf 76 met 130–160k XP/u) en shipwreck salvaging, dat AFK en winstgevend is; deep sea trawling en bounty tasks zijn vooral voor vis, drops en winst.",
+  "methods": [
+    {
+      "id": "sailing-courier-tasks",
+      "skill": "sailing",
+      "name": "Courier tasks (vracht tussen havens)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 2000
+        },
+        {
+          "level": 15,
+          "xpPerHour": 2500
+        },
+        {
+          "level": 45,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 62,
+          "xpPerHour": 66000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 85000
+        },
+        {
+          "level": 76,
+          "xpPerHour": 145000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Pandemonium"],
+        "other": "Routes: Summer Shore (45) vereist Troubled Tortugans, Rellekka-route vanaf 62 (Etceteria 65), Prifddinas-route vanaf 70 (Song of the Elves), Lunar Isle-route vanaf 76; meer taken tegelijk op 7, 28, 56 en 84"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen verbruiksgoederen; alleen een boot, teleports naar havens en beide handen vrij om vracht te dragen."
+      },
+      "yields": "loot sacks (coins of boot-benodigdheden zoals nails, cannonballs, sheets en sawmill coupons), shark paint",
+      "feeds": ["construction"],
+      "notes": "Langere afstanden en opdrachten waarbij notice board en vracht op verschillende plekken liggen geven meer XP; neem zoveel mogelijk taken langs dezelfde route. Onder 45 geeft de wiki geen uurrates (waarde op 1 afgeleid, op 15 gelijkgesteld aan salvaging volgens de Ironman Guide); later zijn de Rellekka- en Lunar Isle-routes sterke, rustige alternatieven voor de Barracuda Trials.",
+      "source": "Sailing training#Courier tasks; Sailing training#Courier task routes; Ironman Guide/Sailing#Starting off; Courier tasks#Experience"
+    },
+    {
+      "id": "sailing-sea-charting",
+      "skill": "sailing",
+      "name": "Sea charting",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 78,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 10000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Pandemonium"],
+        "other": "Crowbar uit Prying Times (12), current duck uit Current Affairs (22); latere zeeën vereisen boot-upgrades (adamant keel, adamant helm, eternal brazier)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; tools zoals de spyglass liggen in je cargo hold of krijg je van NPC's."
+      },
+      "yields": "eenmalige XP, rapids na het volledig charten van een zee, ales van Chartin' Charles, horizon's lure (+2,5% Sailing-XP) na 100%",
+      "notes": "Eenmalige taken (in totaal 691.270 XP inclusief bonussen); rond level 22 circa 10k XP/u, beter dan vroege courier tasks. Alle quests plus alle volledig te charten zeeën brengen je tot circa level 50; combineer charting met courier tasks en bewaar je raft voor enkele taken.",
+      "source": "Sailing training#Sea charting; Sea charting#Charting experience; Ironman Guide/Sailing#Starting off"
+    },
+    {
+      "id": "sailing-shipwreck-salvaging",
+      "skill": "sailing",
+      "name": "Shipwreck salvaging",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 2500
+        },
+        {
+          "level": 26,
+          "xpPerHour": 5250
+        },
+        {
+          "level": 35,
+          "xpPerHour": 10250
+        },
+        {
+          "level": 44,
+          "xpPerHour": 13500
+        },
+        {
+          "level": 50,
+          "xpPerHour": 17000
+        },
+        {
+          "level": 53,
+          "xpPerHour": 25000
+        },
+        {
+          "level": 64,
+          "xpPerHour": 41000
+        },
+        {
+          "level": 73,
+          "xpPerHour": 62500
+        },
+        {
+          "level": 80,
+          "xpPerHour": 75000
+        },
+        {
+          "level": 87,
+          "xpPerHour": 85000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Pandemonium"],
+        "other": "Skiff (15.000 coins) met salvaging hook en cargo hold; salvaging station op 42 (schematic op Chinchompa Island); sloop op 50 voor twee hooks; betere hooks vragen 9–78 Construction"
+      },
+      "main": {
+        "gpPerXp": -5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "De eerste hooks bouw je met spullen uit shops en world spawns; hogere hooks vragen bars en planks. Verder geen verbruiksgoederen."
+      },
+      "yields": "salvage met zaden (Farming), logs, planks en sawmill coupons, bars en nails, cannonballs, rauwe vis, alchables, clue scrolls, sailors' amulet en museum finds",
+      "feeds": ["farming", "construction", "magic", "cooking", "smithing"],
+      "needsFrom": ["construction", "smithing"],
+      "notes": "Laag-intensief: leg je boot naast een wrak, laat de hook (en crewmates) salvage verzamelen en sorteer het bij een salvaging station; de rates gaan uit van zelf actief salvagen plus één crewmate met deckhandiness 4. Alleen crewmates laten werken is nog AFK-er maar trager; een crystal extractor (73) geeft tot circa 14k XP/u extra.",
+      "source": "Sailing training#Shipwreck salvaging; Ironman Guide/Sailing#Shipwreck salvaging; Shipwreck salvaging#Shipwrecks; Money making guide/Salvaging large shipwrecks"
+    },
+    {
+      "id": "sailing-tempor-tantrum",
+      "skill": "sailing",
+      "name": "Barracuda Trials: The Tempor Tantrum",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 21900
+        }
+      ],
+      "xpPerAction": 1103,
+      "actionLabel": "trial (Shark-rang)",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "construction",
+            "level": 14
+          },
+          {
+            "skill": "crafting",
+            "level": 12
+          }
+        ],
+        "quests": ["Pandemonium"],
+        "other": "Skiff met iron helm (17 Sailing, 14 Construction) en oak mast and linen sails (24 Sailing, 11 Construction, 12 Crafting); level-eis niet boostbaar"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Oak planks (4 voor de helm, 15 voor de mast) plus iron en linen voor de onderdelen; sawmill coupons uit Sailing helpen."
+      },
+      "yields": "eenmalig: stormy key, barrel stand (keg-facility; whirlpool surprise geeft +3 Sailing) en Ralph's fabric roll",
+      "needsFrom": ["construction", "crafting", "woodcutting"],
+      "notes": "Snelste herhaalbare XP van 30 tot 54: circa 19k XP/u op Swordfish, 22k op Shark en 24,5k op Marlin (bij de doeltijden). Elke voltooiing geeft XP ongeacht de tijd; de eerste keer per rang geeft bonus-XP en een beloning.",
+      "source": "Sailing training#Barracuda trials; Barracuda Trials; Ironman Guide/Sailing#Fastest experience"
+    },
+    {
+      "id": "sailing-jubbly-jive",
+      "skill": "sailing",
+      "name": "Barracuda Trials: The Jubbly Jive",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 80900
+        }
+      ],
+      "xpPerAction": 4270,
+      "actionLabel": "trial (Shark-rang)",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "construction",
+            "level": 47
+          }
+        ],
+        "quests": ["Pandemonium", "Zogre Flesh Eaters"],
+        "other": "Mithril helm (55 Sailing, 47 Construction) en inoculation station (40 Sailing, 37 Construction; Relicym's balm uit Zogre Flesh Eaters, gedeeltelijk voldoende)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "8 mithril bars (50 Smithing, 55 Mining) voor de helm en teak planks voor de inoculation station."
+      },
+      "yields": "eenmalig: fetid key, captured wind mote (wind catcher) en Gurtob's fabric roll",
+      "needsFrom": ["construction", "smithing", "mining"],
+      "notes": "Snelste methode van 55 tot 71: circa 65k XP/u op Swordfish, 81k op Shark en 89k op Marlin. De Shark-rang onder 3:00 levert de captured wind mote op voor de wind catcher, die helpt bij Marlin en The Gwenith Glide.",
+      "source": "Sailing training#Barracuda trials; Barracuda Trials; Ironman Guide/Sailing#Shipbuilding"
+    },
+    {
+      "id": "sailing-gwenith-glide",
+      "skill": "sailing",
+      "name": "Barracuda Trials: The Gwenith Glide",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 72,
+      "rates": [
+        {
+          "level": 72,
+          "xpPerHour": 144500
+        },
+        {
+          "level": 80,
+          "xpPerHour": 184000
+        },
+        {
+          "level": 93,
+          "xpPerHour": 200000
+        }
+      ],
+      "xpPerAction": 9315,
+      "actionLabel": "trial (Shark-rang)",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "construction",
+            "level": 62
+          }
+        ],
+        "quests": ["Pandemonium", "Regicide"],
+        "other": "Adamant keel (66 Sailing, 62 Construction; de keel parts vragen 74 Smithing of komen uit loot)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "50 adamantite bars (70 Smithing en Mining) voor de keel parts; later camphor-, ironwood- en rosewood-upgrades en een crystal extractor (2 magic stones)."
+      },
+      "yields": "eenmalig: serrated key, heart of Ithell (crystal extractor) en Gwyna's fabric roll",
+      "needsFrom": ["construction", "smithing", "mining"],
+      "notes": "Snelste Sailing-XP vanaf 72: circa 114k (Swordfish), 145k (Shark) en 184k XP/u (Marlin), circa 198k met een crystal extractor. De punten op 80 (Marlin) en 93 (rosewood hull, circa 15% sneller) zijn schattingen van wanneer je die rang of upgrade realistisch haalt.",
+      "source": "Sailing training#Barracuda trials; Barracuda Trials; Ironman Guide/Sailing#Fastest experience"
+    },
+    {
+      "id": "sailing-bounty-tasks",
+      "skill": "sailing",
+      "name": "Bounty tasks (zeemonsters)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 8000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Pandemonium"],
+        "other": "Ranged of Magic (melee werkt niet op zee); een kanon op de boot met cannonballs aanbevolen; alle opdrachten beschikbaar op 80"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Cannonballs (Smithing) of ammo/runes, repair kits en food; boot-armour en -health helpen tegen sterkere monsters."
+      },
+      "consumes": "cannonballs, ammo of runes, food",
+      "yields": "drops van zeemonsters met verhoogde kans tijdens een taak (o.a. dragon cannon barrel, dragon salvaging hook, echo pearl, keel parts), port coin bags",
+      "needsFrom": ["smithing"],
+      "notes": "Dood zeemonsters tot je genoeg bounty-items hebt: 1 Sailing-XP per schadepunt plus een vaste beloning per taak (van 3.465 XP op 30 tot 40.370 XP op 75); de speler krijgt ook Ranged-XP bij zelf het kanon bedienen. De wiki geeft geen uurrates, dus 8k XP/u is een ruwe schatting; bounty tasks zijn bedoeld voor drops en winst, niet voor snelle XP.",
+      "source": "Sailing training#Bounty tasks; Bounty tasks#List of tasks; Boat combat#Overview"
+    },
+    {
+      "id": "sailing-deep-sea-trawling",
+      "skill": "sailing",
+      "name": "Deep sea trawling",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 56,
+      "rates": [
+        {
+          "level": 56,
+          "xpPerHour": 8500
+        },
+        {
+          "level": 65,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 84,
+          "xpPerHour": 50000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "fishing",
+            "level": 69
+          },
+          {
+            "skill": "construction",
+            "level": 45
+          }
+        ],
+        "quests": ["Pandemonium"],
+        "other": "Sloop (50) met trawling nets: rope (56 Sailing, 45 Construction), linen (65/61), hemp (76/65) of cotton (84/73); chum station met fish offcuts aanbevolen; marlin vereist een eternal brazier"
+      },
+      "main": {
+        "gpPerXp": -15
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Nets bouwen met planks, bars, rope en yarn (linen, hemp of cotton via Farming en Crafting); fish offcuts of fine fish offcuts als aas."
+      },
+      "consumes": "fish offcuts of fine fish offcuts (aas)",
+      "yields": "deep sea fish (giant krill, haddock, yellowfin, halibut, bluefin, marlin) als food en Herblore-secondaries",
+      "feeds": ["cooking", "herblore"],
+      "needsFrom": ["construction", "crafting", "farming", "fishing"],
+      "alsoXp": {
+        "fishing": 25000
+      },
+      "notes": "Hybride Fishing- en Sailing-activiteit met veel winst (bijv. circa 1,26M gp/u bij halibut) maar matige XP; de Sailing-XP werd in mei 2026 ongeveer verdubbeld. De wiki-schattingen zijn voorlopig; hogere nets geven vooral meer vis per vangst en toegang tot diepere scholen.",
+      "source": "Sailing training#Deep sea trawling; Deep sea trawling#Trawling nets; Deep sea trawling#Shoals; Money making guide/Deep sea trawling for halibut"
+    }
+  ]
+}

@@ -1,0 +1,642 @@
+{
+  "skill": "thieving",
+  "summaryIronman": "Sla de eerste levels over met quests: Hazeel Cult en Fight Arena brengen je zonder vereisten naar level 18. Steel daarna cakes van de bakery stall in East Ardougne (5–25, veilig vanaf de safespot) en fruit in Hosidius (25–45; bank strange fruit voor run energy). Vanaf 45 is blackjacking in Pollnivneach de snelste methode en dé manier om startgeld voor Kingdom of Miscellania te verdienen; vanaf 55 zijn Knights of Ardougne een rustiger alternatief (medium Ardougne Diary), en stealing artefacts (49+) en stealing valuables in Varlamore (50+, laag-intensief) zijn ook goede opties. Haal vroeg de rogue equipment in Rogues' Den (50 Thieving en 50 Agility) voor dubbele loot. Op hoger level volgen Pyramid Plunder (81/91+), de Port Roberts-stalls (82/87+, 50 Sailing) en Master Farmers voor herb- en birdhouse-seeds, vooral vanaf 94 met de hard Ardougne Diary.",
+  "summaryMain": "De snelste route is quests, de Chambers of Xeric thieving room (1–45), blackjacking (45–49 en 65–84), stealing artefacts (49–65), de Rogues' Castle-kisten in de Wilderness (84+) en Pyramid Plunder (91+). Voor weinig aandacht zijn Knights of Ardougne en stealing valuables geschikt; op hoog level zijn elves en master farmers het meest winstgevend. Thieving levert vrijwel altijd geld op in plaats van dat het geld kost.",
+  "methods": [
+    {
+      "id": "thieving-men",
+      "skill": "thieving",
+      "name": "Men/women zakkenrollen",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 7000
+        }
+      ],
+      "xpPerAction": 8,
+      "actionLabel": "pickpocket",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": -0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; herstel HP met voedsel of door in Lumbridge te sterven en te respawnen."
+      },
+      "yields": "coins (3 per pickpocket)",
+      "notes": "Alleen voor de eerste levels: 49 succesvolle pickpockets van 1 naar 5. XP/u afgeleid (8 XP × ~70% succeskans en stuns). Alternatief: de deur in East Ardougne picklocken (3,8 XP, geen straf bij falen); farmers (10 Thieving, 14,5 XP) geven allotment seeds.",
+      "source": "Thieving training#Levels 1–5: Men/Women; Ironman Guide/Thieving#Levels 1–25: Men, women, cakes, and silk"
+    },
+    {
+      "id": "thieving-bakery-stall",
+      "skill": "thieving",
+      "name": "Bakery stall (East Ardougne)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 5,
+      "rates": [
+        {
+          "level": 5,
+          "xpPerHour": 19200
+        }
+      ],
+      "xpPerAction": 16,
+      "actionLabel": "steal",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; sta in de safespot onder de baker."
+      },
+      "yields": "cakes en bread (voedsel voor vroege quests; Death Plateau vraagt 10 bread)",
+      "notes": "Sta onder de baker zodat de guards je niet zien; drop de loot of bank cakes als vroeg voedsel. Van 5 tot 25; tea- en silk stalls zijn trager, maar silk (20) is vroeg geld via de silk merchant (60 gp per stuk).",
+      "source": "Thieving training#Levels 5–25: Bakery stalls; Ironman Guide/Thieving#Levels 1–25: Men, women, cakes, and silk"
+    },
+    {
+      "id": "thieving-cox-thieving-room",
+      "skill": "thieving",
+      "name": "Chambers of Xeric thieving room",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 45,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 40000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Naar Mount Quidamortem (minecart vanuit Port Piscarilius); lockpick van een Scavenger in de raid"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen; de lockpick komt uit de raid zelf."
+      },
+      "notes": "Herlaad een raid tot de eerste kamer een thieving room is en loot de kisten in een rondje (grubs droppen, niet in de trog leggen). 30–50k XP/u; een raid opschalen naar meer spelers verkort de respawn. Ongeveer een uur van 1 naar 40.",
+      "source": "Thieving training#Levels 1–36/45: Chambers of Xeric thieving room"
+    },
+    {
+      "id": "thieving-fruit-stalls",
+      "skill": "thieving",
+      "name": "Fruit stalls (Hosidius)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 25,
+      "rates": [
+        {
+          "level": 25,
+          "xpPerHour": 37000
+        }
+      ],
+      "xpPerAction": 28.5,
+      "actionLabel": "steal",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; strange fruit houdt je run energy op peil."
+      },
+      "yields": "strange fruit (run energy), golovanova fruit tops (botanical pies)",
+      "feeds": ["cooking"],
+      "notes": "Steel afwisselend van de twee stalls in het oostelijke huis bij de magic trees (geen guards): ~37k XP/u, tot 42,75k bij perfect spel; één stall ~34k. Bank je de fruit, gebruik dan baskets.",
+      "source": "Thieving training#Levels 25–50: Fruit stalls; Ironman Guide/Thieving#Levels 25–45: Fruit stalls"
+    },
+    {
+      "id": "thieving-blackjacking",
+      "skill": "thieving",
+      "name": "Blackjacking (Pollnivneach)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 45,
+      "rates": [
+        {
+          "level": 45,
+          "xpPerHour": 99000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 103000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 136000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 140000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 230000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 236000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 242000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 247000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 252000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 257000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 261000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 265000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "quests": ["The Feud"],
+        "other": "The Feud gedeeltelijk voltooid; een blackjack; voedsel (Saradomin brews of jugs of wine uit de bar)"
+      },
+      "main": {
+        "gpPerXp": -0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Jugs of wine uit de bar in Pollnivneach of eigen voedsel; hardcore ironmen dragen een escape crystal."
+      },
+      "yields": "coins (~2,5M van 45 naar 91, dubbel met rogue equipment): startkapitaal voor Kingdom of Miscellania",
+      "notes": "Lok een bandit naar een leeg huis, sla hem knock-out en pickpocket twee keer. Zeer klikintensief; de rates gelden met brews en oefening (met wines lager). 45–55 bearded bandits, 55–65 bandits zonder baard, vanaf 65 Menaphite Thugs.",
+      "source": "Thieving training#Levels 45–55, 65–84/91/99: Blackjacking; Ironman Guide/Thieving#Levels 45–99: Blackjacking"
+    },
+    {
+      "id": "thieving-stealing-artefacts",
+      "skill": "thieving",
+      "name": "Stealing artefacts (Port Piscarilius)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 49,
+      "rates": [
+        {
+          "level": 49,
+          "xpPerHour": 150000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 163000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 174000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 186000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 197000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 208000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 219000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 230000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 241000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 252000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 261000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Lockpick of hair clip (lockpick kopen bij Martin Thwait vereist 50 Thieving en 50 Agility); The Queen of Thieves aanbevolen voor de Book of the Dead-teleport; stamina potions"
+      },
+      "main": {
+        "gpPerXp": -0.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Stamina- of super energy potions (Herblore) en een lockpick."
+      },
+      "yields": "coins (500–1.000 per artefact)",
+      "needsFrom": ["herblore"],
+      "notes": "Steel een artefact uit het toegewezen huis en smokkel het langs de patrouilles naar Captain Khaled. Sneller dan blackjacking van 49 tot 65 en minder klikintensief; onderweg kun je ammo fletchen, alchen of gems slijpen. Winst is exclusief stamina potions.",
+      "source": "Thieving training#Levels 49–65/99: Stealing artefacts; Stealing artefacts"
+    },
+    {
+      "id": "thieving-stealing-valuables",
+      "skill": "thieving",
+      "name": "Stealing valuables (Civitas illa Fortis)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 72000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 80000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 93000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 95000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 100000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 105000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Children of the Sun"],
+        "other": "Chisel optioneel"
+      },
+      "main": {
+        "gpPerXp": -1.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; house keys pickpocket je zelf van wealthy citizens (dubbel met rogue equipment)."
+      },
+      "yields": "coins (~110–140k/u via Oriana), blessed bone statuettes (Prayer), wat jewellery",
+      "feeds": ["prayer"],
+      "notes": "Pickpocket wealthy citizens (96 XP) voor house keys (~20 keys per uur inbreken) en beroof de huizen terwijl de bewoner weg is. Laag-intensief; de rates zijn exclusief het verzamelen van keys. Alleen wealthy citizens pickpocketen geeft ~65k XP/u (95k met world hopping).",
+      "source": "Thieving training#Levels 50–99: Stealing valuables in Varlamore; Stealing valuables#Experience; Ironman Guide/Thieving#Levels 50–99: Stealing valuables"
+    },
+    {
+      "id": "thieving-knights-of-ardougne",
+      "skill": "thieving",
+      "name": "Knights of Ardougne zakkenrollen",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 86000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 98000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 109000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 124000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 141000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 159000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 182000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 209000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 240000
+        }
+      ],
+      "xpPerAction": 84.3,
+      "actionLabel": "pickpocket",
+      "intensity": 2,
+      "requirements": {
+        "other": "Medium Ardougne Diary sterk aanbevolen (+10% succes); dodgy necklaces"
+      },
+      "main": {
+        "gpPerXp": -0.6
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Voedsel en dodgy necklaces."
+      },
+      "yields": "coins (~7,6M van 55 naar 99, dubbel met rogue equipment): startkapitaal voor Kingdom of Miscellania",
+      "notes": "Lok een knight in het huis ten noorden van de markt of pickpocket op een splash-wereld, en klik steeds op dezelfde plek. Minder klikintensief dan blackjacking maar trager; met de medium diary faal je vanaf 95 niet meer.",
+      "source": "Thieving training#Levels 55–99: Knights of Ardougne; Ironman Guide/Thieving#Levels 55–99: Knights of Ardougne"
+    },
+    {
+      "id": "thieving-sorceress-garden",
+      "skill": "thieving",
+      "name": "Sorceress's Garden (summer garden)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 65,
+      "rates": [
+        {
+          "level": 65,
+          "xpPerHour": 140000
+        }
+      ],
+      "xpPerAction": 3000,
+      "actionLabel": "glass summer sq'irkjuice",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Prince Ali Rescue"],
+        "other": "Pestle and mortar; beer glasses (gratis uit de shelves in het huis van de Sorceress)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen; beer glasses liggen gratis in het huis."
+      },
+      "yields": "sq'irkjuice (in te ruilen voor Thieving-XP bij Osman), wat Farming-XP",
+      "notes": "Sluip door de tuin langs de elementals, pluk sq'irks en ruil sq'irkjuice in bij Osman. Summer garden ~140k XP/u realistisch; de lagere tuinen (winter 1, spring 25, autumn 45) geven minder XP en hun rates staan niet op de wiki. Met de one-click-route is er looptijd om zero-time te fletchen.",
+      "source": "Thieving training#Levels 1–99: Sorceress's Garden"
+    },
+    {
+      "id": "thieving-pyramid-plunder",
+      "skill": "thieving",
+      "name": "Pyramid Plunder",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 71,
+      "rates": [
+        {
+          "level": 71,
+          "xpPerHour": 125000
+        },
+        {
+          "level": 81,
+          "xpPerHour": 190000
+        },
+        {
+          "level": 91,
+          "xpPerHour": 270000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Icthlarin's Little Helper"],
+        "other": "Icthlarin's Little Helper gestart (toegang tot Sophanem); minstens 21 Thieving om te spelen; Contact! en een pharaoh's sceptre aanbevolen; voedsel, stamina potions en antipoison"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Voedsel, stamina potions en antipoison; golden artefacts laden de pharaoh's sceptre op."
+      },
+      "yields": "artefacts, pharaoh's sceptre (teleport, o.a. naar Tombs of Amascut; nodig voor een occult of ancient altar)",
+      "notes": "Loot de golden chest en alle urns in de laatste kamer (plus golden chests onderweg). Pas echt sterk vanaf 91, dan de snelste methode buiten de Wilderness (~335 spellen van 91 naar 99).",
+      "source": "Thieving training#Levels 91–99: Pyramid Plunder; Ironman Guide/Thieving#Levels 81/91–99: Pyramid Plunder; Pyramid Plunder#Requirements"
+    },
+    {
+      "id": "thieving-master-farmers",
+      "skill": "thieving",
+      "name": "Master Farmers zakkenrollen",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 38,
+      "rates": [
+        {
+          "level": 38,
+          "xpPerHour": 24000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 37000
+        },
+        {
+          "level": 72,
+          "xpPerHour": 62000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 103000
+        },
+        {
+          "level": 94,
+          "xpPerHour": 117000
+        }
+      ],
+      "xpPerAction": 43,
+      "actionLabel": "pickpocket",
+      "intensity": 2,
+      "requirements": {
+        "other": "Hard Ardougne Diary voor +10% succes (geen mislukkingen vanaf 94); voedsel en dodgy necklaces onder 94; seed box aanbevolen"
+      },
+      "main": {
+        "gpPerXp": -7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Voedsel (onder 94) en eventueel dodgy necklaces; rogue equipment voor dubbele seeds."
+      },
+      "yields": "seeds: herb seeds (o.a. ranarr, snapdragon, torstol) en allotment-, hops-, flower- en bush seeds",
+      "feeds": ["farming", "herblore", "hunter"],
+      "notes": "Belangrijkste bron van herb seeds voor ironmen; Farming 85 verhoogt de kans op ranarr, snapdragon en torstol. Onder 94 faal je vaak: rates tot 90 zijn afgeleid uit de success-formule (Theoretical experience rates, ~90% daarvan); vanaf 94 noemt de wiki 115–120k XP/u. Goede plek: het huis bij de Outer Fortis General Store.",
+      "source": "Thieving training#Levels 94–99: Master Farmers; Ironman Guide/Thieving#Levels 94–99: Master Farmers; Theoretical experience rates#Pickpocketing master farmers"
+    },
+    {
+      "id": "thieving-port-roberts-stalls",
+      "skill": "thieving",
+      "name": "Port Roberts market stalls",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 40500
+        },
+        {
+          "level": 42,
+          "xpPerHour": 54700
+        },
+        {
+          "level": 50,
+          "xpPerHour": 83800
+        },
+        {
+          "level": 65,
+          "xpPerHour": 120300
+        },
+        {
+          "level": 75,
+          "xpPerHour": 148400
+        },
+        {
+          "level": 82,
+          "xpPerHour": 205300
+        },
+        {
+          "level": 87,
+          "xpPerHour": 255400
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 50
+          }
+        ],
+        "other": "Sailors' amulet aanbevolen (teleport terug na arrestatie)"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig; een gem bag of coal bag verlengt de trips."
+      },
+      "yields": "loot per stall, o.a. silk, furs, vis, silver, spices, gems, ores en cannonballs; kans op de Rocky-pet",
+      "feeds": ["crafting", "smithing"],
+      "notes": "De stalls raken niet leeg: steel in een 4-2-ritme van de hoogste en op één na hoogste stall om de guards te ontwijken. Medium-intensief; vooral sterk vanaf 82 (ore/gem) en 87 (cannonball). Een bank deposit box staat direct ten noorden van de markt.",
+      "source": "Thieving training#Level 20–99: Stealing from Port Roberts stalls; Ironman Guide/Thieving#Levels 82/87–99: Port Roberts Market Stalls"
+    },
+    {
+      "id": "thieving-rogues-castle-chests",
+      "skill": "thieving",
+      "name": "Rogues' Castle chests (Wilderness)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 84,
+      "rates": [
+        {
+          "level": 84,
+          "xpPerHour": 270000
+        }
+      ],
+      "xpPerAction": 701.7,
+      "actionLabel": "chest",
+      "intensity": 2,
+      "requirements": {
+        "other": "Diepe Wilderness (multi-combat, PK-risico); Protect from Melee; neem alleen mee wat je kunt missen; hard Wilderness Diary handig voor de obelisk"
+      },
+      "main": {
+        "gpPerXp": -9
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies; niet geschikt voor hardcore ironmen vanwege PKers."
+      },
+      "yields": "coins (~2,5M/u) en andere loot",
+      "notes": "Snelste Thieving-XP vanaf 84: zoek eerst naar traps en open de kist met Protect from Melee aan. ~260–270k XP/u als je de loot bankt, tot 280–290k zonder banken; let op PKers.",
+      "source": "Thieving training#Levels 84–99: Stealing from Rogues' Castle chests"
+    },
+    {
+      "id": "thieving-elves",
+      "skill": "thieving",
+      "name": "Elves zakkenrollen (Prifddinas)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 85,
+      "rates": [
+        {
+          "level": 85,
+          "xpPerHour": 115000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 150000
+        }
+      ],
+      "xpPerAction": 353.3,
+      "actionLabel": "pickpocket",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Song of the Elves"],
+        "other": "Dodgy necklaces en rogue equipment aanbevolen"
+      },
+      "main": {
+        "gpPerXp": -24
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Voedsel en dodgy necklaces."
+      },
+      "yields": "coins, death- en nature runes, fire orbs, crystal shards (1/35) en enhanced crystal teleport seeds (1/1024, zeer waardevol)",
+      "feeds": ["crafting", "magic"],
+      "notes": "Langzamer dan andere methoden maar zeer winstgevend door enhanced crystal teleport seeds. De wiki noemt ~150k XP/u op 99 met dodgy necklaces; de waarde op 85 is afgeleid uit de success-formule.",
+      "source": "Thieving training#Level 85–99: Pickpocketing elves; Theoretical experience rates#Pickpocketing elves"
+    }
+  ]
+}

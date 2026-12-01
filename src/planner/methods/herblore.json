@@ -1,0 +1,949 @@
+{
+  "skill": "herblore",
+  "summaryIronman": "Volgens de Ironman Guide is Herblore een van de lastigste skills voor een ironman, omdat je alle kruiden en secondaries zelf moet verzamelen; zet daarom zoveel mogelijk XP-lampen en books of knowledge op Herblore en haal de eerste levels met quests (alleen quests brengen je al naar ongeveer level 26). Maak daarna elke potion waarvoor je de spullen hebt: attack potions (eye of newt uit shops), serum 207 (ashes) en energy potions (chocolate dust), vanaf 38 prayer potions en vervolgens super attacks (45), super energies (52), super strengths (55), super restores (63), super defences (66), antifires (69), ranging potions (72) en magic potions (76). Kruiden komen vooral uit herb runs (zaden uit farming contracts, het beste vanaf 85 Farming, plus Slayer-drops en master farmers), Kingdom of Miscellania (10 workers op kruiden, tot ongeveer 61 grimy herbs per dag), Herbiboar (80 Hunter), chaos druids en raids; de meeste secondaries kweek of raap je zelf (snape grass, limpwurt roots, white berries, potato cacti, mort myre fungus, blue dragon scales). Na de hard Desert Diary maakt Zahur in Nardah unfinished potions voor 200 coins per stuk (ook van genoteerde kruiden en vials) en Wesley maalt secondaries voor 50 coins per stuk, wat veel tijd scheelt. Wie alle hard diaries afrondt en alle verzamelde potions maakt, zit volgens de guide rond 67–69 Herblore, net genoeg om te boosten voor ranging potions; vanaf 60 (Children of the Sun) is Mastering Mixology de beste bestemming voor overtollige kruiden zonder secondaries en levert het onder meer de prescription goggles, het alchemist's amulet en potion storage op.",
+  "summaryMain": "Voor een normaal account is potions maken veruit het snelst: koop unfinished potions en secondaries en maak steeds de potion met de beste XP/h of GP/XP, zoals prayer potions (38), super attacks (45), super energies (52), super strengths (55), super restores (63), super defences (66), ranging potions (72), magic potions (76) en Saradomin brews (81); met ongeveer 2.500 potions per uur haal je 200k–560k XP/h. Goedkope of winstgevende alternatieven zijn herbs schoonmaken en tar maken, en met tick manipulation (o.a. stamina potions en anti-venoms) zijn nog hogere rates mogelijk. Mastering Mixology (60+) is trager, maar vooral de moeite waard voor de beloningen zoals prescription goggles en het alchemist's amulet.",
+  "methods": [
+    {
+      "id": "herblore-herb-cleaning",
+      "skill": "herblore",
+      "name": "Grimy herbs schoonmaken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 3,
+      "rates": [
+        {
+          "level": 3,
+          "xpPerHour": 15000
+        },
+        {
+          "level": 11,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 37800
+        },
+        {
+          "level": 25,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 52800
+        },
+        {
+          "level": 48,
+          "xpPerHour": 60000
+        },
+        {
+          "level": 54,
+          "xpPerHour": 67800
+        },
+        {
+          "level": 65,
+          "xpPerHour": 75000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 82800
+        },
+        {
+          "level": 75,
+          "xpPerHour": 90000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": -15
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Eigen grimy herbs uit herb runs, Kingdom of Miscellania (tot ongeveer 61 per dag), Herbiboar, Wintertodt-crates en drops: chaos druids (Edgeville Dungeon, Taverley Dungeon, Yanille Agility Dungeon, Chaos Druid Tower; gemiddeld ongeveer 0,45 kruid per kill), Slayer-monsters en raids. De guide raadt aan kruiden schoon te maken terwijl je naar de volgende patch loopt en ze daarna te noteren bij de Tool Leprechaun."
+      },
+      "consumes": "grimy herbs",
+      "yields": "clean herbs voor potions of Mastering Mixology",
+      "needsFrom": ["farming", "slayer"],
+      "notes": "Langzaam maar winstgevend voor een normaal account; voor een ironman komt deze XP vanzelf mee bij het schoonmaken van eigen kruiden. Rates zijn afgeleid uit de wiki-tabel (10.000 herbs per uur) teruggerekend naar een realistische 6.000 per uur met handmatig klikken; auto-clean haalt ongeveer 3.000 per uur (30% van de wiki-rate). Zahur in Nardah maakt kruiden schoon voor 200 coins per stuk, maar dan krijg je geen XP.",
+      "source": "Herblore training#Herb cleaning; Ironman Guide/Herblore#Farming herbs"
+    },
+    {
+      "id": "herblore-attack-potions",
+      "skill": "herblore",
+      "name": "Attack potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 3,
+      "rates": [
+        {
+          "level": 3,
+          "xpPerHour": 62500
+        }
+      ],
+      "xpPerAction": 25,
+      "actionLabel": "attack potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 21
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Guam leaf uit vroege herb runs (9 Farming), chaos druids en Wintertodt-crates; eye of newt in packs van 100 bij Betty in Port Sarim en andere Herblore-shops; vials of water via water-filled vial packs uit shops."
+      },
+      "consumes": "guam leaf, eye of newt, vial of water",
+      "yields": "attack potions (weinig nut, meestal wegwerp)",
+      "feeds": ["attack"],
+      "needsFrom": ["farming"],
+      "notes": "Eerste potion na Druidic Ritual en vooral bedoeld voor de eerste levels, omdat de secondary overal te koop is. De potions zelf zijn nauwelijks nuttig; maak ze bij een general store of drop ze.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-antipoison",
+      "skill": "herblore",
+      "name": "Antipoisons maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 5,
+      "rates": [
+        {
+          "level": 5,
+          "xpPerHour": 93750
+        }
+      ],
+      "xpPerAction": 37.5,
+      "actionLabel": "antipoison",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 49
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Marrentill uit herb runs (14 Farming) of drops; unicorn horns van unicorns (o.a. ten westen van Lumbridge, ten zuiden van Edgeville, bij Hosidius en bij Catherby), malen met een pestle and mortar of laten malen door Wesley in Nardah (50 coins per stuk)."
+      },
+      "consumes": "marrentill, unicorn horn dust, vial of water",
+      "yields": "antipoisons voor quests en Slayer",
+      "feeds": ["slayer"],
+      "needsFrom": ["farming"],
+      "notes": "Duur als XP-methode voor een normaal account (unicorn horn dust); voor een ironman vooral om een eigen voorraad antipoison op te bouwen. Bewaar ook marrentills: die heb je nodig om de incense burners van een gilded altar aan te steken.",
+      "source": "Herblore training#Making potions"
+    },
+    {
+      "id": "herblore-strength-potions",
+      "skill": "herblore",
+      "name": "Strength potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 12,
+      "rates": [
+        {
+          "level": 12,
+          "xpPerHour": 125000
+        }
+      ],
+      "xpPerAction": 50,
+      "actionLabel": "strength potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 11.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Tarromin uit herb runs (19 Farming), drops of Kingdom of Miscellania; limpwurt roots van hill giants en hobgoblins, of zelf kweken in flower patches vanaf 26 Farming."
+      },
+      "consumes": "tarromin, limpwurt root, vial of water",
+      "yields": "strength potions",
+      "feeds": ["strength"],
+      "needsFrom": ["farming"],
+      "notes": "Zelfde XP per potion als serum 207, maar met een lastiger te verzamelen secondary. Voor een ironman alleen zinvol met overtollige limpwurts; bewaar limpwurts later liever voor super strengths.",
+      "source": "Herblore training#Making potions"
+    },
+    {
+      "id": "herblore-serum-207",
+      "skill": "herblore",
+      "name": "Serum 207 maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 116500
+        }
+      ],
+      "xpPerAction": 50,
+      "actionLabel": "serum 207",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"],
+        "other": "Diary of Herbi Flax gelezen (gevonden tijdens de quest Shades of Mort'ton)"
+      },
+      "main": {
+        "gpPerXp": 9.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Tarromin uit herb runs (19 Farming), drops of Miscellania; ashes oprapen bij uitgebrande vuren (ook die van andere spelers) of snel verzamelen bij Fareed in Nightmare Zone (practice-modus, darts en ice gloves); Cerberus dropt ze ook."
+      },
+      "consumes": "tarromin, ashes, vial of water",
+      "yields": "serum 207 (alleen nuttig voor de Shades of Mort'ton-minigame)",
+      "needsFrom": ["farming"],
+      "notes": "Goedkope en eenvoudige ironman-methode omdat ashes overal liggen; de potion zelf is nutteloos. Kan met tick manipulation sneller; amulet of chemistry, alchemist's amulet en prescription goggles werken hier niet.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-tar",
+      "skill": "herblore",
+      "name": "Tar maken (guam t/m irit tar)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 19,
+      "rates": [
+        {
+          "level": 19,
+          "xpPerHour": 61000
+        },
+        {
+          "level": 31,
+          "xpPerHour": 86000
+        },
+        {
+          "level": 39,
+          "xpPerHour": 110000
+        },
+        {
+          "level": 44,
+          "xpPerHour": 145000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 170000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Druidic Ritual"],
+        "other": "Pestle and mortar in je inventory"
+      },
+      "main": {
+        "gpPerXp": 6
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Kruiden uit herb runs; swamp tar rapen in Lumbridge Swamp en Mort Myre Swamp, in grote hoeveelheden van Zulrah of uit de Lunar Chest (Moons of Peril)."
+      },
+      "consumes": "1 kruid plus 15 swamp tar per actie (levert 15 tar op)",
+      "yields": "tar als munitie voor salamanders (swamp lizard) en als Hunter-aas",
+      "feeds": ["hunter"],
+      "needsFrom": ["farming"],
+      "notes": "Minder klikken dan potions (twee keer zoveel acties per inventaris en langere acties), dus een rustige methode; de wiki rekent met ongeveer 78 inventarissen per uur (30 XP voor guam tar tot 85 XP voor irit tar per actie). Voor een normaal account beperkt de buy limit van swamp tar de sessies.",
+      "source": "Herblore training#Making tar; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-restore-potions",
+      "skill": "herblore",
+      "name": "Restore potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 22,
+      "rates": [
+        {
+          "level": 22,
+          "xpPerHour": 156250
+        }
+      ],
+      "xpPerAction": 62.5,
+      "actionLabel": "restore potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 8.8
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Harralander uit herb runs (26 Farming) of Kingdom of Miscellania; red spiders' eggs van spawns (Edgeville Dungeon, Varrock Sewers, Forthos Dungeon) of van spidines in de Tower of Life."
+      },
+      "consumes": "harralander, red spiders' eggs, vial of water",
+      "yields": "restore potions",
+      "needsFrom": ["farming"],
+      "notes": "Herstelt verlaagde combat stats; een vroege bruikbare potion als je al red spiders' eggs hebt. Bewaar de eggs later liever voor super restores (63).",
+      "source": "Herblore training#Making potions"
+    },
+    {
+      "id": "herblore-energy-potions",
+      "skill": "herblore",
+      "name": "Energy potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 26,
+      "rates": [
+        {
+          "level": 26,
+          "xpPerHour": 168750
+        }
+      ],
+      "xpPerAction": 67.5,
+      "actionLabel": "energy potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 6.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Harralander uit herb runs (26 Farming) of Kingdom of Miscellania; chocolate bars uit de Culinaromancer's Chest (Recipe for Disaster), Rok's Chocs Box in Nardah of Hudo bij de Grand Tree (verkoopt ook chocolate dust), malen met een knife of pestle and mortar of via Wesley. Chocolate bars spawnen ook in de Cooks' Guild en Zanaris."
+      },
+      "consumes": "harralander, chocolate dust, vial of water",
+      "yields": "energy potions",
+      "feeds": ["agility"],
+      "needsFrom": ["farming"],
+      "notes": "Beste vroege ironman-potion omdat de secondary in bulk te koop is. Combat potions (36) geven iets meer XP per kruid, maar goat horn dust is lastiger te verzamelen.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-defence-potions",
+      "skill": "herblore",
+      "name": "Defence potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 187500
+        }
+      ],
+      "xpPerAction": 75,
+      "actionLabel": "defence potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 78
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Ranarr weed (schaars en nodig voor prayer potions) en white berries uit bush patches (59 Farming), van kurasks of van Lava Dragon Isle."
+      },
+      "consumes": "ranarr weed, white berries, vial of water",
+      "yields": "defence potions",
+      "feeds": ["defence"],
+      "needsFrom": ["farming"],
+      "notes": "Vrijwel nooit aan te raden: dezelfde ranarr levert als prayer potion meer XP en een veel nuttigere potion op. Ook voor een normaal account erg duur per XP.",
+      "source": "Herblore training#Making potions"
+    },
+    {
+      "id": "herblore-prayer-potions",
+      "skill": "herblore",
+      "name": "Prayer potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 38,
+      "rates": [
+        {
+          "level": 38,
+          "xpPerHour": 218750
+        }
+      ],
+      "xpPerAction": 87.5,
+      "actionLabel": "prayer potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 2.8
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Ranarr weed uit herb runs (32 Farming) met zaden van master farmers (Thieving), farming contracts, Slayer-drops (o.a. nechryaels) en Kingdom of Miscellania. Snape grass zelf kweken in allotments vanaf 61 Farming (vaak 20+ per patch, noteerbaar bij de Tool Leprechaun) of rapen op Waterbirth Island, het hobgoblin-schiereiland bij Hosidius of het schiereiland bij de Crafting Guild."
+      },
+      "consumes": "ranarr weed, snape grass, vial of water",
+      "yields": "prayer potions voor Slayer, quests en bossing",
+      "feeds": ["prayer", "slayer"],
+      "needsFrom": ["farming", "thieving", "slayer"],
+      "notes": "Een van de belangrijkste potions voor elke ironman en voor een normaal account een goedkope trainingsmethode. Bewaar ranarrs voor deze potion; snape grass kweken is veel sneller dan rapen.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-super-attack",
+      "skill": "herblore",
+      "name": "Super attacks maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 45,
+      "rates": [
+        {
+          "level": 45,
+          "xpPerHour": 250000
+        }
+      ],
+      "xpPerAction": 100,
+      "actionLabel": "super attack",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 3.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Irit leaf uit herb runs (44 Farming), Kingdom of Miscellania en Slayer-drops; eye of newt in packs van 100 uit Herblore-shops (o.a. Betty in Port Sarim)."
+      },
+      "consumes": "irit leaf, eye of newt, vial of water",
+      "yields": "super attacks (ook nodig voor super combat potions)",
+      "feeds": ["attack"],
+      "needsFrom": ["farming"],
+      "notes": "Door de makkelijk te kopen secondary een vaste ironman-methode, ook op hogere levels. Bewaar een voorraad voor super combat potions (90).",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-superantipoison",
+      "skill": "herblore",
+      "name": "Superantipoisons maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 48,
+      "rates": [
+        {
+          "level": 48,
+          "xpPerHour": 265750
+        }
+      ],
+      "xpPerAction": 106.3,
+      "actionLabel": "superantipoison",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 17.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Irit leaf uit herb runs of Miscellania; unicorn horns van unicorns of uit Barbarian Assault-gambles, gemalen met een pestle and mortar of door Wesley (50 coins per stuk)."
+      },
+      "consumes": "irit leaf, unicorn horn dust, vial of water",
+      "yields": "superantipoisons voor Slayer en bosses",
+      "feeds": ["slayer"],
+      "needsFrom": ["farming"],
+      "notes": "Nuttig tegen gif-monsters, maar als XP-methode duurder en lastiger dan super attacks met dezelfde irit. Maak vooral wat je zelf nodig hebt.",
+      "source": "Herblore training#Making potions"
+    },
+    {
+      "id": "herblore-super-energy",
+      "skill": "herblore",
+      "name": "Super energies maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 52,
+      "rates": [
+        {
+          "level": 52,
+          "xpPerHour": 293750
+        }
+      ],
+      "xpPerAction": 117.5,
+      "actionLabel": "super energy",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 1.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Avantoe uit herb runs (50 Farming) of Kingdom of Miscellania; mort myre fungus met Bloom (blessed silver sickle, na Nature Spirit) bij dode logs in Mort Myre Swamp (fairy ring BKR of Salve Graveyard Teleport, bankieren met Teleport to House), dubbele opbrengst met de hard Morytania Diary; passief ook via het hakken van sulliusceps."
+      },
+      "consumes": "avantoe, mort myre fungus, vial of water",
+      "yields": "super energies (basis voor stamina potions)",
+      "feeds": ["agility"],
+      "needsFrom": ["farming"],
+      "notes": "Zeer goedkoop per XP voor een normaal account. Ironmen bewaren een deel om er vanaf 77 stamina potions van te maken; Bloom kost Prayer-punten, dus neem een herstelmogelijkheid mee.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-super-strength",
+      "skill": "herblore",
+      "name": "Super strengths maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 312500
+        }
+      ],
+      "xpPerAction": 125,
+      "actionLabel": "super strength",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 3.1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Kwuarm uit herb runs (56 Farming), Kingdom of Miscellania of drops; limpwurt roots kweken in flower patches vanaf 26 Farming (20 minuten groeitijd), met zaden van master farmers, Wyson the Gardener (mole parts), farming contracts of kurasks/nechryaels/deviant spectres."
+      },
+      "consumes": "kwuarm, limpwurt root, vial of water",
+      "yields": "super strengths (ook voor super combat potions)",
+      "feeds": ["strength"],
+      "needsFrom": ["farming"],
+      "notes": "Belangrijke melee-potion en een goedkope XP-methode. Veel ironmen gebruiken hun flower patches bijna alleen voor limpwurt roots.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-super-restore",
+      "skill": "herblore",
+      "name": "Super restores maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 63,
+      "rates": [
+        {
+          "level": 63,
+          "xpPerHour": 356000
+        }
+      ],
+      "xpPerAction": 142.5,
+      "actionLabel": "super restore",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 4.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Snapdragon uit herb runs (62 Farming); de zaden zijn schaars (farming contracts, master farmers, Slayer, Venenatis). Red spiders' eggs van spidines in de Tower of Life (Creature Creation), temple spiders in de Forthos Dungeon, Sarachnis (giant egg sac met 100 eggs), Venenatis (500 genoteerd) of spawns in de Edgeville Dungeon."
+      },
+      "consumes": "snapdragon, red spiders' eggs, vial of water",
+      "yields": "super restores voor Slayer, bossing en raids",
+      "feeds": ["prayer", "slayer"],
+      "needsFrom": ["farming", "slayer"],
+      "notes": "Onmisbaar voor high-level PvM, dus maak ze zodra je snapdragons hebt; de snapdragon-zaden zijn de bottleneck. Combineer later met Saradomin brews.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-super-defence",
+      "skill": "herblore",
+      "name": "Super defences maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 66,
+      "rates": [
+        {
+          "level": 66,
+          "xpPerHour": 375000
+        }
+      ],
+      "xpPerAction": 150,
+      "actionLabel": "super defence",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 4.8
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Cadantine uit herb runs (67 Farming) of Kingdom of Miscellania; white berries uit bush patches vanaf 59 Farming (een struik blijft bessen geven), van kurasks of riskanter op Lava Dragon Isle in de Wilderness."
+      },
+      "consumes": "cadantine, white berries, vial of water",
+      "yields": "super defences (vooral voor super combat potions)",
+      "feeds": ["defence"],
+      "needsFrom": ["farming"],
+      "notes": "De potion zelf is in combat weinig nuttig, maar volgens de wiki een van de beste potions voor XP dankzij hoge XP per potion en een snel te verzamelen secondary.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-antifire",
+      "skill": "herblore",
+      "name": "Antifire potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 69,
+      "rates": [
+        {
+          "level": 69,
+          "xpPerHour": 393750
+        }
+      ],
+      "xpPerAction": 157.5,
+      "actionLabel": "antifire potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 7.6
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Lantadyme uit herb runs (73 Farming) of Kingdom of Miscellania; blue dragon scales rapen in Taverley Dungeon of (na Dragon Slayer II) in de Myths' Guild-kelder en malen tot dragon scale dust (zelf of via Wesley); ook te koop bij Durrik's Goods (67 Sailing)."
+      },
+      "consumes": "lantadyme, dragon scale dust, vial of water",
+      "yields": "antifire potions (later super antifires) voor dragons en Vorkath",
+      "feeds": ["slayer", "prayer"],
+      "needsFrom": ["farming"],
+      "notes": "Maak alleen wat je nodig hebt voor dragons (bijvoorbeeld bones voor Prayer); voor pure XP zijn magic potions met dezelfde lantadyme beter.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-ranging-potions",
+      "skill": "herblore",
+      "name": "Ranging potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 72,
+      "rates": [
+        {
+          "level": 72,
+          "xpPerHour": 406250
+        }
+      ],
+      "xpPerAction": 162.5,
+      "actionLabel": "ranging potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 6.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Dwarf weed uit herb runs (79 Farming) of Kingdom of Miscellania; wine of Zamorak telegrabben in de Chaos Temple bij Burthorpe, de Chaos Temple in de Wilderness of de Deep Wilderness Dungeon (genoteerd na de hard Wilderness Diary), of zonder risico Zamorak's grapes via Tithe Farm-punten (Bologa's blessing) en zelf wine maken; ook drops van de Kalphite Queen."
+      },
+      "consumes": "dwarf weed, wine of Zamorak, vial of water",
+      "yields": "ranging potions voor chinning, bossing en raids",
+      "feeds": ["ranged"],
+      "needsFrom": ["farming", "magic"],
+      "notes": "Een belangrijk doel voor veel ironmen rond 70 Herblore (boosten mag). Wines zijn de bottleneck: telegrabben in de Wilderness levert tot ongeveer 500 per uur, maar met PK-risico.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-magic-potions",
+      "skill": "herblore",
+      "name": "Magic potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 76,
+      "rates": [
+        {
+          "level": 76,
+          "xpPerHour": 431250
+        }
+      ],
+      "xpPerAction": 172.5,
+      "actionLabel": "magic potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 8.8
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Lantadyme uit herb runs of Kingdom of Miscellania; potato cacti uit de twee cactus patches vanaf 64 Farming (Al Kharid en Farming Guild), van de Kalphite Queen of uit Tombs of Amascut."
+      },
+      "consumes": "lantadyme, potato cactus, vial of water",
+      "yields": "magic potions (weinig nut in combat)",
+      "feeds": ["magic"],
+      "needsFrom": ["farming"],
+      "notes": "Volgens de wiki een van de beste potions voor XP: hoge XP per potion en een redelijk snel te verzamelen secondary, al kost bulk potato cacti kweken veel echte tijd met maar twee patches.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-stamina-potions",
+      "skill": "herblore",
+      "name": "Stamina potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 77,
+      "rates": [
+        {
+          "level": 77,
+          "xpPerHour": 280500
+        }
+      ],
+      "xpPerAction": 102,
+      "actionLabel": "4-dose stamina potion (4 amylase crystals)",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 8
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Eigen super energies plus amylase crystals: een amylase pack (100 crystals) kost 10 marks of grace (Rooftop Agility-courses) of 100 termites (Colossal Wyrm Agility Course)."
+      },
+      "consumes": "super energy (4 doses) en 4 amylase crystals per potion",
+      "yields": "stamina potions",
+      "feeds": ["agility"],
+      "needsFrom": ["agility", "farming"],
+      "notes": "Zeer nuttige potion voor farm runs, Herbiboar en Wilderness-trips. Standaard ongeveer 280.500 XP/h; met tick manipulation (stapelbare crystals, spatiebalk ingedrukt) noemt de wiki tot 535.500 XP/h.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-saradomin-brews",
+      "skill": "herblore",
+      "name": "Saradomin brews maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 81,
+      "rates": [
+        {
+          "level": 81,
+          "xpPerHour": 450000
+        }
+      ],
+      "xpPerAction": 180,
+      "actionLabel": "Saradomin brew",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 7.1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Toadflax uit herb runs (38 Farming); bird nests verpulveren tot crushed nests: nests uit bird house runs (ongeveer 9 per run met magic logs), hunters' rumours vanaf adept (genoteerde nests), Woodcutting, Kingdom of Miscellania (wood-optie) of Wyson the Gardener (Giant Mole-onderdelen)."
+      },
+      "consumes": "toadflax, crushed nest, vial of water",
+      "yields": "Saradomin brews voor raids en bossing",
+      "feeds": ["hitpoints", "slayer"],
+      "needsFrom": ["farming", "hunter", "woodcutting"],
+      "notes": "Belangrijke PvM-potion die je combineert met super restores. Wesley in Nardah maalt bird nests voor 50 coins per stuk.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-armadyl-brews",
+      "skill": "herblore",
+      "name": "Armadyl brews maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 89,
+      "rates": [
+        {
+          "level": 89,
+          "xpPerHour": 563750
+        }
+      ],
+      "xpPerAction": 205,
+      "actionLabel": "Armadyl brew",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 14.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Umbral coral uit een coral nursery (umbral frags planten); rainbow crab paste van rainbow crabs via crab trapping op The Crown Jewel (64 Sailing en 77 Hunter)."
+      },
+      "consumes": "umbral potion (unf), rainbow crab paste",
+      "yields": "Armadyl brews (Ranged- en Hitpoints-boost)",
+      "feeds": ["ranged"],
+      "needsFrom": ["sailing", "hunter"],
+      "notes": "De potion met de hoogste standaard-XP per uur in de wiki-tabel, en daarmee de snelste late optie voor een normaal account zonder tick manipulation. Voor een ironman pas laat haalbaar door de Sailing- en Hunter-eisen.",
+      "source": "Herblore training#Making potions; Ironman Guide/Herblore#Level 3+: Cleaning herbs, making potions/tars"
+    },
+    {
+      "id": "herblore-super-combat",
+      "skill": "herblore",
+      "name": "Super combat potions maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 90,
+      "rates": [
+        {
+          "level": 90,
+          "xpPerHour": 324900
+        }
+      ],
+      "xpPerAction": 150,
+      "actionLabel": "super combat potion",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Druidic Ritual"]
+      },
+      "main": {
+        "gpPerXp": 3.1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Torstol uit herb runs (85 Farming) of zeldzaam uit drops, plus eigen 4-dose super attacks, super strengths en super defences."
+      },
+      "consumes": "torstol, super attack(4), super strength(4), super defence(4)",
+      "yields": "super combat potions",
+      "feeds": ["attack", "strength", "defence"],
+      "needsFrom": ["farming"],
+      "notes": "De beste melee-potion en voor ironmen het belangrijkste gebruik van torstols en opgespaarde super attacks, strengths en defences. Iets lagere XP per uur omdat er vier ingrediënten per potion zijn (wiki: ongeveer 2.166 per uur).",
+      "source": "Herblore training#Making potions"
+    },
+    {
+      "id": "herblore-mastering-mixology",
+      "skill": "herblore",
+      "name": "Mastering Mixology",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 55000
+        },
+        {
+          "level": 81,
+          "xpPerHour": 70000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Children of the Sun"],
+        "other": "60 Herblore (niet boostbaar); Aldarin in Varlamore"
+      },
+      "main": {
+        "gpPerXp": 3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Alleen clean herbs of unfinished potions, geen secondaries. De guide raadt kruiden aan die geen onmisbare potions opleveren: harralander (mox paste), avantoe (lye paste) en lantadyme of dwarf weed (aga paste). Kruiden uit herb runs, Kingdom of Miscellania, Herbiboar en drops."
+      },
+      "consumes": "clean herbs of unfinished potions (actief ongeveer 2.000 paste van elk type per uur, bijvoorbeeld zo'n 100 harralanders, 67 avantoes en 50 lantadymes)",
+      "yields": "mox-, aga- en lye-resin voor prescription goggles, alchemist's amulet, potion storage, reagent pouch, chugging barrel, potion packs en aldarium",
+      "feeds": ["herblore"],
+      "needsFrom": ["farming"],
+      "notes": "Voor een ironman sterk: 2 tot 4 keer zoveel XP per kruid als een gewone potion en geen secondaries nodig, en de beloningen (o.a. 10% kans om secondaries te sparen, vaker 4-dose potions) zijn uniek. Nadeel: veel lagere XP per uur dan potions maken en de gebruikte kruiden leveren geen PvM-potions op; tussen 63 en 77 is het pastegebruik ongelijk verdeeld en vanaf 81 zijn alle recepten vrij. De minigame-pagina noemt ongeveer 70k XP/h actief en 45k passief op 81 (Herblore training noemt tot 105k); de rates op 60 en 70 zijn afgeleid.",
+      "source": "Mastering Mixology#Depositing; Mastering Mixology#Experience per herb comparison; Ironman Guide/Herblore#Level 60+/81+: Mastering Mixology"
+    },
+    {
+      "id": "herblore-herbiboar",
+      "skill": "herblore",
+      "name": "Herbiboar (Fossil Island)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 31,
+      "rates": [
+        {
+          "level": 31,
+          "xpPerHour": 3000
+        }
+      ],
+      "xpPerAction": 25,
+      "actionLabel": "extra geplukt kruid",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "hunter",
+            "level": 80
+          }
+        ],
+        "quests": ["Bone Voyage"],
+        "other": "Toegang tot Fossil Island; super hunter potions laten boosten vanaf 74 Hunter"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen grondstoffen nodig; stamina potions, een herb sack en gewicht van 0 kg worden aanbevolen."
+      },
+      "yields": "1–3 grimy herbs per herbiboar (2–4 met magic secateurs), hogere kruiden naarmate je Herblore-level stijgt; fossils en numulite",
+      "feeds": ["herblore"],
+      "needsFrom": ["hunter"],
+      "alsoXp": {
+        "hunter": 120000
+      },
+      "notes": "Vooral een Hunter-methode (115–128k Hunter XP/h op 80), waarbij je kruiden en een beetje Herblore XP krijgt: 25 XP per geplukt kruid na het eerste. Herblore XP/h is afgeleid (ongeveer 60 herbiboars per uur, 2 extra kruiden per stuk met magic secateurs). Voor een normaal account winstgevend door de kruiden.",
+      "source": "Herbiboar#Experience and harvesting; Ironman Guide/Herblore#Level 80+ Hunter: Herbiboar"
+    }
+  ]
+}

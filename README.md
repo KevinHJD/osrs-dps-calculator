@@ -3,6 +3,17 @@
 Nederlandstalige DPS-calculator voor Old School RuneScape. Bereken max hit, accuracy, DPS,
 kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het spel.
 
+Daarnaast, elk in een eigen tabblad:
+
+- **Skill calculator**: kies een skill en een doel-level en zie per trainingsmethode hoeveel acties,
+  speeltijd en GP het kost, met een skill guide die per level laat zien welke methodes en quests
+  vrijkomen;
+- **Trainingsplanner**: zet quests, lampen, achievement diaries en Tears of Guthix op een rij (in de
+  volgorde van de optimale questgids) en vult de rest aan met trainingsmethodes: snelst,
+  goedkoopst, slimst voor een ironman of het meest AFK.
+
+Zie [docs/trainingsplanner.md](docs/trainingsplanner.md).
+
 **Live:** https://kevinhjd.github.io/osrs-dps-calculator/
 
 ## Status
@@ -37,6 +48,7 @@ npm run dev
 | `npm run sync-data`         | data bijwerken vanuit de wiki-DPS-calculator       |
 | `npm run sync-requirements` | level-eisen en minigame-items uit de game-cache    |
 | `npm run sync-recipes`      | maak-eisen uit de recepten van de OSRS Wiki        |
+| `npm run sync-quests`       | questdata voor de trainingsplanner van de wiki     |
 | `npm run vendor-engine`     | rekenkern van de wiki-calculator opnieuw overnemen |
 | `npm run golden:generate`   | verwachte waarden van de golden tests vastleggen   |
 | `npm run engine-items`      | items die de rekenkern bij naam kent, vastleggen   |
@@ -79,6 +91,17 @@ onderaan de pagina.
 spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues) of die
 niet meer te krijgen zijn, op basis van de cache en van categorieën op de OSRS Wiki; de ranglijst en
 het upgrade-advies laten die standaard weg.
+
+## Skill calculator en trainingsplanner
+
+De skill calculator (`#skill-calculator`) en de planner (`#planner`) staan in `src/planner/` en laden
+pas als je hun tabblad opent. Ze gebruiken:
+
+- `public/data/quests.json` (`npm run sync-quests`): vaste quest-XP, lampen en tomes, de eisen per
+  quest en de optimale questgidsen voor ironmen en normale accounts, van de OSRS Wiki;
+- `src/planner/methods/*.json`: 304 trainingsmethodes voor alle 24 skills (inclusief Sailing),
+  samengesteld uit de trainingsgidsen en de Ironman Guide van de wiki. De bronnen en onzekerheden
+  staan in [docs/trainingsplanner-onderzoek.md](docs/trainingsplanner-onderzoek.md).
 
 ## Betrouwbaarheid
 

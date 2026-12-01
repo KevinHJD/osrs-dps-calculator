@@ -1,0 +1,869 @@
+{
+  "skill": "strength",
+  "summaryIronman": "Waterfall Quest (geen eisen) brengt je direct naar 30 Attack en 30 Strength; Scorpion Catcher, Haunted Mine en Dragon Slayer I geven later extra Strength-XP. De Ironman Guide/Melee raadt aan eerst Barbarian Fishing te doen, omdat de passieve Strength-XP op lage levels het meeste uitmaakt. Daarna dezelfde route als Attack: Gemstone Crab (Children of the Sun) als AFK-basis, vanaf ~55 Sulphur Naguas met moonlight potions uit Neypotzli (geen eigen supplies), Nightmare Zone voor AFK, en met 70+ stats vooral Slayer. Gebruik voor Strength een wapen met een aggressive-stijl (dragon scimitar, later dual macuahuitl of Blood Moon-set); de abyssal whip kan geen Strength trainen. Super strength potions (55 Herblore: kwuarm + limpwurt root) maak je zelf; de herbs komen uit Slayer-drops en farm-runs.",
+  "summaryMain": "Quests (Waterfall Quest, Scorpion Catcher, Haunted Mine, Dragon Slayer I) slaan de eerste levels over. Daarna de Gemstone Crab (AFK, gratis), Sulphur Naguas tussen 55 en 75 (snel en winstgevend) en vanaf 75 Attack maniacal monkeys met Hallowfell; NMZ met Dharok's, obsidian of Blood Moon-gear is de AFK-optie. Volgens de wiki houd je melee-stats gelijk tot de eisen van je beste gear en train je daarna eerst Strength naar 99, omdat Strength de XP-rate het meest bepaalt.",
+  "methods": [
+    {
+      "id": "strength-f2p-monsters",
+      "skill": "strength",
+      "name": "F2P-monsters (kippen, kikkers, giants)",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 1000
+        },
+        {
+          "level": 10,
+          "xpPerHour": 5500
+        },
+        {
+          "level": 20,
+          "xpPerHour": 8000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 14000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 19000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 23000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 27000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 31000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 36000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 44000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Geen; flesh crawlers en giant spiders zitten in de Stronghold of Security (eerdere niveaus eenmaal doorlopen)."
+      },
+      "main": {
+        "gpPerXp": -1.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Voedsel uit de omgeving (vis, gekookt rattenvlees); wapens tot rune shortsword uit winkels of de barronite mace via Below Ice Mountain."
+      },
+      "consumes": "voedsel, strength potions",
+      "yields": "bones/big bones, cowhides, feathers, beginner clues",
+      "feeds": ["prayer", "crafting", "fishing"],
+      "alsoXp": {
+        "hitpoints": 6000
+      },
+      "notes": "F2P-route op de Aggressive-stijl: kippen of koeien (1–15), minotaurs of (giant) frogs (15–40), daarna hill giants, moss giants of de altijd agressieve flesh crawlers/giant spiders (AFK). De wiki geeft geen XP/u: afgeleid uit max hit × trefkans (scimitars tot rune, strength potion, ~70% van de tijd in gevecht). Voor members zijn crabs sneller.",
+      "source": "Free-to-play Melee training#Suggested training methods for best experience; Free-to-play Ironman guide#Melee"
+    },
+    {
+      "id": "strength-brutus",
+      "skill": "strength",
+      "name": "Brutus (F2P-boss)",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 19000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 41000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 54000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 59000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 64000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 69000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 74000
+        }
+      ],
+      "xpPerAction": 464,
+      "actionLabel": "kill",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["The Ides of Milk"],
+        "other": "Cowbell amulet (questbeloning) om Brutus sneller te laten respawnen."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Brutus dropt altijd een raw t-bone steak en vaak logs; met een tinderbox kook je tussen kills je eigen voedsel."
+      },
+      "consumes": "eventueel wat voedsel",
+      "yields": "bull bones (40 Prayer XP, ter plekke begraven), t-bone steaks, beginner clues, kans op Mooleta",
+      "feeds": ["prayer", "cooking"],
+      "alsoXp": {
+        "hitpoints": 16000,
+        "prayer": 4000
+      },
+      "notes": "Dubbele combat-XP en negatieve defence maken Brutus de snelste F2P-methode tot 99; met melee moet je wel de charge- en stomp-aanvallen ontwijken. De wiki geeft geen XP/u: afgeleid uit 58 HP × 8 XP per kill, kill-tijd volgens F2P-gear en 7,8 s respawn met de cowbell amulet.",
+      "source": "Free-to-play Ironman guide#Fastest Experience: Brutus; Free-to-play Melee training#Brutus (Levels 20 to 99); Brutus"
+    },
+    {
+      "id": "strength-sand-ammonite-crabs",
+      "skill": "strength",
+      "name": "Sand Crabs / Ammonite Crabs",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 1300
+        },
+        {
+          "level": 10,
+          "xpPerHour": 8200
+        },
+        {
+          "level": 20,
+          "xpPerHour": 11000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 24000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 43000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 50000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 61000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 72000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Sand Crabs (Hosidius, Avium Savannah) zonder eisen; Ammonite Crabs vereisen Bone Voyage (Fossil Island)."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Weinig of geen voedsel nodig; zelfgemaakte attack/strength potions zijn optioneel."
+      },
+      "consumes": "eventueel wat voedsel en potions",
+      "yields": "numulite (ammonite), seaweed, oysters, gems",
+      "feeds": ["crafting"],
+      "alsoXp": {
+        "hitpoints": 12000
+      },
+      "notes": "Agressieve crabs met veel HP en 1 Defence; train op Aggressive en reset elke 10 minuten de agressie door ver weg te lopen. Iets trager dan de Gemstone Crab (reset-tijd, overkill), maar Sand Crabs vragen geen quest. XP/u afgeleid uit hetzelfde DPS-model als de Gemstone Crab; de wiki geeft geen rate.",
+      "source": "Ironman Guide/Melee#Gemstone/ammonite/sand crabs; Sand Crab#Strategy; Ammonite Crab#Training Combat"
+    },
+    {
+      "id": "strength-gemstone-crab",
+      "skill": "strength",
+      "name": "Gemstone Crab",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 1300
+        },
+        {
+          "level": 10,
+          "xpPerHour": 8000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 11000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 26000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 33000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 56000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 68000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 76000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 81000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Children of the Sun"]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen voedsel nodig; potions zijn optioneel. Neem een pickaxe mee om na elke verplaatsing 3 uncut gems te minen."
+      },
+      "consumes": "optioneel super attack/strength potions",
+      "yields": "3 uncut gems per 10 minuten (top 16 schade) voor Crafting",
+      "feeds": ["crafting"],
+      "alsoXp": {
+        "hitpoints": 18000
+      },
+      "notes": "Beste AFK-methode (sinds juli 2025): oneindige HP, 0 defence en alleen elke 10 minuten twee klikken om de crab via de grot te volgen; train op Aggressive. XP per schadepunt is 87,5% (3,5 i.p.v. 4), maar zonder overkill of wachttijd. De wiki geeft geen XP/u: afgeleid uit max hit × trefkans met scimitars per level en (super) strength potions zonder prayer; met Piety, obsidian of Blood Moon gear ligt het 15–25% hoger.",
+      "source": "Pay-to-play Melee training#Levels 30–55: Gemstone Crab; Ironman Guide/Melee#Gemstone/ammonite/sand crabs; Gemstone Crab"
+    },
+    {
+      "id": "strength-scurrius",
+      "skill": "strength",
+      "name": "Scurrius (bone mace)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 90000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 100000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 105000
+        }
+      ],
+      "xpPerAction": 2400,
+      "actionLabel": "kill (solo-instance)",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "attack",
+            "level": 50
+          },
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "other": "Bone mace (50 Attack): rune mace + Scurrius' spine (1/33 drop) en 35 Smithing (of 50k coins bij Historian Aldo). Ironmen krijgen alleen drops in de privé-instance."
+      },
+      "main": {
+        "gpPerXp": -2.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Voedsel, prayer potions en combat potions uit eigen Cooking en Herblore; de spine voor de bone mace komt van Scurrius zelf."
+      },
+      "consumes": "prayer potions, voedsel, super combat potions",
+      "yields": "rune-items, runen, arrows, prayer potions, Scurrius' spine",
+      "feeds": ["magic", "prayer"],
+      "needsFrom": ["herblore", "cooking"],
+      "alsoXp": {
+        "hitpoints": 31000
+      },
+      "notes": "Mid-level boss in de Varrock Sewers die prayer-switchen en ontwijken leert. Een rat bone weapon geeft +10 max hit tegen Scurrius; volgens de wiki ~30% meer XP dan NMZ of Gemstone Crab op mid-levels. De money making guide rekent 94k combat XP/u bij 40 kills/u (60+ stats); waarden op 50 en 70–75 zijn afgeleid.",
+      "source": "Pay-to-play Melee training#Levels 50–75: Scurrius; Scurrius; Money making guide/Killing Scurrius"
+    },
+    {
+      "id": "strength-sulphur-naguas",
+      "skill": "strength",
+      "name": "Sulphur Naguas",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 65000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 75000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 110000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 130000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 135000
+        }
+      ],
+      "xpPerAction": 420,
+      "actionLabel": "kill",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "attack",
+            "level": 55
+          },
+          {
+            "skill": "slayer",
+            "level": 48
+          },
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Perilous Moons"],
+        "other": "Gedeeltelijke voltooiing van Perilous Moons volstaat. Glacial temotli of sulphur blades (55 Attack); dual macuahuitl (70 Attack, 75 Strength) met Blood Moon armour is het sterkst. 38 Herblore aanbevolen voor moonlight potions."
+      },
+      "main": {
+        "gpPerXp": -1.6
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen eigen supplies: moonlight potions (prayer-herstel + melee-boost) maak je ter plekke in Neypotzli. Glacial temotli komen van frost naguas, sulphur blades van de naguas zelf."
+      },
+      "consumes": "niets van buiten (moonlight potions ter plekke gemaakt)",
+      "yields": "noted ertsen, fire/chaos/death runes, sulphurous essence (Runecraft), hard clues",
+      "feeds": ["runecraft", "prayer", "smithing", "magic"],
+      "alsoXp": {
+        "hitpoints": 35000,
+        "runecraft": 3600,
+        "prayer": 5800
+      },
+      "notes": "Twee-hits wapens profiteren van de -4 flat armour; Protect from Melee blokkeert alle schade, dus geen voedsel. Wiki: ~75k XP/u op 60 Strength, tot 130k met Blood Moon + Piety op 75; ironman-gids 110k zonder en 140k met Piety. Waarden op 55 en 90–99 zijn geïnterpoleerd; Prayer-XP alleen met een ectoplasmator.",
+      "source": "Pay-to-play Melee training#Levels 55–75: Sulphur Naguas; Ironman Guide/Melee#Sulphur Naguas; Money making guide/Killing sulphur naguas"
+    },
+    {
+      "id": "strength-nmz",
+      "skill": "strength",
+      "name": "Nightmare Zone (absorptions, AFK)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 60000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 80000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 88000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 95000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": [
+          "Vampyre Slayer",
+          "Tree Gnome Village",
+          "Fight Arena",
+          "The Grand Tree",
+          "Witch's House"
+        ],
+        "other": "Elke 5 quests uit de NMZ-lijst volstaan (deze 5 doe je vaak al voor quest-XP). Voor AFK-absorptions zijn Count Draynor, Sand Snake, King Roald, The Kendal, Me, Tree spirit en Khazard warlord de aanbevolen bosses. Custom rumble kost 22.000 coins (12.000 met alle quests); dwarven rock cake of locator orb."
+      },
+      "main": {
+        "gpPerXp": 0.1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Absorptions en overloads koop je met NMZ-punten; alleen de eerste dreams vragen eigen super combat- en prayer potions. De dream-fee betaal je met eigen coins."
+      },
+      "consumes": "coins (dream-fee), absorptions en overloads (punten), eerste runs prayer potions",
+      "yields": "NMZ-punten voor imbues (o.a. berserker ring) en herb boxes (niet voor ironmen)",
+      "alsoXp": {
+        "hitpoints": 27000
+      },
+      "notes": "Normale custom rumble met absorptions op 1 HP is de meest AFK melee-methode: één klik per 20 minuten. Wiki: 100k–105k XP/u met topgear (Dharok's, obsidian, Blood Moon), circa 70k met mid-game ironman-gear; hard rumble geeft meer punten maar minder XP. Geen harde levelgrens; de wiki raadt 60+ (70 voor goede rates) aan.",
+      "source": "Pay-to-play Melee training#Levels 60–99: Nightmare Zone; Ironman Guide/Melee#Nightmare Zone; Nightmare Zone/Strategies"
+    },
+    {
+      "id": "strength-slayer",
+      "skill": "strength",
+      "name": "Slayer-taken (melee)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 50000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 85000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Slayer-level bepaalt de taken; 43 Prayer en 70+ melee aanbevolen (ironman-gids: efficiënt vanaf 80–90 combat)."
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Voedsel en (super) combat/prayer potions uit eigen Cooking en Herblore; drops (herbs, seeds, runen, alchables) betalen veel terug."
+      },
+      "consumes": "voedsel, prayer potions, super combat potions, teleports",
+      "yields": "Slayer XP, gear-unlocks (abyssal whip, dragon boots, occult necklace), herbs, seeds, alchables",
+      "feeds": ["slayer", "herblore", "farming", "magic", "prayer"],
+      "needsFrom": ["herblore", "cooking"],
+      "alsoXp": {
+        "slayer": 15000,
+        "hitpoints": 22000
+      },
+      "notes": "De ironman-gids zet Slayer centraal voor melee-XP zodra je stats en gear redelijk zijn, omdat het tegelijk gear en grondstoffen oplevert; train op Aggressive of Controlled. De wiki geeft geen combat-rate: afgeleid uit 4 combat-XP per Slayer-XP en ~30k Slayer XP/u op goede melee-taken (ironman-Slayer-gids), gecorrigeerd voor reis- en banktijd. Sterk afhankelijk van takenlijst en gear.",
+      "source": "Ironman Guide/Melee#Slayer; Ironman Guide/Slayer; Slayer training#Task summary"
+    },
+    {
+      "id": "strength-maniacal-monkeys-hallowfell",
+      "skill": "strength",
+      "name": "Maniacal monkeys met Hallowfell",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 75,
+      "rates": [
+        {
+          "level": 75,
+          "xpPerHour": 150000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 200000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 220000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "attack",
+            "level": 75
+          },
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Monkey Madness II", "Fallen From Grace"],
+        "other": "Gedeeltelijke Monkey Madness II (toegang tot Kruk's Dungeon) en een lichtbron. Hallowfell (75 Attack) is een 1/127-drop van de Mad Angel na Fallen From Grace. Crystal of dragon halberd voor specials aanbevolen."
+      },
+      "main": {
+        "gpPerXp": 0.1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Monkeys droppen 1-dose prayer potions en een bonecrusher necklace herstelt prayer per kill; alleen super strength potions zelf maken. Hallowfell moet je zelf van de Mad Angel halen."
+      },
+      "consumes": "super strength potions, bonecrusher-charges",
+      "yields": "prayer potions (drops), Prayer XP via bonecrusher",
+      "feeds": ["prayer"],
+      "needsFrom": ["herblore"],
+      "alsoXp": {
+        "hitpoints": 65000
+      },
+      "notes": "Snelste melee-methode sinds de Wyrmscraig-update (juli 2026): Hallowfell raakt tot 3 monkeys per aanval. Wiki: 200k+ XP/u met goed stacken en halberd-specs, tot 300k met topgear; puur op auto-retaliate is het lager maar nog steeds sneller dan andere methodes. 150k op 75 is een afgeleide waarde voor rustig spel.",
+      "source": "Pay-to-play Melee training#Levels 75–99: Maniacal monkeys with Hallowfell; Maniacal monkey/Strategies#Detailed strategy by training method; Hallowfell"
+    },
+    {
+      "id": "strength-vyrewatch-sentinels",
+      "skill": "strength",
+      "name": "Vyrewatch Sentinels (Blisterwood flail)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 54000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "attack",
+            "level": 50
+          }
+        ],
+        "quests": ["Sins of the Father"],
+        "other": "Blisterwood flail (50 Attack). Na The Blood Moon Rises een garlic cocktail meenemen om ze agressief te houden."
+      },
+      "main": {
+        "gpPerXp": -2.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Voedsel; altaar en bank liggen vlakbij in Darkmeyer. Alch-runen voor de rune/adamant drops."
+      },
+      "consumes": "voedsel, eventueel alch-runen",
+      "yields": "vampyre dust (Prayer in Hallowed Sepulchre), rune/adamant-items om te alchen, runen, kans op blood shard",
+      "feeds": ["prayer", "magic"],
+      "alsoXp": {
+        "hitpoints": 17000
+      },
+      "notes": "AFK-methode uit de ironman-gids (Staff-stijlen, dus ook Strength trainbaar): tot 54k combat XP/u plus ~130k gp/u aan alchs, naast een bank en altaar. De lagere waarde op 60 is afgeleid; de quest raadt 95 combat aan.",
+      "source": "Ironman Guide/Melee#Vyrewatch Sentinels; Vyrewatch Sentinel; Blisterwood flail"
+    },
+    {
+      "id": "strength-gargoyles",
+      "skill": "strength",
+      "name": "Gargoyles (winstgevend)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 80,
+      "rates": [
+        {
+          "level": 80,
+          "xpPerHour": 78000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 96000
+        }
+      ],
+      "xpPerAction": 420,
+      "actionLabel": "kill",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "slayer",
+            "level": 75
+          }
+        ],
+        "quests": ["Priest in Peril"],
+        "other": "Rock hammer of de gargoyle smasher-perk; granite hammer sterk aanbevolen."
+      },
+      "main": {
+        "gpPerXp": -9.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Voedsel (of Guthan's/Saradomin godsword voor heling) en runen voor High Level Alchemy; drops zijn grotendeels noted of alchbaar."
+      },
+      "consumes": "voedsel, super combat potions, alch-runen",
+      "yields": "coins, alchables (rune-items, granite maul), steel/mithril bars, gold ore, pure essence, runen",
+      "feeds": ["smithing", "runecraft", "magic"],
+      "alsoXp": {
+        "hitpoints": 26000
+      },
+      "notes": "Vooral een geldmaker: de MMG rekent ~866k gp/u en 96,6k combat XP/u bij 230 kills/u (granite hammer, 85+ Strength); de trainingsgids noemt 700k+ gp/u en duidelijk minder XP dan andere methodes. 78k op 80 is afgeleid uit die lagere kill-rate. Slayer-XP alleen op taak.",
+      "source": "Pay-to-play Melee training#Level 80–99: Gargoyles; Money making guide/Killing gargoyles"
+    },
+    {
+      "id": "strength-pest-control",
+      "skill": "strength",
+      "name": "Pest Control (punten op Strength)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 88000
+        },
+        {
+          "level": 74,
+          "xpPerHour": 94000
+        },
+        {
+          "level": 78,
+          "xpPerHour": 100000
+        },
+        {
+          "level": 82,
+          "xpPerHour": 106000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 112000
+        },
+        {
+          "level": 89,
+          "xpPerHour": 118000
+        },
+        {
+          "level": 92,
+          "xpPerHour": 124000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 130000
+        },
+        {
+          "level": 98,
+          "xpPerHour": 136000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Combat level 100+ voor de veteran boat aanbevolen (novice vanaf 40); punten inruilen kan vanaf level 25 in de skill."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig."
+      },
+      "consumes": "niets",
+      "yields": "Void Knight commendation points (ook voor Void-uitrusting), wat coins per gewonnen game",
+      "alsoXp": {
+        "hitpoints": 13000
+      },
+      "notes": "Afgeleid met de aannames van de Ranged-trainingsgids: 26 games/u in de veteran boat, 6 punten per game (easy Combat Achievements), punten per 100 ingeruild (+10%) en ~40k XP/u uit het vechten zelf. Melee-skills krijgen 35 × floor(level²/600) XP per punt; met hard CA's 8 punten per game.",
+      "source": "Pay-to-play Ranged training#Levels 70–99: Pest Control; Void Knights' Reward Options#Experience rewards; Pest Control#Rewards"
+    },
+    {
+      "id": "strength-soul-wars",
+      "skill": "strength",
+      "name": "Soul Wars (Zeal Tokens op Strength)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 4200
+        },
+        {
+          "level": 40,
+          "xpPerHour": 8400
+        },
+        {
+          "level": 50,
+          "xpPerHour": 16800
+        },
+        {
+          "level": 60,
+          "xpPerHour": 25200
+        },
+        {
+          "level": 70,
+          "xpPerHour": 33600
+        },
+        {
+          "level": 80,
+          "xpPerHour": 42000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 50400
+        },
+        {
+          "level": 90,
+          "xpPerHour": 54600
+        },
+        {
+          "level": 95,
+          "xpPerHour": 63000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 67200
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Total level 500 en combat level 40; XP kopen vanaf level 30 in de skill; maximaal 1 miljoen XP per dag via zeal."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig: veilige minigame waarin je eigen voedsel en potions niet mag meenemen."
+      },
+      "consumes": "niets",
+      "yields": "Zeal Tokens (ook voor imbues), kans op Soul Wars-uniques",
+      "notes": "Teamminigame waarbij zeal wordt ingeruild voor 30 × floor(level²/600) XP per token. Afgeleid met de wiki-aanname van de Defence pure-pagina: games van 15 minuten en gemiddeld 35 zeal per game (~50k XP/u op 85). Vooral nuttig voor pures of als afwisseling.",
+      "source": "Soul Wars#Rewards; Zeal Tokens#Experience; Defence pure"
+    },
+    {
+      "id": "strength-barbarian-fishing",
+      "skill": "strength",
+      "name": "Barbarian Fishing (passief)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 2300
+        },
+        {
+          "level": 30,
+          "xpPerHour": 3400
+        },
+        {
+          "level": 45,
+          "xpPerHour": 4400
+        }
+      ],
+      "xpPerAction": 7,
+      "actionLabel": "leaping sturgeon",
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "fishing",
+            "level": 48
+          },
+          {
+            "skill": "agility",
+            "level": 15
+          }
+        ],
+        "other": "Barbarian Training-miniquest (vissen-deel). Salmon vraagt 58 Fishing/30 Agility/30 Strength, sturgeon 70 Fishing/45 Agility/45 Strength."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Feathers of fishing bait; door gevangen vis met een knife te strippen krijg je zelf fish offcuts als aas."
+      },
+      "consumes": "feathers/fishing bait of eigen fish offcuts",
+      "yields": "Fishing- en Agility-XP, roe/caviar, fish offcuts",
+      "feeds": ["fishing", "agility", "cooking"],
+      "alsoXp": {
+        "fishing": 45000,
+        "agility": 4000
+      },
+      "notes": "Passieve Strength-XP naast Fishing-training; de ironman-gids raadt aan dit vóór melee-training te doen. Rates gelden voor AFK-vissen (3-tick ongeveer 2× zo hoog) en hangen af van je Fishing-level: 2,3k op 48 tot 5,2k op 99; de levelpunten hier volgen de Strength-eis per vissoort.",
+      "source": "Ironman Guide/Melee#Barbarian fishing; Barbarian Training#Heavy rod fishing"
+    }
+  ]
+}

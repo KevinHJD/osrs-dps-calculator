@@ -1,0 +1,630 @@
+{
+  "skill": "crafting",
+  "summaryIronman": "Sla de eerste levels over met quests (o.a. Sheep Shearer, Goblin Diplomacy, Misthalin Mystery, Murder Mystery, Observatory Quest, Death on the Isle en Elemental Workshop I/II, samen ~24k XP tot ongeveer level 35); flax spinnen bij Seers' Village, gouden sieraden en gratis molten glass op Entrana (seaweed en zand) zijn vroege alternatieven. Van 35 tot 61 koop je buckets of sand en soda ash bij Trader Crewmembers (charter ships), smelt je ze tot molten glass en blaas je het hoogste glasitem; vanaf 46 zijn unpowered orbs interessant voor battlestaves. Vanaf 61 Crafting, 77 Magic en Lunar Diplomacy gebruik je Superglass Make met giant seaweed (onderwater-farmen op Fossil Island) en zand uit de sandstone-quarry (via Drew), van Bert (84 per dag na The Hand in the Sand) of uit sandpits; de charter ship-methode werkt zonder gebankte supplies. Vanaf 87 levert lampen repareren in Dorgesh-Kaan de meeste XP per molten glass, plus Firemaking-XP. Battlestaves via Zaff (Varrock Diary), sieraden, edelstenen uit gem rocks of Mor Ul Rek, drift nets van jute en golem crafting (Fallen From Grace) zijn waardevolle aanvullingen.",
+  "summaryMain": "Maak leather items tot 20 en slijp daarna edelstenen: dat is de snelste methode tot 77 (diamonds tot ~62; dragonstones zijn sneller maar duur). Vanaf 54 zijn battlestaves snel en relatief goedkoop, en vanaf 77 zijn d'hide bodies het snelst (black vanaf 84, ~16 gp/XP). Goedkoop of winstgevend zijn Superglass Make, drift nets, sieraden en flax spinnen; glassblowing is de AFK-optie en golem crafting (60+, Fallen From Grace) is een vrijwel gratis alternatief.",
+  "methods": [
+    {
+      "id": "crafting-leather",
+      "skill": "crafting",
+      "name": "Leather items maken",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 18900
+        },
+        {
+          "level": 7,
+          "xpPerHour": 22750
+        },
+        {
+          "level": 9,
+          "xpPerHour": 25900
+        },
+        {
+          "level": 11,
+          "xpPerHour": 30800
+        },
+        {
+          "level": 14,
+          "xpPerHour": 35000
+        },
+        {
+          "level": 18,
+          "xpPerHour": 37800
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Needle en thread (een thread gaat ~5 items mee)"
+      },
+      "main": {
+        "gpPerXp": 7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Cowhides van koeien (bijv. Lumbridge) en laten looien bij een tanner (Al Kharid, Crafting Guild)."
+      },
+      "consumes": "leather, thread",
+      "yields": "leather armour (weinig waarde)",
+      "notes": "Maak telkens het hoogste item: gloves (1), boots (7), cowl (9), vambraces (11), body (14), chaps (18). Van 1 naar 20 heb je ~215 leather nodig; daarna zijn edelstenen of sieraden beter.",
+      "source": "Pay-to-play Crafting training#Levels 1–20: Leather items; Free-to-play Crafting training#Armour"
+    },
+    {
+      "id": "crafting-spinning-flax",
+      "skill": "crafting",
+      "name": "Flax spinnen (bow strings)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 10,
+      "rates": [
+        {
+          "level": 10,
+          "xpPerHour": 25000
+        }
+      ],
+      "xpPerAction": 15,
+      "actionLabel": "bow string",
+      "intensity": 1,
+      "requirements": {
+        "other": "Spinning wheel (bijv. Seers' Village, Lumbridge Castle of Nemus Retreat)"
+      },
+      "main": {
+        "gpPerXp": -8.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Flax plukken ten zuiden van Seers' Village (spinnen in Seers' gaat 33% sneller met de medium Kandarin Diary); later bales of flax uit Vale Totems."
+      },
+      "consumes": "flax",
+      "yields": "bow strings voor Fletching",
+      "feeds": ["fletching"],
+      "notes": "AFK en winstgevend: ~1.400 bow strings/u zonder en ~2.000 met een bow string spool; XP/u afgeleid als 15 XP × ~1.700/u. Murder Mystery brengt je direct van 1 naar 11 Crafting.",
+      "source": "Ironman Guide/Crafting#Early training and Quests: 1-35; Money making guide/Spinning flax to bow strings; Bow string"
+    },
+    {
+      "id": "crafting-jewellery",
+      "skill": "crafting",
+      "name": "Sieraden maken (goud en edelstenen)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 5,
+      "rates": [
+        {
+          "level": 5,
+          "xpPerHour": 24000
+        },
+        {
+          "level": 8,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 56000
+        },
+        {
+          "level": 24,
+          "xpPerHour": 91000
+        },
+        {
+          "level": 31,
+          "xpPerHour": 98000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 119000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 140000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Moulds (ring, necklace, amulet, bracelet) en een furnace dicht bij een bank: Wyrmscraig (Fallen From Grace), Prifddinas (Song of the Elves) of Edgeville"
+      },
+      "main": {
+        "gpPerXp": -0.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Gold ore of bars via de Blast Furnace (ore seller), Motherlode Mine of drops (Zalcano, Tempoross-caskets, bosses); gems uit gem rocks, Wintertodt en golem crafting."
+      },
+      "consumes": "gold bars, cut gems",
+      "yields": "sieraden om te enchanten (teleport jewellery) of te high alchen",
+      "feeds": ["magic"],
+      "needsFrom": ["smithing", "mining"],
+      "notes": "Amulets (u) geven de meeste XP per bar, bracelets de beste alch-winst. Alleen met gold bars haal je 35–42,5k XP/u (bracelets) tot 49–59,5k (tiaras); met gems tot 140k XP/u. Dragonstone amulets (u) (80, members) geven 210k XP/u maar kosten ~1,3 gp/XP; de meeste andere sieraden zijn licht winstgevend.",
+      "source": "Pay-to-play Crafting training#Levels 5–99: Crafting jewellery; Ironman Guide/Crafting#Jewellery"
+    },
+    {
+      "id": "crafting-cutting-gems",
+      "skill": "crafting",
+      "name": "Edelstenen slijpen (sapphire t/m diamond)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 139000
+        },
+        {
+          "level": 27,
+          "xpPerHour": 187650
+        },
+        {
+          "level": 34,
+          "xpPerHour": 236300
+        },
+        {
+          "level": 43,
+          "xpPerHour": 298850
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Chisel"
+      },
+      "main": {
+        "gpPerXp": 5.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Uncut gems uit gem rocks (Shilo Village), de TzHaar-gem store in Mor Ul Rek (fire cape; chaos runes omzetten in Tokkul), shooting stars (bag full of gems), Wintertodt, golem crafting, de Rusty chest (40 Sailing) en Port Roberts-stalls."
+      },
+      "consumes": "uncut gems",
+      "yields": "cut gems voor sieraden en bolt tips",
+      "feeds": ["fletching"],
+      "needsFrom": ["mining", "thieving"],
+      "notes": "Snelste methode tot 77 (~2.780 gems/u met Make-All; +275/u met een jeweller's chisel). Sapphires en emeralds zijn vrijwel gratis, diamonds kosten ~6 gp/XP; de wiki adviseert diamonds tot 62 en dan fire battlestaves, of rubies tot 58 en dan earth battlestaves. Mor Ul Rek-gems geven ironmen ~40–50k XP/u.",
+      "source": "Pay-to-play Crafting training#Levels 20–62/77/99: Cutting gems; Ironman Guide/Crafting#Cutting Gems"
+    },
+    {
+      "id": "crafting-cutting-dragonstones",
+      "skill": "crafting",
+      "name": "Dragonstones slijpen",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 382250
+        }
+      ],
+      "xpPerAction": 137.5,
+      "actionLabel": "dragonstone",
+      "intensity": 2,
+      "requirements": {
+        "other": "Chisel"
+      },
+      "main": {
+        "gpPerXp": 20.6
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Uncut dragonstones zijn voor ironmen zeldzaam (o.a. Zalcano en drops); niet om mee te trainen."
+      },
+      "consumes": "uncut dragonstones",
+      "yields": "dragonstones (voor dragonstone jewellery)",
+      "notes": "Snelste Crafting-XP van 55 tot 77, maar duur (~21 gp/XP; tot 77 kost dat ~27M gp). Vanaf 77 zijn d'hide bodies sneller.",
+      "source": "Pay-to-play Crafting training#Levels 20–62/77/99: Cutting gems"
+    },
+    {
+      "id": "crafting-glassblowing",
+      "skill": "crafting",
+      "name": "Glassblowing (molten glass)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 30625
+        },
+        {
+          "level": 4,
+          "xpPerHour": 33250
+        },
+        {
+          "level": 12,
+          "xpPerHour": 43750
+        },
+        {
+          "level": 33,
+          "xpPerHour": 61250
+        },
+        {
+          "level": 42,
+          "xpPerHour": 74375
+        },
+        {
+          "level": 46,
+          "xpPerHour": 91875
+        },
+        {
+          "level": 49,
+          "xpPerHour": 96250
+        },
+        {
+          "level": 87,
+          "xpPerHour": 122500
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Glassblowing pipe"
+      },
+      "main": {
+        "gpPerXp": 1.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "35–61: buckets of sand en soda ash (of seaweed) kopen bij Trader Crewmembers (charter ships, 10 per voorraad) en smelten; vroeg ook gratis op Entrana (seaweed + sandpit). Vanaf 61 molten glass via Superglass Make met giant seaweed."
+      },
+      "consumes": "molten glass",
+      "yields": "vials (Herblore), unpowered orbs (battlestaves), lantern lenses, empty light orbs (Dorgesh-Kaan)",
+      "feeds": ["herblore", "magic", "firemaking"],
+      "notes": "AFK maar traag (~1.750 items/u). Blaas het hoogste item: vial (33), fishbowl (42), unpowered orb (46), lantern lens (49), empty light orb (87). Unpowered orbs kun je laden en tot battlestaves verwerken voor extra XP en winst.",
+      "source": "Pay-to-play Crafting training#Levels 1–83/99: Molten glass; Ironman Guide/Crafting#Glassblowing: 35-99"
+    },
+    {
+      "id": "crafting-superglass-make",
+      "skill": "crafting",
+      "name": "Superglass Make (giant seaweed)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 61,
+      "rates": [
+        {
+          "level": 61,
+          "xpPerHour": 108000
+        }
+      ],
+      "xpPerAction": 180,
+      "actionLabel": "cast (18 buckets of sand + 3 giant seaweed)",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 77
+          }
+        ],
+        "quests": ["Lunar Diplomacy"],
+        "other": "Smoke battlestaff (of air battlestaff + tome of fire); 2 astral runes per cast"
+      },
+      "main": {
+        "gpPerXp": -9
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Giant seaweed via onderwater-farmen op Fossil Island (spores spawnen vanzelf, ~50 per run met ultracompost); buckets of sand via sandstone uit de quarry + Drew (50 gp per bucket), Bert (84 gratis per dag na The Hand in the Sand) of sandpits (Yanille, Prifddinas); astral runes via Runecraft."
+      },
+      "consumes": "buckets of sand, giant seaweed, astral runes",
+      "yields": "molten glass (~1,45–1,6 per bucket of sand)",
+      "needsFrom": ["farming", "mining", "runecraft"],
+      "alsoXp": {
+        "magic": 46800
+      },
+      "notes": "Per cast 180 Crafting- en 78 Magic-XP; met ~600 casts/u (gemiddelde focus) 108k Crafting/u, tot ~153k bij 850 casts. De molten glass blaas je daarna voor extra XP (glassblowing of Dorgesh-Kaan-lampen) of verkoop je met winst.",
+      "source": "Pay-to-play Crafting training#Levels 61–99: Casting Superglass Make; Ironman Guide/Crafting#Farming giant seaweed and mining sand"
+    },
+    {
+      "id": "crafting-charter-ship-glass",
+      "skill": "crafting",
+      "name": "Glas maken op charter ships",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 61,
+      "rates": [
+        {
+          "level": 61,
+          "xpPerHour": 67500
+        },
+        {
+          "level": 87,
+          "xpPerHour": 87500
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 77
+          }
+        ],
+        "quests": ["Lunar Diplomacy"],
+        "other": "Glassblowing pipe; astral runes"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Buckets of sand en seaweed of soda ash direct kopen bij Trader Crewmembers in rustige havens (Port Tyras, Brimhaven, Mos Le'Harmless); geen gebankte supplies nodig."
+      },
+      "consumes": "buckets of sand, seaweed of soda ash, astral runes",
+      "yields": "glasswerk (verkopen of droppen)",
+      "notes": "Koop de voorraad op, cast Superglass Make, blaas direct het hoogste item, verkoop of drop en hop van wereld. ~65–70k XP/u met lantern lenses en ~85–90k met empty light orbs, afhankelijk van de voorraad en concurrentie; plus wat Magic-XP.",
+      "source": "Ironman Guide/Crafting#Charter ship method"
+    },
+    {
+      "id": "crafting-battlestaves",
+      "skill": "crafting",
+      "name": "Battlestaves maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 54,
+      "rates": [
+        {
+          "level": 54,
+          "xpPerHour": 245000
+        },
+        {
+          "level": 58,
+          "xpPerHour": 275625
+        },
+        {
+          "level": 62,
+          "xpPerHour": 306250
+        },
+        {
+          "level": 66,
+          "xpPerHour": 336875
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Battlestaves en elemental orbs (water 54, earth 58, fire 62, air 66)"
+      },
+      "main": {
+        "gpPerXp": 4.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Battlestaves dagelijks bij Zaff in Varrock voor 7.000 gp (Varrock Diary: 15/30/60/120 per dag) of als drop; orbs zelf laden: unpowered orbs (glassblowing) + cosmic runes bij de obelisken met Charge Orb (Magic 56–66)."
+      },
+      "consumes": "battlestaves, elemental orbs",
+      "yields": "elemental battlestaves (High Level Alchemy voor winst en Magic-XP)",
+      "feeds": ["magic"],
+      "needsFrom": ["magic", "runecraft"],
+      "notes": "Snel en relatief goedkoop: water en earth ~0,3 gp/XP, air ~5 gp/XP (gemiddeld ~4); met High Level Alchemy winstgevend. Fire en air staves geven vergelijkbare XP als green/blue d'hide bodies: kies op prijs.",
+      "source": "Pay-to-play Crafting training#Levels 54–77/99: Battlestaves; Ironman Guide/Crafting#Crafting battlestaves"
+    },
+    {
+      "id": "crafting-dhide-bodies",
+      "skill": "crafting",
+      "name": "D'hide bodies maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 63,
+      "rates": [
+        {
+          "level": 63,
+          "xpPerHour": 313410
+        },
+        {
+          "level": 71,
+          "xpPerHour": 353850
+        },
+        {
+          "level": 77,
+          "xpPerHour": 394290
+        },
+        {
+          "level": 84,
+          "xpPerHour": 434730
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Needle en thread, of een costume needle (Death on the Isle) voor 9 bodies per inventory"
+      },
+      "main": {
+        "gpPerXp": 14
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Dragonhides van green dragons (samen met dragon bones voor Prayer) en Vorkath; looien in de Crafting Guild of met Tan Leather (Lunar)."
+      },
+      "consumes": "green/blue/red/black dragon leather, thread",
+      "yields": "d'hide bodies (High Level Alchemy)",
+      "feeds": ["magic"],
+      "notes": "Snelste methode vanaf 77. Green en blue kosten ~5,5 gp/XP, red ~7,6 en black (84, snelst) ~16 gp/XP; het gemiddelde over de route is ~14. Gebruik deposit lock en een costume needle voor iets hogere rates.",
+      "source": "Pay-to-play Crafting training#Levels 63/77–99: D'hide bodies; Ironman Guide/Crafting#Dragonhide equipment"
+    },
+    {
+      "id": "crafting-drift-nets",
+      "skill": "crafting",
+      "name": "Drift nets weven",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 26,
+      "rates": [
+        {
+          "level": 26,
+          "xpPerHour": 55000
+        }
+      ],
+      "xpPerAction": 55,
+      "actionLabel": "drift net",
+      "intensity": 1,
+      "requirements": {
+        "other": "Loom (bij voorkeur Museum Camp op Fossil Island, naast een bank chest)"
+      },
+      "main": {
+        "gpPerXp": -9.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Jute fibre uit hops patches tijdens farm runs (1.000–2.000 Crafting-XP per run op hoger level)."
+      },
+      "consumes": "jute fibre (2 per net)",
+      "yields": "drift nets voor drift net fishing (Hunter + Fishing)",
+      "feeds": ["hunter", "fishing"],
+      "needsFrom": ["farming"],
+      "notes": "Beter dan glassblowing tot 46 en winstgevend (~9,7 gp/XP winst volgens de wiki). Voor ironmen een rustige manier om Crafting-XP op te sparen naast farm runs; ~1.000 nets/u × 55 XP.",
+      "source": "Pay-to-play Crafting training#Levels 26–46/99: Crafting drift nets; Ironman Guide/Crafting#Drift Nets"
+    },
+    {
+      "id": "crafting-golem-crafting",
+      "skill": "crafting",
+      "name": "Golem crafting (Wyrmscraig)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 140000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 62
+          },
+          {
+            "skill": "runecraft",
+            "level": 47
+          },
+          {
+            "skill": "mining",
+            "level": 53
+          }
+        ],
+        "quests": ["Fallen From Grace"],
+        "other": "Chisel, hammer, pickaxe en furs"
+      },
+      "main": {
+        "gpPerXp": 0.06
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Sunstone zelf minen op Wyrmscraig; furs van de goats op het eiland of andere Hunter-furs (betere furs geven meer XP)."
+      },
+      "consumes": "sunstone (4 per golem + core), furs",
+      "yields": "een uncut gem per golem (sapphire t/m diamond), kans op jeweller's chisel",
+      "needsFrom": ["mining", "hunter"],
+      "alsoXp": {
+        "hunter": 28000
+      },
+      "notes": "Mine sunstone, hak de golem aan vier kanten uit en plaats een sunstone core met fur. Laag-intensief ~100k XP/u (+28k Hunter met eiland-goats), hoog-intensief met goede furs tot ~185k; 140k is een middenwaarde.",
+      "source": "Golem crafting#Experience rates; Pay-to-play Crafting training#Levels 60-99: Golem Crafting; Ironman Guide/Crafting#Golem Crafting"
+    },
+    {
+      "id": "crafting-dorgesh-kaan-lamps",
+      "skill": "crafting",
+      "name": "Lampen repareren in Dorgesh-Kaan",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 87,
+      "rates": [
+        {
+          "level": 87,
+          "xpPerHour": 110000
+        }
+      ],
+      "xpPerAction": 724,
+      "actionLabel": "lamp (incl. light orb maken)",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "firemaking",
+            "level": 52
+          },
+          {
+            "skill": "thieving",
+            "level": 44
+          }
+        ],
+        "quests": ["The Lost Tribe"],
+        "other": "Glassblowing pipe; cave goblin wire uit de wire machine (44 Thieving)"
+      },
+      "main": {
+        "gpPerXp": 0.12
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Molten glass (Superglass Make) en gratis cave goblin wire uit de wire machine."
+      },
+      "consumes": "molten glass, cave goblin wire",
+      "yields": "Thieving-loot uit kisten onderweg (vanaf 78 Thieving)",
+      "alsoXp": {
+        "firemaking": 80000,
+        "thieving": 3500
+      },
+      "notes": "Meeste XP per molten glass: blaas empty light orbs, voeg wire toe en repareer lampen (500 Crafting + 500 Firemaking per lamp, +2.500 per 50 lampen). 90–130k Crafting/u plus 65–100k Firemaking/u. Met gekochte light orbs kan het al vanaf 52 Crafting, met minder XP per lamp.",
+      "source": "Ironman Guide/Crafting#Level 87-99 Fixing goblin lamps in Dorgesh-Kaan; Pay-to-play Crafting training#Level 52-99 Fixing goblin lamps in Dorgesh-Kaan"
+    },
+    {
+      "id": "crafting-amethyst",
+      "skill": "crafting",
+      "name": "Amethyst snijden",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 85,
+      "rates": [
+        {
+          "level": 85,
+          "xpPerHour": 165000
+        }
+      ],
+      "xpPerAction": 60,
+      "actionLabel": "amethyst",
+      "intensity": 2,
+      "requirements": {
+        "other": "Chisel"
+      },
+      "main": {
+        "gpPerXp": -0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Amethyst zelf minen (92 Mining) in de Mining Guild."
+      },
+      "consumes": "amethyst",
+      "yields": "amethyst arrowtips (85), javelin heads (87) of dart tips (89) voor Ranged-munitie",
+      "feeds": ["fletching", "ranged"],
+      "needsFrom": ["mining"],
+      "notes": "Meer XP dan glassblowing tegen vrijwel geen kosten: arrowtips en dart tips zijn momenteel licht winstgevend. Bolt tips kunnen al vanaf 83 maar kosten ~22 gp/XP.",
+      "source": "Pay-to-play Crafting training#Levels 83–99: Cutting amethyst"
+    }
+  ]
+}

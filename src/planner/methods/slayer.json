@@ -1,0 +1,425 @@
+{
+  "skill": "slayer",
+  "summaryIronman": "De Natural history quiz in het Varrock Museum brengt je direct naar level 9; de ironman-gids raadt aan pas echt te beginnen rond 80-90 combat met 70+ Attack/Strength/Defence, 43 Prayer en 48 Magic (Kourend Castle Teleport). Verzamel eerst Slayer points met Turael boosting (elke 10e taak bij Konar of de hoogste beschikbare master) of Wilderness-taken van Krystilia, en blokkeer zo snel mogelijk black demons, hellhounds, suqah en kalphite; onder 75 combat kun je bij Vannaka of Chaeldar Magic gebruiken op monsters met een elemental weakness. Daarna is Duradel de beste master, met Konar voor milestone-taken; een cannon is voor ironmen meestal niet de moeite (cannonballs kosten te veel tijd), dus barrage je greater nechryael, dust devils en smoke devils en doe je melee-taken met Protect from Melee. Slayer levert ironmen de belangrijkste loot: herbs en seeds (Herblore/Farming), bones en ensouled heads (Prayer), alchables (geld), pure essence en runes (Runecraft/Magic) en uniques zoals de abyssal whip, trident en occult necklace.",
+  "summaryMain": "Train eerst combat tot ~70-85 en gebruik steeds de hoogste master die je combat level toelaat (Chaeldar 70, Konar 75, Nieve 85, Duradel 100 combat + 50 Slayer). Voor de snelste XP combineer je een dwarf multicannon op dagannoth, kalphites, bloodveld en araxytes met burst/barrage op dust devils, nechryael, abyssal demons en smoke devils (tot ~150k/u), en blokkeer of skip je trage taken met Slayer points en quest points. Gemiddeld is ~60-75k Slayer-XP/u haalbaar, terwijl je tegelijk veel combat-XP en loot verzamelt.",
+  "methods": [
+    {
+      "id": "slayer-turael-spria",
+      "skill": "slayer",
+      "name": "Turael/Spria-taken",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 4000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Geen eisen voor Turael (Burthorpe); Spria (Draynor Village) vereist A Porcine of Interest."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Alleen wat food, teleports (games necklace, ring of dueling) en eventueel energy/antipoison potions."
+      },
+      "consumes": "wat food en teleports",
+      "yields": "snelle taken voor Slayer points via Turael boosting/skipping",
+      "alsoXp": {
+        "attack": 5300,
+        "strength": 5300,
+        "defence": 5300,
+        "hitpoints": 5300
+      },
+      "notes": "Zeer trage XP (taken van 15-30 zwakke monsters), maar snel af te ronden; vooral nuttig voor Turael boosting (punten) en Turael skipping. XP/u afgeleid: ~22 kills x ~20 HP per taak inclusief reistijd. Combat-XP gaat naar je gekozen aanvalsstijl (~4 XP per schadepunt).",
+      "source": "Slayer training#Access to Slayer masters; Slayer training#Turael boosting; Ironman Guide/Slayer#Turael; Turael#Tasks"
+    },
+    {
+      "id": "slayer-mazchna-vannaka",
+      "skill": "slayer",
+      "name": "Mazchna/Vannaka-taken",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 10000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 15000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Combat level 20 en Priest in Peril voor Mazchna (Canifis), of combat level 40 voor Vannaka (Edgeville Dungeon).",
+        "combat": 20
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Food (geen prayer potions nodig), runes uit winkels voor Magic op zwakke monsters, eigen rings of dueling."
+      },
+      "consumes": "food, runes of ammo",
+      "yields": "big bones, herbs en seeds, alchables, runes; Mazchna-taken geven 6 punten per taak",
+      "feeds": ["prayer", "herblore", "farming"],
+      "needsFrom": ["cooking", "runecraft"],
+      "alsoXp": {
+        "attack": 16500,
+        "strength": 16500,
+        "defence": 16500,
+        "hitpoints": 16500
+      },
+      "notes": "Voor accounts onder ~75 combat: Vannaka geeft taken van 40-90 mid-level monsters. Gebruik Magic op monsters met een elemental weakness (bijv. Fire Bolt op ice giants/ice warriors). XP/u afgeleid uit taakgrootte en monster-HP; de wiki noemt efficiënt Slayer op lage combat inefficiënt.",
+      "source": "Slayer training#Access to Slayer masters; Ironman Guide/Slayer#Early game slayer (before level 75 combat); Vannaka#Tasks"
+    },
+    {
+      "id": "slayer-chaeldar",
+      "skill": "slayer",
+      "name": "Chaeldar-taken",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 25000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Lost City"],
+        "other": "Combat level 70; Chaeldar staat in Zanaris.",
+        "combat": 70
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Food en eventueel prayer potions; runes uit winkels voor Magic-taken."
+      },
+      "consumes": "food, prayer potions, runes of ammo",
+      "yields": "herbs, seeds, alchables en bones van mid-level Slayer-monsters",
+      "feeds": ["prayer", "herblore", "farming"],
+      "needsFrom": ["cooking", "herblore"],
+      "alsoXp": {
+        "attack": 30000,
+        "strength": 30000,
+        "defence": 30000,
+        "hitpoints": 30000
+      },
+      "notes": "Logische tussenstap rond 70 combat met betere taken en 10 punten per taak. De wiki geeft voor Chaeldar geen XP/u; afgeleid uit de Duradel-taakrates voor vergelijkbare taken zonder cannon, verlaagd voor lagere stats.",
+      "source": "Slayer training#Access to Slayer masters; Slayer training#Recommended stats; Ironman Guide/Slayer#Early game slayer (before level 75 combat)"
+    },
+    {
+      "id": "slayer-konar",
+      "skill": "slayer",
+      "name": "Konar quo Maten-taken",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 35000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Combat level 75; Konar staat op Mount Karuulm.",
+        "combat": 75
+      },
+      "main": {
+        "gpPerXp": -2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Prayer potions (Herblore), food en runes; brimstone keys leveren extra supplies op."
+      },
+      "consumes": "food, prayer potions, runes of ammo",
+      "yields": "brimstone keys (brimstone chest, gemiddeld ~90k gp), herbs, seeds en alchables",
+      "feeds": ["herblore", "farming", "prayer"],
+      "needsFrom": ["herblore", "cooking"],
+      "alsoXp": {
+        "attack": 43000,
+        "strength": 43000,
+        "defence": 43000,
+        "hitpoints": 43000
+      },
+      "notes": "Konar wijst ook de locatie toe, wat soms een trage plek oplevert, maar elke kill kan een brimstone key droppen. De ironman-gids raadt haar aan voor elke milestone-taak (10e/50e) vanwege de hogere punten. XP/u afgeleid uit de wiki-taakrates zonder cannon.",
+      "source": "Slayer training#Access to Slayer masters; Konar quo Maten; Brimstone key; Ironman Guide/Slayer"
+    },
+    {
+      "id": "slayer-nieve-duradel-melee",
+      "skill": "slayer",
+      "name": "Nieve/Duradel – melee/ranged zonder cannon",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 45000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Combat level 85 voor Nieve (Tree Gnome Stronghold), of 100 combat + 50 Slayer en de quest Shilo Village voor Duradel.",
+        "combat": 85
+      },
+      "main": {
+        "gpPerXp": -1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Prayer potions en super combat/attack/strength potions via Herblore, food via Fishing/Cooking."
+      },
+      "consumes": "prayer potions, combat potions en food",
+      "yields": "herbs en herb seeds (aberrant spectres, nechryael, kurask), alchables, bones en hides (dragons), pure essence (gargoyles, wyrms), runes en uniques (abyssal whip, trident, occult necklace)",
+      "feeds": ["herblore", "farming", "prayer", "runecraft", "magic", "crafting"],
+      "needsFrom": ["herblore", "cooking"],
+      "alsoXp": {
+        "attack": 53000,
+        "strength": 53000,
+        "defence": 53000,
+        "hitpoints": 53000
+      },
+      "notes": "Rustige en goedkope aanpak: veel melee-taken (bijv. dagannoth met Protect from Melee) zijn bijna AFK. De wiki noemt per taak 30-55k/u; het gemiddelde stijgt naarmate je meer taken vrijspeelt. Blokkeer slechte taken met quest points en skip met Slayer points.",
+      "source": "Slayer training#Task summary; Ironman Guide/Slayer#Recommended tasks to do"
+    },
+    {
+      "id": "slayer-efficient-cannon-barrage",
+      "skill": "slayer",
+      "name": "Efficiënte Slayer met cannon en burst/barrage (Nieve/Duradel)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 60000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 65000
+        },
+        {
+          "level": 93,
+          "xpPerHour": 75000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 70
+          }
+        ],
+        "quests": ["Dwarf Cannon", "Desert Treasure I"],
+        "other": "Combat level 85 (Nieve) of 100 + 50 Slayer (Duradel); dwarf multicannon en Ancient Magicks (Ice Burst vanaf 70, Ice Barrage vanaf 94 Magic).",
+        "combat": 85
+      },
+      "main": {
+        "gpPerXp": 1.5
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Steel cannonballs zelf smithen kost te veel tijd; de ironman-gids raadt de cannon af (behalve soms bij smoke devils)."
+      },
+      "consumes": "steel cannonballs (750-1.500+ per taak), death/blood/water runes, prayer potions",
+      "yields": "alchables, herb seeds, runes en uniques; barrage-taken spelen meestal quitte",
+      "feeds": ["herblore", "farming", "prayer", "magic"],
+      "needsFrom": ["smithing", "runecraft", "herblore"],
+      "alsoXp": {
+        "magic": 60000,
+        "attack": 33000,
+        "strength": 33000,
+        "defence": 33000,
+        "ranged": 25000,
+        "hitpoints": 85000
+      },
+      "notes": "Snelste algemene aanpak: cannon op dagannoth (~85k), kalphites (~75k), bloodveld en araxytes (~100k), barrage op dust devils (100-110k), nechryael (100k), abyssal demons (80k) en smoke devils (150k). De XP/u is een afgeleid gewogen gemiddelde van de Duradel-taaktabel inclusief tragere taken; cannontaken kosten geld.",
+      "source": "Slayer training#Task summary; Slayer training#Dwarf multicannon; Magic training#Slayer"
+    },
+    {
+      "id": "slayer-ironman-barrage",
+      "skill": "slayer",
+      "name": "Ironman-Slayer: Duradel/Konar met barrage, zonder cannon",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 35000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 50000
+        },
+        {
+          "level": 93,
+          "xpPerHour": 55000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 70
+          }
+        ],
+        "quests": ["Desert Treasure I"],
+        "other": "100 combat + 50 Slayer en Shilo Village voor Duradel; Konar (75 combat) voor milestone-taken.",
+        "combat": 85
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Death- en chaos runes uit winkels, blood runes zelf craften in Arceuus, water runes via een staff; prayer potions via Herblore."
+      },
+      "consumes": "death/blood/water runes, prayer potions, food",
+      "yields": "herb seeds, herbs, alchables, rune items, pure essence en uniques",
+      "feeds": ["herblore", "farming", "prayer", "runecraft", "magic"],
+      "needsFrom": ["runecraft", "herblore", "cooking"],
+      "alsoXp": {
+        "magic": 50000,
+        "attack": 40000,
+        "strength": 40000,
+        "defence": 40000,
+        "hitpoints": 65000
+      },
+      "notes": "Aanpak uit de ironman-gids: Duradel als hoofdmaster, Konar voor milestones, geen cannon, en barrage op greater nechryael (75-95k), dust devils (65-85k), smoke devils (75-80k) en ankou (~60k); melee-taken geven ~30k. XP/u is een afgeleid gemiddelde; gebruik defensief casten voor extra Defence-XP.",
+      "source": "Ironman Guide/Slayer; Ironman Guide/Slayer#Recommended tasks to do"
+    },
+    {
+      "id": "slayer-krystilia-wilderness",
+      "skill": "slayer",
+      "name": "Krystilia (Wilderness Slayer)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 30000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Geen eisen (wel minstens één eerdere Slayer-taak); 43 Prayer sterk aanbevolen. Alleen vervangbare uitrusting meenemen."
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Goedkope gear (monk robes, d'hide); blighted food, restores en rune sacks vallen als drop in de Wilderness."
+      },
+      "consumes": "food en prayer potions (deels vervangen door blighted drops)",
+      "yields": "25 Slayer points per taak, Larran's keys (seeds, gems, ores, food, alchables), blighted supplies en verhoogde drops in de Wilderness Slayer Cave",
+      "feeds": ["farming", "crafting", "smithing", "magic"],
+      "needsFrom": ["cooking", "herblore"],
+      "alsoXp": {
+        "attack": 40000,
+        "strength": 40000,
+        "defence": 40000,
+        "hitpoints": 40000
+      },
+      "notes": "Geeft veel meer Slayer points per taak en waardevolle Larran's keys, maar je kunt door andere spelers worden aangevallen en Krystilia houdt geen rekening met je combat level. Barragen van ankou in de Wilderness Slayer Cave haalt tot ~90k/u; de algemene XP/u is afgeleid.",
+      "source": "Ironman Guide/Slayer#Krystilia (Wilderness Slayer); Slayer training#Access to Slayer masters; Slayer training#Task summary"
+    },
+    {
+      "id": "slayer-temple-trekking",
+      "skill": "slayer",
+      "name": "Temple Trekking",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 6800
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["In Aid of the Myreque"]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig op Route 1 (alle gevechten zijn te ontwijken)."
+      },
+      "consumes": "niets (eventueel wat food)",
+      "yields": "XP-tomes, pure essence (50 per trek op Route 1) en het Lumberjack outfit",
+      "feeds": ["runecraft", "woodcutting"],
+      "alsoXp": {
+        "agility": 6800,
+        "firemaking": 6800,
+        "fishing": 6800,
+        "mining": 6800,
+        "thieving": 6800,
+        "woodcutting": 6800
+      },
+      "notes": "Niche-alternatief: elke trek geeft een XP-tome (1.100-1.650 XP) in een willekeurige van zeven skills, gemiddeld ~5.800-7.800 Slayer-XP/u. Interessant voor ironmen vanwege de pure essence en het Lumberjack outfit.",
+      "source": "Slayer training#Temple Trekking; Ironman Guide/Runecraft#Acquiring essence; Temple Trekking#Requirements"
+    }
+  ]
+}

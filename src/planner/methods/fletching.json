@@ -1,0 +1,669 @@
+{
+  "skill": "fletching",
+  "summaryIronman": "Ironmen trainen Fletching grotendeels zero-time naast Agility, Runecraft, Farming en quests, omdat de supplies stackable zijn en uit shops komen. Tot 52 maak je headless arrows (feathers uit feather packs van de visshops in Port Sarim of de Fishing Guild, arrow shafts uit de Ranging Guild-shop of zelf gesneden uit logs) en pijlen met arrowtips uit shops (bronze 1–15, iron 15–30, steel 30–45, mithril 45–52); iron darts uit eigen iron bars zijn vanaf 22 een alternatief. Vanaf 52 is broad arrows de snelste methode: koop Broader Fletching voor 300 Slayer-punten en broad arrowhead packs bij elke Slayer master, al kost het ~5,7 gp/XP. Goedkoper zijn maple longbows (u) van Kingdom of Miscellania-maple logs vanaf 55 (~100k XP/u, ~150k met fletching knife) en Vale Totems, dat zonder geldinvestering de meeste XP per log geeft en bird nests, bales of flax en de fletching knife oplevert. Op 92+ kun je overtollige redwood logs tot redwood shields verwerken, en bij Wintertodt verdien je passief wat Fletching-XP met bruma kindling.",
+  "summaryMain": "Het snelst zijn darts, pijlen en bolts als zero-time-methode: broad arrows en broad bolts vanaf 52/55 (Slayer-unlock) en amethyst- of dragon arrows op hoog level (600k+ XP/u), al kosten de meeste ammo-methoden 5–10 gp/XP. Goedkoop of winstgevend zijn bows (u) snijden of besnaren (vanaf willow longbows meestal winst) en Vale Totems, dat veel XP per log geeft. AFK-opties zijn bows (u), battlestaves (40–80) en redwood shields (92+); ascension bolts (86+) zijn snel en licht winstgevend.",
+  "methods": [
+    {
+      "id": "fletching-arrow-shafts",
+      "skill": "fletching",
+      "name": "Arrow shafts snijden",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 10000
+        }
+      ],
+      "xpPerAction": 5,
+      "actionLabel": "log (15 arrow shafts)",
+      "intensity": 2,
+      "requirements": {
+        "other": "Knife"
+      },
+      "main": {
+        "gpPerXp": 1.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Logs uit eigen Woodcutting; vanaf 30 zijn willow logs aanbevolen als snelle bron van arrow shafts."
+      },
+      "consumes": "logs",
+      "yields": "arrow shafts (basis voor headless arrows)",
+      "needsFrom": ["woodcutting"],
+      "notes": "Snelste start van 1 naar 5: elke log geeft 15 arrow shafts en 5 XP (~2.000 logs/u). Daarna door naar headless arrows of bows.",
+      "source": "Fletching training#Level 1–5/10: Arrow shafts; Ironman Guide/Fletching#Levels 1–52: Headless arrows"
+    },
+    {
+      "id": "fletching-headless-arrows",
+      "skill": "fletching",
+      "name": "Headless arrows maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 45000
+        }
+      ],
+      "xpPerAction": 1,
+      "actionLabel": "headless arrow",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": -8
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Feathers uit feather packs (vis-shops in Port Sarim en de Fishing Guild, ~2 gp per stuk) en arrow shafts uit de Ranging Guild-shop (40 Ranged) of zelf gesneden uit logs."
+      },
+      "consumes": "arrow shafts, feathers",
+      "yields": "headless arrows (basis voor alle pijlen, ook broad arrows)",
+      "notes": "Langzaam maar overal te doen omdat alles stackable is: ideaal als zero-time-methode tijdens Agility, farm runs of quests (15 per actie, ~3.000 acties/u). Volgens de wiki momenteel licht winstgevend; handig om vooruit te werken voor broad arrows.",
+      "source": "Fletching training#Level 1–5: Headless arrows; Ironman Guide/Fletching#Levels 1–52: Headless arrows"
+    },
+    {
+      "id": "fletching-arrows",
+      "skill": "fletching",
+      "name": "Pijlen maken (bronze t/m adamant)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 58500
+        },
+        {
+          "level": 15,
+          "xpPerHour": 112500
+        },
+        {
+          "level": 30,
+          "xpPerHour": 225000
+        },
+        {
+          "level": 45,
+          "xpPerHour": 337500
+        },
+        {
+          "level": 60,
+          "xpPerHour": 450000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 9
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Headless arrows plus arrowtips uit shops (de prijs stijgt naarmate de shopvoorraad daalt) of zelf gesmeed."
+      },
+      "consumes": "headless arrows, arrowtips",
+      "yields": "pijlen voor Ranged",
+      "feeds": ["ranged"],
+      "notes": "Elke actie maakt 15 pijlen; met Make-X loopt dit door (~3.000 acties/u). Snel maar prijzig: ~7–10 gp/XP voor iron t/m adamant, rune arrows (75) ~21 gp/XP. Ironman-route: bronze 1–15, iron 15–30, steel 30–45, mithril 45–52.",
+      "source": "Fletching training#Arrows; Ironman Guide/Fletching#Levels 1–52: Arrows"
+    },
+    {
+      "id": "fletching-amethyst-dragon-arrows",
+      "skill": "fletching",
+      "name": "Amethyst- en dragon arrows maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 82,
+      "rates": [
+        {
+          "level": 82,
+          "xpPerHour": 607500
+        },
+        {
+          "level": 90,
+          "xpPerHour": 675000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Veel startkapitaal (dragon arrowtips ~2.600 gp per stuk)"
+      },
+      "main": {
+        "gpPerXp": 2.2
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Amethyst arrowtips vereisen eigen amethyst (92 Mining) en 85 Crafting; dragon arrowtips alleen via drops."
+      },
+      "consumes": "headless arrows, amethyst- of dragon arrowtips",
+      "yields": "amethyst- of dragon arrows (Ranged)",
+      "feeds": ["ranged"],
+      "notes": "Snelste pijlmethode op hoog level en per XP goedkoper dan rune of adamant: amethyst ~5 gp/XP, dragon ~1 gp/XP volgens de wiki. Beperkt door GE-limieten en kapitaal.",
+      "source": "Fletching training#Arrows"
+    },
+    {
+      "id": "fletching-broad-arrows",
+      "skill": "fletching",
+      "name": "Broad arrows maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 52,
+      "rates": [
+        {
+          "level": 52,
+          "xpPerHour": 450000
+        }
+      ],
+      "xpPerAction": 10,
+      "actionLabel": "broad arrow",
+      "intensity": 2,
+      "requirements": {
+        "other": "Broader Fletching-unlock (300 Slayer reward points)"
+      },
+      "main": {
+        "gpPerXp": 6.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Broad arrowhead packs bij elke Slayer master, feather packs (Port Sarim of Fishing Guild) en arrow shafts (Ranging Guild of zelf snijden); kost ~5,7 gp/XP."
+      },
+      "consumes": "headless arrows (arrow shafts + feathers), broad arrowheads",
+      "yields": "broad arrows (weinig nut)",
+      "needsFrom": ["slayer"],
+      "notes": "Snelste ironman-methode vanaf 52 (11 XP per pijl inclusief de headless stap). 450k XP/u geldt met kant-en-klare headless arrows; inclusief het maken daarvan effectief ~250k XP/u. Doe het tijdens activiteiten met wachttijd zoals Hallowed Sepulchre, herbiboar of Arceuus-runecrafting.",
+      "source": "Ironman Guide/Fletching#Levels 52–99: Broad arrows; Fletching training#Arrows"
+    },
+    {
+      "id": "fletching-darts",
+      "skill": "fletching",
+      "name": "Darts maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 10,
+      "rates": [
+        {
+          "level": 10,
+          "xpPerHour": 32400
+        },
+        {
+          "level": 22,
+          "xpPerHour": 68400
+        },
+        {
+          "level": 37,
+          "xpPerHour": 135000
+        },
+        {
+          "level": 52,
+          "xpPerHour": 201600
+        },
+        {
+          "level": 67,
+          "xpPerHour": 270000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 378000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Geen quest nodig om te fletchen (The Tourist Trap alleen om dart tips te smeden)"
+      },
+      "main": {
+        "gpPerXp": 10
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Dart tips zelf smeden uit eigen bars (The Tourist Trap nodig), feathers uit feather packs; de gids noemt iron darts (22–52) als alternatief en adamant/amethyst darts voor de blowpipe."
+      },
+      "consumes": "dart tips, feathers",
+      "yields": "darts voor de toxic blowpipe en Ranged",
+      "feeds": ["ranged"],
+      "needsFrom": ["smithing"],
+      "notes": "Dé zero-time-methode: twee klikken per set van 10, ook tijdens het lopen (of Make-X tot 10 sets). De wiki rekent realistisch met ~18.000 darts/u (theoretisch tot 60.000). Mithril, adamant en amethyst zijn meestal het goedkoopst (~9–10 gp/XP); rune darts zijn erg duur (~44 gp/XP).",
+      "source": "Fletching training#Darts; Ironman Guide/Fletching#Alternative for levels 22–52: Iron darts"
+    },
+    {
+      "id": "fletching-bolts",
+      "skill": "fletching",
+      "name": "Bolts maken (broad, adamant, rune)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 90000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 210000
+        },
+        {
+          "level": 69,
+          "xpPerHour": 300000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Broader Fletching-unlock (Slayer) voor broad bolts; adamant en rune bolts zonder extra vereisten"
+      },
+      "main": {
+        "gpPerXp": 4.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Unfinished broad bolts bij Slayer masters (met unlock); metalen bolts (unf) zelf smeden."
+      },
+      "consumes": "unfinished bolts, feathers",
+      "yields": "bolts voor crossbows",
+      "feeds": ["ranged"],
+      "notes": "Zero-time zoals darts (~30.000 bolts/u volgens de wiki), maar minder XP per bolt; iron- en steel bolts (unf) worden nauwelijks verhandeld. Dragon bolts (84) geven ~360k XP/u en zijn momenteel licht winstgevend, maar vragen veel kapitaal.",
+      "source": "Fletching training#Bolts"
+    },
+    {
+      "id": "fletching-unstrung-bows",
+      "skill": "fletching",
+      "name": "Bows (u) snijden",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 5,
+      "rates": [
+        {
+          "level": 5,
+          "xpPerHour": 9000
+        },
+        {
+          "level": 10,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 29700
+        },
+        {
+          "level": 25,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 35,
+          "xpPerHour": 59940
+        },
+        {
+          "level": 40,
+          "xpPerHour": 74700
+        },
+        {
+          "level": 50,
+          "xpPerHour": 90000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 104940
+        },
+        {
+          "level": 65,
+          "xpPerHour": 121500
+        },
+        {
+          "level": 70,
+          "xpPerHour": 135000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 149940
+        },
+        {
+          "level": 85,
+          "xpPerHour": 164700
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Knife (fletching knife uit Vale Totems maakt het ~50% sneller)"
+      },
+      "main": {
+        "gpPerXp": -1.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Logs uit eigen Woodcutting of Kingdom of Miscellania (maple logs ~56 gp per stuk); de gids raadt maple longbows (u) aan vanaf 55."
+      },
+      "consumes": "logs",
+      "yields": "unstrung bows (te besnaren of als decoratie voor Vale Totems)",
+      "needsFrom": ["woodcutting"],
+      "notes": "AFK: een inventory duurt ~49 seconden (3 ticks per bow, 2 ticks met de fletching knife, dan ~2.700 bows/u). Longbows (u) geven de meeste XP per log; vanaf willow longbows (u) meestal winstgevend.",
+      "source": "Fletching training#Level 5–99: Bows; Ironman Guide/Fletching#Levels 55–99: Maple longbows"
+    },
+    {
+      "id": "fletching-stringing-bows",
+      "skill": "fletching",
+      "name": "Bows besnaren",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 5,
+      "rates": [
+        {
+          "level": 5,
+          "xpPerHour": 12250
+        },
+        {
+          "level": 10,
+          "xpPerHour": 24500
+        },
+        {
+          "level": 20,
+          "xpPerHour": 40425
+        },
+        {
+          "level": 25,
+          "xpPerHour": 61250
+        },
+        {
+          "level": 35,
+          "xpPerHour": 81585
+        },
+        {
+          "level": 40,
+          "xpPerHour": 101675
+        },
+        {
+          "level": 50,
+          "xpPerHour": 122500
+        },
+        {
+          "level": 55,
+          "xpPerHour": 142835
+        },
+        {
+          "level": 65,
+          "xpPerHour": 165375
+        },
+        {
+          "level": 70,
+          "xpPerHour": 183750
+        },
+        {
+          "level": 80,
+          "xpPerHour": 203350
+        },
+        {
+          "level": 85,
+          "xpPerHour": 224175
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": -2.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Bow strings zelf maken: flax plukken en spinnen (Crafting) of flax/bales of flax uit Zulrah, Temple Trekking en Vale Totems, eventueel met Spin Flax (76 Magic, Lunar). De gids raadt besnaren voor ironmen niet aan."
+      },
+      "consumes": "unstrung bows, bow strings",
+      "yields": "bows (Ranged; strung maple longbows alchen voor 384 gp)",
+      "feeds": ["ranged", "magic"],
+      "needsFrom": ["crafting"],
+      "notes": "Sneller dan snijden (2 ticks per bow, ~2.450/u) maar je bankt vaker; een bow string spool (Vale Totems) laat 27 bows per inventory toe. Yew- en magic longbows zijn momenteel het meest winstgevend.",
+      "source": "Fletching training#Level 5–99: Bows"
+    },
+    {
+      "id": "fletching-battlestaves",
+      "skill": "fletching",
+      "name": "Battlestaves fletchen (Celastrus bark)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 40,
+      "maxLevel": 80,
+      "rates": [
+        {
+          "level": 40,
+          "xpPerHour": 110000
+        }
+      ],
+      "xpPerAction": 80,
+      "actionLabel": "battlestaff",
+      "intensity": 1,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0.6
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Celastrus bark komt alleen van Celastrus-bomen (85 Farming): te schaars om mee te trainen."
+      },
+      "consumes": "celastrus bark",
+      "yields": "battlestaves (voor elemental battlestaves in Crafting)",
+      "feeds": ["crafting"],
+      "needsFrom": ["farming"],
+      "notes": "AFK-alternatief voor bows tussen 40 en 80: 80 XP per bark, ~110k XP/u (~143k met fletching knife). Weinig verlies per XP maar veel kapitaal nodig; vanaf 80 zijn magic shortbows beter.",
+      "source": "Fletching training#Level 40–80: Battlestaves"
+    },
+    {
+      "id": "fletching-redwood-shields",
+      "skill": "fletching",
+      "name": "Redwood shields fletchen",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 92,
+      "rates": [
+        {
+          "level": 92,
+          "xpPerHour": 168000
+        }
+      ],
+      "xpPerAction": 216,
+      "actionLabel": "redwood shield",
+      "intensity": 1,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 3.9
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Redwood logs uit eigen Woodcutting (90) — traag; alleen zinvol met overtollige redwoods."
+      },
+      "consumes": "redwood logs (2 per shield)",
+      "yields": "redwood shields",
+      "needsFrom": ["woodcutting"],
+      "notes": "Weinig aandacht nodig, ~168k XP/u (~193k met fletching knife). Voor mains relatief duur (~3,9 gp/XP).",
+      "source": "Fletching training#Level 92–99: Redwood shields; Ironman Guide/Fletching#Levels 92+: Redwood shields"
+    },
+    {
+      "id": "fletching-vale-totems",
+      "skill": "fletching",
+      "name": "Vale Totems",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 29000
+        },
+        {
+          "level": 35,
+          "xpPerHour": 71000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 120000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 225000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 340000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 420000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Children of the Sun"],
+        "other": "Vale Totems-miniquest; knife; log basket (Forestry) aanbevolen voor volledige rondes"
+      },
+      "main": {
+        "gpPerXp": 0.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Eigen logs uit Woodcutting (oak, willow, maple, yew, magic, redwood); geen geld nodig."
+      },
+      "consumes": "logs (5 per totem: 1 voor de totem, 4 voor bows als decoratie)",
+      "yields": "Vale offerings: research points (o.a. fletching knife, bow string spool), bird nests, bales of flax, dirty arrowtips, blessed bone shards, feathers, tree seeds en roots",
+      "feeds": ["farming", "prayer", "crafting", "fletching"],
+      "needsFrom": ["woodcutting"],
+      "alsoXp": {
+        "construction": 6000
+      },
+      "notes": "Bouw en versier totems rond Auburnvale en fletch onderweg bows (u) als decoratie: veel meer XP per log dan gewoon fletchen. Rates volgen de ironman-gids met log basket (zonder ~25% lager); vanaf yew kan wachten op het vervallen van totems de rate drukken.",
+      "source": "Ironman Guide/Fletching#Vale Totems; Fletching training#Vale Totems; Vale Totems/Strategies#Experience, Offerings, and Rate Tables"
+    },
+    {
+      "id": "fletching-wintertodt-kindling",
+      "skill": "fletching",
+      "name": "Bruma kindling fletchen (Wintertodt)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 210
+        },
+        {
+          "level": 10,
+          "xpPerHour": 2100
+        },
+        {
+          "level": 20,
+          "xpPerHour": 4250
+        },
+        {
+          "level": 30,
+          "xpPerHour": 6500
+        },
+        {
+          "level": 40,
+          "xpPerHour": 8500
+        },
+        {
+          "level": 50,
+          "xpPerHour": 11000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 13000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 15000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 17000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 19000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 21000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "firemaking",
+            "level": 50
+          }
+        ]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Bruma roots uit de Wintertodt-arena."
+      },
+      "consumes": "bruma roots",
+      "yields": "Wintertodt-rewards (zie Firemaking)",
+      "alsoXp": {
+        "firemaking": 205000,
+        "woodcutting": 8500
+      },
+      "notes": "Bijkomende Fletching-XP tijdens Wintertodt: 0,6 × je Fletching-level per root, ~350–370 kindling/u. Kost Firemaking-XP; de gids raadt het niet aan als hoofdmethode en adviseert minstens level 20.",
+      "source": "Ironman Guide/Fletching#Wintertodt; Wintertodt#Reward experience"
+    },
+    {
+      "id": "fletching-ascension-bolts",
+      "skill": "fletching",
+      "name": "Ascension bolts maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 86,
+      "rates": [
+        {
+          "level": 86,
+          "xpPerHour": 365000
+        }
+      ],
+      "xpPerAction": 140,
+      "actionLabel": "ascension shard (10 bolts)",
+      "intensity": 2,
+      "requirements": {
+        "other": "Chisel"
+      },
+      "main": {
+        "gpPerXp": -0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Ascension shards uit de Fractured Archive (raid) of door ascension rocks bij de ingang te minen."
+      },
+      "consumes": "ascension shards",
+      "yields": "ascension bolts",
+      "feeds": ["ranged"],
+      "notes": "Met een chisel 10 bolts per shard (140 XP), ~2.600 acties/u. Snel en momenteel licht winstgevend voor mains; controleer het GE-volume.",
+      "source": "Fletching training#Ascension Shards"
+    }
+  ]
+}

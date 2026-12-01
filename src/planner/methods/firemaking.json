@@ -1,0 +1,366 @@
+{
+  "skill": "firemaking",
+  "summaryIronman": "Tot level 50 train je Firemaking samen met Woodcutting: brand eerst de log spawns bovenin Lumbridge Castle (wereld hoppen) of normale logs tot 15, hak en brand daarna oaks tot ongeveer 39 en teaks tot 50; Monk's Friend slaat de eerste Woodcutting-levels over. Vanaf 50 is Wintertodt de aanbevolen methode: je hebt geen supplies nodig (rejuvenation potions maak je ter plekke) en de reward cart levert coins, logs, gems, ores, herbs, seeds en vis. De gids adviseert Wintertodt minstens te doen tot 60 Woodcutting (rond 88–90 Firemaking) voor toegang tot de Woodcutting Guild, en omdat ironmen hun logs nodig hebben voor Fletching, birdhouses en Construction is Wintertodt ook daarna vrijwel de enige zinvolle Firemaking-methode. Neem een steel axe of beter en vier stuks warme kleding mee, en zorg voor een POH en wat Construction-levels voor extra XP bij het repareren van braziers. Solo Wintertodt levert minder Firemaking-XP maar meer rewards en Construction-XP; met veel Sailing kunnen ironwood- (80 Woodcutting, 72 Sailing) en rosewood logs (92 Woodcutting, 79 Sailing) later een hak-en-brandalternatief zijn.",
+  "summaryMain": "De snelste route is 1-tick pyre logs maken (Shades of Mort'ton, ~92k XP/u en winstgevend) of firelighter-logs branden tot 30, en daarna steeds de beste log branden bij de oostkant van de Grand Exchange: willow, teak, maple, mahogany, yew, magic (75) en redwood (90), tot ongeveer 520k XP/u. De goedkoopste route is maple en yew branden; de Forester's Campfire geeft dezelfde XP per log maar is AFK en trager. Wintertodt (50+) is langzamer, weinig intensief en winstgevend.",
+  "methods": [
+    {
+      "id": "firemaking-logs-f2p",
+      "skill": "firemaking",
+      "name": "Logs branden (normal t/m yew)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 59400
+        },
+        {
+          "level": 15,
+          "xpPerHour": 89100
+        },
+        {
+          "level": 30,
+          "xpPerHour": 133650
+        },
+        {
+          "level": 45,
+          "xpPerHour": 200475
+        },
+        {
+          "level": 60,
+          "xpPerHour": 300712
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Tinderbox; gekochte of zelf gehakte logs"
+      },
+      "main": {
+        "gpPerXp": 0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Logs zelf hakken met Woodcutting; de ironman-gids raadt aan logs liever te bewaren voor Fletching, birdhouses en Construction."
+      },
+      "consumes": "logs (normal, oak, willow, maple, yew)",
+      "needsFrom": ["woodcutting"],
+      "notes": "Brand steeds de beste log: normal (1), oak (15), willow (30), maple (45), yew (60). De rates gaan uit van ~1.485 logs/u bij de oostkant van de Grand Exchange met genoteerde logs; in een rij branden bij Varrock West is makkelijker maar trager. Maple en yew zijn de goedkoopste logs per XP.",
+      "source": "Free-to-play Firemaking training#Overview; Pay-to-play Firemaking training#Levels 1/30–99: Burning logs"
+    },
+    {
+      "id": "firemaking-logs-fastest",
+      "skill": "firemaking",
+      "name": "Logs branden (snelste route t/m redwood)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 74250
+        },
+        {
+          "level": 30,
+          "xpPerHour": 107000
+        },
+        {
+          "level": 35,
+          "xpPerHour": 138000
+        },
+        {
+          "level": 45,
+          "xpPerHour": 200475
+        },
+        {
+          "level": 50,
+          "xpPerHour": 233887
+        },
+        {
+          "level": 60,
+          "xpPerHour": 300712
+        },
+        {
+          "level": 75,
+          "xpPerHour": 451143
+        },
+        {
+          "level": 90,
+          "xpPerHour": 519750
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Firelighters (via de GE) om logs te kleuren voor 1–30"
+      },
+      "main": {
+        "gpPerXp": 2.0
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Magic- en redwood logs moet een ironman zelf hakken (zeer traag) en firelighters zijn niet via de GE te kopen."
+      },
+      "consumes": "firelighters + logs (1–30), willow, teak, maple, mahogany, yew, magic en redwood logs",
+      "needsFrom": ["woodcutting"],
+      "notes": "Snelste methode zonder tick-manipulatie: firelighter-logs (1–30, altijd raak, +10 XP), willow (30), teak (35), maple (45), mahogany (50), yew (60), magic (75) en redwood (90). Magic en redwood kosten ~2 gp/XP; arctic pine (42) is momenteel duur en daarom overgeslagen.",
+      "source": "Pay-to-play Firemaking training#Levels 1/30–99: Burning logs"
+    },
+    {
+      "id": "firemaking-pyre-logs",
+      "skill": "firemaking",
+      "name": "Pyre logs maken (1-tick, redwood)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 30,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 92000
+        }
+      ],
+      "xpPerAction": 20,
+      "actionLabel": "redwood pyre log",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Shades of Mort'ton"]
+      },
+      "main": {
+        "gpPerXp": -45
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Sacred oil moet je zelf maken in de Shades of Mort'ton-minigame en redwood/rosewood logs zelf hakken; niet praktisch om mee te trainen."
+      },
+      "consumes": "redwood- of rosewood logs, sacred oil(4)",
+      "yields": "redwood/rosewood pyre logs (verkoopbaar; gebruikt om shade remains te cremeren)",
+      "feeds": ["prayer"],
+      "notes": "Snelste XP tot 30: met 1-tick sacred oil op logs gebruiken haal je ~4.600 pyre logs/u (92k XP/u); zonder tick-manipulatie ~1.470/u (29k XP/u). Winstgevend volgens de wiki, maar sacred oil heeft een GE-limiet van 2.000 per 4 uur en de prijzen schommelen: controleer volume en prijs vooraf.",
+      "source": "Pay-to-play Firemaking training#Levels 1–30: Creating pyre logs; Money making guide/Making redwood pyre logs"
+    },
+    {
+      "id": "firemaking-campfire",
+      "skill": "firemaking",
+      "name": "Forester's Campfire (AFK)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 26600
+        },
+        {
+          "level": 15,
+          "xpPerHour": 39900
+        },
+        {
+          "level": 30,
+          "xpPerHour": 59850
+        },
+        {
+          "level": 45,
+          "xpPerHour": 89775
+        },
+        {
+          "level": 60,
+          "xpPerHour": 134662
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Tinderbox om het eerste vuur aan te steken"
+      },
+      "main": {
+        "gpPerXp": 0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Eigen logs uit Woodcutting."
+      },
+      "consumes": "logs (normal t/m yew; magic/redwood mogelijk)",
+      "needsFrom": ["woodcutting"],
+      "notes": "Gebruik logs op een bestaand vuur naast een bank (Grand Exchange, Rogues' Den, Crafting Guild): ~665 logs/u als je het laat doorlopen, tot 975 bij direct bijvullen; een inventory duurt ~150 seconden. Met magic (75) of redwood (90) loopt het op tot ~202k resp. ~233k XP/u, maar dat is duurder.",
+      "source": "Pay-to-play Firemaking training#Levels 1–99: Burning logs on a campfire; Forester's Campfire#Experience"
+    },
+    {
+      "id": "firemaking-cut-and-burn",
+      "skill": "firemaking",
+      "name": "Hakken en branden (oak, teak)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 50,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 12000
+        },
+        {
+          "level": 15,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 39,
+          "xpPerHour": 30000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Axe en tinderbox; Woodcutting gelijk aan het log (15 voor oak, 35 voor teak)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Hak de logs zelf en brand ze ter plekke; geen bank nodig."
+      },
+      "consumes": "zelf gehakte logs",
+      "needsFrom": ["woodcutting"],
+      "alsoXp": {
+        "woodcutting": 15000
+      },
+      "notes": "Ironman-route tot Wintertodt: 1–15 de log spawns in Lumbridge Castle of normale logs, 15–39 oaks (bijv. bij de Tower of Life), daarna teaks (zuidwest van Castle Wars of ten zuiden van Civitas illa Fortis) tot 50. De wiki noemt geen XP/u: afgeleid uit ~300–400 logs/u (inclusief hakken) × XP per log.",
+      "source": "Ironman Guide/Firemaking#Levels 1–99: Cutting and Burning logs; Ironman Guide/Woodcutting#Levels 1–~50: Training Woodcutting"
+    },
+    {
+      "id": "firemaking-wintertodt",
+      "skill": "firemaking",
+      "name": "Wintertodt",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 161000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 193000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 226000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 258000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 290000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 320000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Axe (steel of beter), knife, hammer en tinderbox (ook in de kisten bij de ingang); 4 stuks warme kleding aanbevolen; POH nodig voor Construction-XP; Druidic Ritual optioneel om zelf rejuvenation potions te maken"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig: bruma roots en bruma herbs komen uit de arena, rejuvenation potions maak je zelf of via Brew'ma."
+      },
+      "consumes": "geen (bruma roots uit de arena)",
+      "yields": "reward cart: coins, logs, gems, ores, herbs, seeds en raw fish; pyromancer outfit (+2,5% Firemaking-XP), tome of fire, warm gloves, bruma torch, phoenix",
+      "feeds": [
+        "herblore",
+        "farming",
+        "crafting",
+        "smithing",
+        "cooking",
+        "fletching",
+        "construction"
+      ],
+      "alsoXp": {
+        "woodcutting": 15000
+      },
+      "notes": "Speel op een officiële wereld (307, 309, 311, 389, 402) waar rondes ~4 minuten duren: steek een brazier aan, hak een volle inventory bruma roots en verbrand ze. Fletch roots alleen tot kindling als je de 500 punten anders niet haalt. XP schaalt met je level; 50–99 kost ~40–50 uur.",
+      "source": "Pay-to-play Firemaking training#Levels 50–99: Wintertodt; Ironman Guide/Firemaking#Level 50+: Wintertodt; Wintertodt#Rewards"
+    },
+    {
+      "id": "firemaking-wintertodt-solo",
+      "skill": "firemaking",
+      "name": "Wintertodt solo",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 121000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 145000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 170000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 194000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 218000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 240000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Zoals Wintertodt; solo moet je zelf braziers repareren en pyromancers healen (POH en wat Construction aanbevolen)"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig, net als bij gewone Wintertodt."
+      },
+      "consumes": "geen (bruma roots uit de arena)",
+      "yields": "~48 rewards per uur uit de reward cart (meer dan in een groep)",
+      "feeds": [
+        "herblore",
+        "farming",
+        "crafting",
+        "smithing",
+        "cooking",
+        "fletching",
+        "construction"
+      ],
+      "alsoXp": {
+        "woodcutting": 7000,
+        "fletching": 14000,
+        "construction": 13000
+      },
+      "notes": "Alleen tegen Wintertodt met fletchen en healen: minder Firemaking-XP dan in een groep, maar veel meer Construction-XP en ~48 rewards/u, interessant voor ironmen die loot zoeken. Bijkomende XP schaalt met je levels (waarden rond level 70).",
+      "source": "Wintertodt/Strategies#Solo experience (fletching + healing); Ironman Guide/Firemaking#Level 50+: Soloing Wintertodt"
+    }
+  ]
+}

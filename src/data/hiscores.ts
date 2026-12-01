@@ -48,10 +48,7 @@ export function parseHiscores(json: unknown): HiscoreLevels {
   return { levels, unranked };
 }
 
-export async function fetchHiscores(
-  username: string,
-  signal?: AbortSignal,
-): Promise<HiscoreLevels> {
+async function requestHiscores(username: string, signal?: AbortSignal): Promise<unknown> {
   const name = username.trim().replace(/\s+/g, '_');
   if (!name) throw new Error('Vul eerst een naam in.');
   let response: Response;
@@ -64,5 +61,47 @@ export async function fetchHiscores(
   }
   if (response.status === 404) throw new Error(`"${username.trim()}" staat niet in de hiscores.`);
   if (!response.ok) throw new Error(`De hiscores gaven een fout (HTTP ${response.status}).`);
-  return parseHiscores(await response.json());
+  return response.json();
+}
+
+export async function fetchHiscores(
+  username: string,
+  signal?: AbortSignal,
+): Promise<HiscoreLevels> {
+  return parseHiscores(await requestHiscores(username, signal));
+}
+
+const statsSchema = z.object({
+  skills: z.array(
+    z.object({ name: z.string(), rank: z.number(), level: z.number(), xp: z.number() }),
+  ),
+});
+
+export interface HiscoreStat {
+  level: number;
+  xp: number;
+  /** False als de skill te laag is voor de hiscores (dan is de XP onbekend). */
+  ranked: boolean;
+}
+
+/** Level en XP per skill, met de skillnaam in kleine letters als sleutel (zonder Overall). */
+export function parseHiscoreStats(json: unknown): Record<string, HiscoreStat> {
+  const stats: Record<string, HiscoreStat> = {};
+  for (const skill of statsSchema.parse(json).skills) {
+    if (skill.name === 'Overall') continue;
+    const ranked = skill.rank > 0 && skill.xp >= 0;
+    stats[skill.name.toLowerCase()] = {
+      level: Math.max(1, skill.level),
+      xp: ranked ? skill.xp : 0,
+      ranked,
+    };
+  }
+  return stats;
+}
+
+export async function fetchHiscoreStats(
+  username: string,
+  signal?: AbortSignal,
+): Promise<Record<string, HiscoreStat>> {
+  return parseHiscoreStats(await requestHiscores(username, signal));
 }

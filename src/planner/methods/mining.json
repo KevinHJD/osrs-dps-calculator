@@ -1,0 +1,618 @@
+{
+  "skill": "mining",
+  "summaryIronman": "Volgens de wiki-ironmangids traint een ironman Mining vrijwel hetzelfde als een main: quests (o.a. Doric's Quest, The Dig Site, Plague City) brengen je naar ca. 37, daarna copper/tin tot 15 en iron ore. Vanaf 30 en vooral vanaf 55 is de Motherlode Mine waardevol voor golden nuggets (prospector kit, coal bag, gem bag) en voor coal, gold en mithril voor de Blast Furnace. Shooting Stars (vanaf 10) leveren stardust voor de celestial ring en bags full of gems voor Crafting, en calcified rocks (vanaf 41, Perilous Moons gestart) leveren blessed bone shards voor Prayer. 3-tick granite is het snelst maar levert alleen XP; de Volcanic Mine is de bron van een (broken) dragon pickaxe, terwijl pickaxes tot rune bij Nurmof te koop zijn. Mijn daarnaast gericht ash piles, barronite, daeyalt en salts als je die grondstoffen nodig hebt.",
+  "summaryMain": "Doe eerst de Mining-quests (tot ca. 37), mijn iron ore tot 45 en schakel dan over op 3-tick granite (ca. 87k tot 126k XP/u) voor de snelste route. Zonder tick manipulation: iron tot ca. 70 in de Mining Guild en daarna Volcanic Mine of Blast Mine. Voor winst of lage aandacht zijn Motherlode Mine, gem rocks, rubium rocks (60 Sailing) en vanaf 92 amethyst geschikt.",
+  "methods": [
+    {
+      "id": "mining-copper-tin",
+      "skill": "mining",
+      "name": "Copper en tin ore",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 5000
+        },
+        {
+          "level": 6,
+          "xpPerHour": 7000
+        },
+        {
+          "level": 11,
+          "xpPerHour": 9000
+        }
+      ],
+      "xpPerAction": 17.5,
+      "actionLabel": "ore",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies; alleen een pickaxe (bronze t/m rune te koop bij Nurmof)."
+      },
+      "yields": "Copper en tin ore voor bronze bars",
+      "feeds": ["smithing"],
+      "notes": "Mijn copper of tin van 1 tot 15, bijvoorbeeld in Lumbridge Swamp, en drop de ore. De wiki geeft geen XP/u: afgeleid uit 17,5 XP per ore × ca. 300–600 ores per uur (succeskans en pickaxe). Mining-quests (o.a. Doric's Quest) slaan deze levels grotendeels over.",
+      "source": "Pay-to-play Mining training#Levels 1–15: Copper/Tin ore; Free-to-play Mining training#Levels 1/10–15: Copper ore/Tin ore"
+    },
+    {
+      "id": "mining-iron-ore",
+      "skill": "mining",
+      "name": "Iron ore powerminen",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 31,
+          "xpPerHour": 33000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 80000
+        }
+      ],
+      "xpPerAction": 35,
+      "actionLabel": "ore",
+      "intensity": 3,
+      "requirements": {
+        "other": "Vanaf 60 Mining: members-deel van de Mining Guild (halve respawntijd)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies. Wil je de ore banken voor Smithing, mijn dan op de triangle-spot bij de bank chest in de Mining Guild (60+)."
+      },
+      "yields": "Iron ore (meestal gedropt; gebankt voor iron/steel bars)",
+      "feeds": ["smithing"],
+      "notes": "Mijn drie iron rocks in een driehoek en drop de ore; vanaf 60 in de Mining Guild 70–80k XP/u, de beste methode zonder tick manipulation tot ca. 70. De waarden op 15 en 31 zijn afgeleid (35 XP × succeskans en pickaxe-snelheid); de wiki noemt 45–55k XP/u onder level 60. Varrock armour 1 geeft 10% kans op dubbele ore.",
+      "source": "Pay-to-play Mining training#Levels 15–45/70: Iron ore; Free-to-play Mining training#Levels 15–99: Iron ore"
+    },
+    {
+      "id": "mining-granite-3-tick",
+      "skill": "mining",
+      "name": "3-tick granite",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 45,
+      "rates": [
+        {
+          "level": 45,
+          "xpPerHour": 87000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 95000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 103000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 109000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 114000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 119000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 126000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Tick manipulation-items (bijv. swamp tar + clean herb, of knife + teak logs); bescherming tegen desert heat in de Bandit Camp Quarry, of gedeeltelijk Troubled Tortugans voor de Cape Conch mine"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Swamp tar en een clean herb (of knife + teak/mahogany logs, of bird snares); Desert amulet 4 of waterskins tegen de hitte in de quarry."
+      },
+      "yields": "Alleen XP (granite wordt gedropt)",
+      "notes": "Snelste Mining-XP vanaf 45, maar extreem klikintensief en lastig te leren; zonder tick manipulation hooguit ca. 63k XP/u en dan niet de moeite waard. Gebruik tijdens het leren een adamant pickaxe (fouten herstellen zich vanzelf); met infernal pickaxe (85 Smithing) ca. 8–10k passieve Smithing XP/u. Rates zijn de efficiënte wiki-benchmark; met af en toe fouten ca. 120–125k op 99.",
+      "source": "Pay-to-play Mining training#Levels 45–99: Granite"
+    },
+    {
+      "id": "mining-motherlode-mine",
+      "skill": "mining",
+      "name": "Motherlode Mine",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 13000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 26000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 33000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 52000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 59000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 64000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {},
+      "main": {
+        "gpPerXp": -2.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; levert juist coal, gold, mithril, adamantite en runite ore op voor de Blast Furnace."
+      },
+      "yields": "Coal, gold, mithril, adamantite en runite ore; golden nuggets (prospector kit, coal bag, gem bag)",
+      "feeds": ["smithing"],
+      "notes": "Rustige, winstgevende methode: pay-dirt mijnen, in de hopper doen en de sack legen. Koop eerst de upper level (vanaf 57) en de prospector kit; de coal bag is essentieel voor de Blast Furnace en de gem bag voor gem rocks. Rates gaan uit van upper level, dragon pickaxe vanaf 61 en prospector kit.",
+      "source": "Motherlode Mine#Experience rates; Ironman Guide/Mining#Levels 55–99: Motherlode Mine"
+    },
+    {
+      "id": "mining-gem-rocks",
+      "skill": "mining",
+      "name": "Gem rocks (Shilo Village)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 40,
+      "rates": [
+        {
+          "level": 40,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 46000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 52000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 58000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 66000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 75000
+        }
+      ],
+      "xpPerAction": 65,
+      "actionLabel": "gem",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Shilo Village"],
+        "other": "Medium Karamja Diary (ondergrondse mijn met deposit box); charged amulet of glory voor de beste rates"
+      },
+      "main": {
+        "gpPerXp": -3.9
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Charged amulet of glory (verdrievoudigt de succeskans); gem bag uit de Motherlode Mine aanbevolen."
+      },
+      "yields": "Uncut opal, jade, red topaz en hogere gems",
+      "feeds": ["crafting", "fletching"],
+      "notes": "Winstgevend en volgens de wiki vooral nuttig voor ironmen die opal, jade of red topaz nodig hebben (jewellery, bolt tips). Zonder tick manipulation vrij klikintensief; met 3-tick mining 89–110k XP/u en de snelste route naar de rock golem.",
+      "source": "Pay-to-play Mining training#Levels 40–99: Gem rocks"
+    },
+    {
+      "id": "mining-calcified-rocks",
+      "skill": "mining",
+      "name": "Calcified rocks (Cam Torum)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 41,
+      "rates": [
+        {
+          "level": 41,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 23500
+        },
+        {
+          "level": 60,
+          "xpPerHour": 27000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 34000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 39000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 44000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 49000
+        }
+      ],
+      "xpPerAction": 33,
+      "actionLabel": "rock",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Perilous Moons"],
+        "other": "Perilous Moons hoeft alleen gestart te zijn"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; levert blessed bone shards op voor Prayer."
+      },
+      "yields": "Blessed bone shards en calcified deposits",
+      "feeds": ["prayer"],
+      "notes": "Lage-aandachtsmethode die Prayer-training oplevert in plaats van ore: op 99 ca. 3.000 blessed bone shards per uur (15–18k Prayer XP bij de libation bowl). Mijn de rocks waar water uit sijpelt (hogere succeskans). Het punt op 41 is geëxtrapoleerd uit de wiki-tabel (die op 50 begint); met 3-tick mining tot ca. 94k XP/u.",
+      "source": "Pay-to-play Mining training#Levels 41–99: Calcified rocks; Ironman Guide/Mining#Levels 41-99: Calcified rocks"
+    },
+    {
+      "id": "mining-shooting-stars",
+      "skill": "mining",
+      "name": "Shooting Stars",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 10,
+      "rates": [
+        {
+          "level": 10,
+          "xpPerHour": 8000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 21500
+        },
+        {
+          "level": 60,
+          "xpPerHour": 23500
+        },
+        {
+          "level": 70,
+          "xpPerHour": 26100
+        },
+        {
+          "level": 80,
+          "xpPerHour": 27500
+        },
+        {
+          "level": 90,
+          "xpPerHour": 28600
+        },
+        {
+          "level": 99,
+          "xpPerHour": 29800
+        }
+      ],
+      "xpPerAction": 32,
+      "actionLabel": "stardust",
+      "intensity": 1,
+      "requirements": {
+        "other": "Een gevallen ster vinden (telescope in de POH of een star-tracker); onder 60 Mining pas mijnen als de ster tot jouw tier is afgebroken"
+      },
+      "main": {
+        "gpPerXp": -2.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; stardust ruil je bij Dusuri voor de celestial ring (2.000) en bags full of gems (300)."
+      },
+      "yields": "Stardust (celestial ring, bag full of gems) en gems",
+      "feeds": ["crafting"],
+      "notes": "Zeer AFK: elke laag duurt 7 minuten, inclusief zoeken naar een nieuwe ster. Haal eerst de celestial ring (+4 Mining), daarna bags full of gems voor Crafting. Rates vanaf 60 van de wiki (rune pickaxe op 60, dragon daarna); 10 en 41 zijn afgeleid (32 XP per stardust × succeskans). Op free-to-play werelden is de XP gehalveerd.",
+      "source": "Pay-to-play Mining training#Levels 60–99: Crashed stars; Ironman Guide/Mining#Levels 10–99: Shooting Stars; Shooting Stars#Mining"
+    },
+    {
+      "id": "mining-volcanic-mine",
+      "skill": "mining",
+      "name": "Volcanic Mine",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 68000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 69000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 72000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 76000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 79000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 81000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 84000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Bone Voyage"],
+        "other": "Toegang vanaf 50 Mining, wiki raadt 70+ aan; 30 numulite per keer of eenmalig 3.000; bij voorkeur een team van 3–5 spelers"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Goed voedsel en numulite (Fossil Island)."
+      },
+      "yields": "Reward points (prospector kit), ore packs met ores, kans op broken dragon pickaxe",
+      "feeds": ["smithing"],
+      "notes": "Snelle XP zonder tick manipulation, het best met een vast team van 3–5 spelers (solo kan, iets trager). Rates met dragon pickaxe; met rune pickaxe 64–79k, met crystal pickaxe tot 94k. Voor ironmen de bron van een broken dragon pickaxe (1/100 per ore pack, repareren bij Nurmof voor 2,5m).",
+      "source": "Pay-to-play Mining training#Levels 70–99: Volcanic Mine; Ironman Guide/Mining"
+    },
+    {
+      "id": "mining-blast-mine",
+      "skill": "mining",
+      "name": "Blast Mine",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 75,
+      "rates": [
+        {
+          "level": 75,
+          "xpPerHour": 70500
+        },
+        {
+          "level": 85,
+          "xpPerHour": 82000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 94000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Deelname vanaf 43 Mining, pas vanaf 75 aan te raden (runite); dynamite, chisel en tinderbox"
+      },
+      "main": {
+        "gpPerXp": -6.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Dynamite (verkrijgbaar bij Thirus of zelf te maken), chisel en tinderbox; stamina potions handig."
+      },
+      "yields": "Noted ores (coal t/m runite)",
+      "feeds": ["smithing"],
+      "alsoXp": {
+        "firemaking": 16500
+      },
+      "notes": "Winstgevende solo-activiteit in Lovakengj; beheer je run energy (weight-reducing kleding, stamina potions). Wiki: 65–76k XP/u op 75 en 87–101k op 99; het punt op 85 is geïnterpoleerd. Geeft ook Firemaking XP voor het aansteken van dynamite.",
+      "source": "Pay-to-play Mining training#Levels 75–99: Blast Mine; Money making guide/Blast mining"
+    },
+    {
+      "id": "mining-amethyst",
+      "skill": "mining",
+      "name": "Amethyst",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 92,
+      "rates": [
+        {
+          "level": 92,
+          "xpPerHour": 22500
+        }
+      ],
+      "xpPerAction": 240,
+      "actionLabel": "amethyst",
+      "intensity": 1,
+      "requirements": {
+        "other": "In de Mining Guild"
+      },
+      "main": {
+        "gpPerXp": -10.9
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "80–100 amethyst per uur (arrowtips, dart tips, bolt tips, javelin heads)",
+      "feeds": ["crafting", "fletching"],
+      "notes": "Zeer lage aandacht maar trage XP (20–25k/u); vooral voor winst of amethyst-munitie. Expert mining gloves en Varrock armour 4 helpen.",
+      "source": "Pay-to-play Mining training#Levels 92–99: Amethyst"
+    },
+    {
+      "id": "mining-lead-rocks",
+      "skill": "mining",
+      "name": "Lead rocks (Deepfin Mine)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 62000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 78000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 95000
+        }
+      ],
+      "xpPerAction": 40.5,
+      "actionLabel": "lead ore",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 67
+          }
+        ],
+        "other": "Superior of expert mining gloves (Mining Guild); Varrock armour en celestial ring verhogen de rates"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen; gebankte lead ore wordt lead bars voor shipbuilding."
+      },
+      "yields": "Lead ore (meestal gedropt; lead bars voor Sailing)",
+      "feeds": ["smithing", "sailing"],
+      "notes": "Sailing-methode (sinds november 2025) die werkt als iron powermining zonder tick manipulation: met superior/expert mining gloves mijn je continu dezelfde rocks. De wiki noemt tot 90–100k XP/u met mining enhancers; rates per level afgeleid uit de succeskans (44% op 1 tot 109% op 99) × 40,5 XP.",
+      "source": "Pay-to-play Mining training#Levels 60-99: Lead rocks; Lead rocks"
+    },
+    {
+      "id": "mining-rubium-rocks",
+      "skill": "mining",
+      "name": "Rubium rocks (Charred Island)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 48,
+      "rates": [
+        {
+          "level": 48,
+          "xpPerHour": 39000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 42000
+        },
+        {
+          "level": 72,
+          "xpPerHour": 46500
+        },
+        {
+          "level": 80,
+          "xpPerHour": 51000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 52500
+        },
+        {
+          "level": 97,
+          "xpPerHour": 57000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 63900
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 60
+          }
+        ],
+        "other": "Toegang tot de Charred Dungeon (rope); bescherming tegen dragonfire (antifire, anti-dragon shield of Protect from Magic)"
+      },
+      "main": {
+        "gpPerXp": -5.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Antifire potion of anti-dragon shield (of 37 Prayer voor Protect from Magic)."
+      },
+      "yields": "Stackable rubium splinters (incendiary cannonballs) en winst",
+      "feeds": ["smithing", "sailing"],
+      "notes": "Rustige, winstgevende Sailing-methode zonder tick manipulation; splinters stapelen, dus banken is niet nodig. Vanaf 72 Mining twee splinters per succes. Bereikbaar via Red Rock (Sailors' amulet) of de Void Knights' Outpost.",
+      "source": "Pay-to-play Mining training#Levels 48–99: Rubium rocks; Rubium rocks#Experience rates"
+    }
+  ]
+}

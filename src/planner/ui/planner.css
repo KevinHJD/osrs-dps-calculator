@@ -1,0 +1,581 @@
+/*
+ * Trainingsplanner: zelfde OSRS-thema als de calculator (stenen paneel links, perkamenten kaarten
+ * rechts). Alleen geladen op de pagina van de planner.
+ */
+.pgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+  grid-template-areas: 'ctl hero' 'ctl route' 'ctl methods' 'ctl goal' 'data data';
+  gap: 18px 24px;
+  align-items: start;
+}
+
+.pctl {
+  grid-area: ctl;
+}
+.phero {
+  grid-area: hero;
+  padding: 18px 22px;
+}
+.proute {
+  grid-area: route;
+  padding: 16px 18px;
+}
+.pmethods {
+  grid-area: methods;
+  padding: 16px 18px;
+}
+.pgoal {
+  grid-area: goal;
+  padding: 16px 18px;
+}
+.pdata {
+  grid-area: data;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.proute h2,
+.pmethods h2,
+.pgoal h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.card .info.err,
+.card .warn {
+  color: #8f1d10;
+  font-weight: 600;
+}
+
+/* Skills, in de opstelling van het skills-tabblad */
+.pskills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.pskills button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 10px;
+  font:
+    700 15px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--yellow);
+  background: var(--inset);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.pskills button:hover {
+  border-color: var(--orange);
+}
+
+.pskills button[aria-pressed='true'] {
+  background: #6b4a1c;
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+
+.pctl .chk.tight {
+  align-self: end;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.pctl > .link {
+  padding: 0;
+}
+
+/* Samenvatting */
+.ptitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ptitle h2 {
+  margin: 0;
+  font:
+    700 clamp(20px, 2.4vw, 26px) / 1.2 Inter,
+    system-ui,
+    sans-serif;
+}
+
+/* Route */
+.psteps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pstep {
+  display: grid;
+  grid-template-columns: 5.6em minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.pstep .badge {
+  margin-top: 2px;
+  padding: 3px 4px;
+  font:
+    700 12px Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background: #6b4a1c;
+  border-radius: 3px;
+}
+
+.pstep.quest .badge {
+  background: #2f5f8a;
+}
+.pstep.lamp .badge {
+  background: #7d621a;
+}
+.pstep.diary .badge {
+  background: #476f31;
+}
+.pstep.tears .badge {
+  background: #3b6a6e;
+}
+.pstep.train .badge {
+  background: #8e1a12;
+}
+.pstep.blocked .badge {
+  background: #4a4a4a;
+}
+
+.pstep.train {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pbody b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pbody a {
+  color: inherit;
+}
+
+.pbody small,
+.pxp small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.pbody p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.pxp {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pxp b {
+  display: block;
+  font-weight: 700;
+}
+
+.lbl {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.more-info summary {
+  cursor: pointer;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.alts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.chip {
+  min-height: 32px;
+  padding: 2px 10px;
+  font:
+    600 13px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: #f3e7c4;
+  border: 2px solid var(--parch2);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.chip small {
+  display: inline;
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.chip:hover {
+  border-color: var(--red);
+}
+
+.card a,
+.card button.link {
+  color: #7a2a0c;
+}
+
+/* Methodes */
+.advice {
+  padding: 8px 10px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+.advice p {
+  margin: 0;
+}
+
+.advice details {
+  margin-top: 6px;
+}
+
+.advice summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+
+.mlist {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.mlist > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.mlist > li.off summary b {
+  text-decoration: line-through;
+}
+
+.mlist .chk {
+  min-height: 32px;
+  color: var(--ink);
+}
+
+.mlist summary {
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.mlist summary b {
+  font-weight: 600;
+}
+
+.mlist summary small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.mbody p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+/* Quest als doel */
+.pgoal label {
+  color: var(--ink-muted);
+}
+
+.pgoal input[type='search'] {
+  color: var(--ink);
+  background: #f3e7c4;
+  border-color: var(--parch2);
+}
+
+.greqs {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.greqs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.greqs li > span {
+  font-weight: 600;
+}
+
+.greqs li > small {
+  flex: 1 1 auto;
+  color: var(--ink-muted);
+}
+
+.greqs li.ok b {
+  color: #1f6b1c;
+}
+
+.pgoal details summary {
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+/* Skill calculator en skill guide */
+.pskillgrid {
+  grid-template-areas: 'ctl calc' 'ctl guide' 'data data';
+}
+
+.pcalc {
+  grid-area: calc;
+  padding: 18px 22px;
+}
+
+.pguide {
+  grid-area: guide;
+  padding: 16px 18px;
+}
+
+.pguide h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.pcalc .seg {
+  margin: 4px 0 8px;
+}
+
+.pcalc .seg button {
+  color: var(--ink);
+  background: #f3e7c4;
+  border-color: var(--parch2);
+}
+
+.pcalc .seg button[aria-pressed='true'] {
+  color: var(--yellow);
+  background: #6b4a1c;
+  border-color: var(--edge);
+}
+
+.pcalc .chk {
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 32px;
+}
+
+.clist {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.clist > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: start;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.clist > li.off {
+  background: rgba(80, 55, 20, 0.08);
+}
+
+.cname b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cname small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.cvals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(5.2em, auto));
+  gap: 0 14px;
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cvals dt {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.cvals dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cvals small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.clist .more-info {
+  grid-column: 1 / -1;
+}
+
+.clist .more-info p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.ulist {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.ulist > li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.ulist > li.done .ulevel {
+  color: #1f6b1c;
+}
+
+.ulist > li.next {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.ulevel {
+  font:
+    700 18px/1.3 Inter,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--redd);
+}
+
+.ulist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.ulist ul li {
+  padding: 1px 0;
+}
+
+.ulist small {
+  color: var(--ink-muted);
+}
+
+.ukind {
+  display: inline-block;
+  min-width: 5.4em;
+  margin-right: 8px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background: #6b4a1c;
+  border-radius: 3px;
+}
+
+.ukind.quest {
+  background: #2f5f8a;
+}
+
+.ukind.gids {
+  background: #8e1a12;
+}
+
+@media (max-width: 900px) {
+  .pgrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hero' 'ctl' 'route' 'methods' 'goal' 'data';
+  }
+
+  .pskillgrid {
+    grid-template-areas: 'ctl' 'calc' 'guide' 'data';
+  }
+}
+
+@media (max-width: 600px) {
+  .clist > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cvals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: left;
+  }
+
+  .pstep {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .pstep .badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .pskills button {
+    padding: 4px 6px;
+    font-size: 14px;
+  }
+}

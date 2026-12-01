@@ -1,0 +1,814 @@
+{
+  "skill": "ranged",
+  "summaryIronman": "Weinig quests geven Ranged-XP: kies de 10.000 combat-XP van Shadow of the Storm voor Ranged en doe Death to the Dorgeshuun en Horror from the Deep om op 32 te komen; Animal Magnetism op 30 levert de Ava's attractor (later accumulator), die veel munitie spaart. Van 28 tot 55 raadt de Ironman Guide/Ranged de Dorgeshuun crossbow met bone bolts aan (beide goedkoop bij Nardok in Dorgesh-Kaan na The Lost Tribe), op de Gemstone Crab of andere crabs (14,5k–27k XP/u); loar shades of jungle spiders met knives of darts zijn alternatieven. Vanaf 55 is chinning op maniacal monkeys (Monkey Madness II) verreweg het snelst, met zelf gevangen rode chinchompas (63 Hunter, beter 80+ voor 5 traps): reken op meerdere uren Hunter per uur chinnen. De Nightmare Zone (vanaf 55) is de AFK-optie; vanaf 75 haal je de rest bij bosses en monsters met waardevolle drops (Zulrah, Alchemical Hydra, demonic gorillas, lizardman shamans) of met de eclipse atlatl uit Moons of Peril bij een hoog Strength-level. Een dwarf multicannon raadt de gids voor ironmen af vanwege de tijd die het smithen van cannonballs kost.",
+  "summaryMain": "Quests (Shadow of the Storm, Death to the Dorgeshuun, Horror from the Deep, eventueel Temple of Ikov) brengen je naar 32–36. Tot 45 is de dwarf multicannon op ogres het snelst (~40k XP/u, maar duur); daarna is chinning op maniacal monkeys veruit het snelst (300k–600k+ XP/u voor ~5 gp/XP). Voor AFK-training: de Gemstone Crab met darts, en vanaf 80 de venator bow op monkeys of de Nightmare Zone.",
+  "methods": [
+    {
+      "id": "ranged-f2p-monsters",
+      "skill": "ranged",
+      "name": "F2P-monsters (kippen, minotaurs, giants)",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 1000
+        },
+        {
+          "level": 10,
+          "xpPerHour": 3500
+        },
+        {
+          "level": 20,
+          "xpPerHour": 9000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 12600
+        },
+        {
+          "level": 40,
+          "xpPerHour": 18500
+        },
+        {
+          "level": 50,
+          "xpPerHour": 24000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 29000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 35000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 40500
+        },
+        {
+          "level": 90,
+          "xpPerHour": 43500
+        },
+        {
+          "level": 99,
+          "xpPerHour": 49000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Arrows kopen bij Lowe's Archery Emporium (Varrock) of verzamelen (iron arrows van minotaurs); bows uit winkels."
+      },
+      "consumes": "arrows",
+      "yields": "big bones, nature/law runes (dark wizards), iron arrows (minotaurs)",
+      "feeds": ["prayer"],
+      "alsoXp": {
+        "hitpoints": 6000
+      },
+      "notes": "F2P-route op Rapid: kippen/koeien (1–10), dark wizards of minotaurs (10–30), daarna hill giants, moss giants en ogresses safespotten. De wiki geeft geen XP/u: afgeleid uit max hit × trefkans (shortbows tot maple, arrows tot rune, ~70% van de tijd in gevecht).",
+      "source": "Free-to-play Ranged training#Monsters for training; Free-to-play Ironman guide#Ranged"
+    },
+    {
+      "id": "ranged-brutus",
+      "skill": "ranged",
+      "name": "Brutus (safespot)",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 3000
+        },
+        {
+          "level": 10,
+          "xpPerHour": 9400
+        },
+        {
+          "level": 20,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 39700
+        },
+        {
+          "level": 50,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 55900
+        },
+        {
+          "level": 70,
+          "xpPerHour": 62900
+        },
+        {
+          "level": 80,
+          "xpPerHour": 69400
+        },
+        {
+          "level": 90,
+          "xpPerHour": 72500
+        },
+        {
+          "level": 99,
+          "xpPerHour": 78000
+        }
+      ],
+      "xpPerAction": 464,
+      "actionLabel": "kill",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["The Ides of Milk"],
+        "other": "Cowbell amulet om de respawn te versnellen."
+      },
+      "main": {
+        "gpPerXp": 0.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Arrows uit Lowe's Archery Emporium of zelf gefletcht; t-bone steaks uit de drops als voedsel."
+      },
+      "consumes": "arrows",
+      "yields": "bull bones, t-bone steaks, beginner clues",
+      "feeds": ["prayer", "cooking"],
+      "alsoXp": {
+        "hitpoints": 16000,
+        "prayer": 4000
+      },
+      "notes": "Met ranged kun je Brutus safespotten (tussen de voerbakken of bij de struik), wat semi-AFK is; ontwijk af en toe de charge. Dubbele XP-multiplier en negatieve ranged defence. Afgeleid uit F2P-gear (maple shortbow, arrows tot rune) en 7,8 s respawn; de wiki geeft geen rate.",
+      "source": "Free-to-play Ironman guide#Ranged; Brutus/Strategies#Safespot"
+    },
+    {
+      "id": "ranged-gemstone-crab",
+      "skill": "ranged",
+      "name": "Gemstone Crab (darts/blowpipe)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 2800
+        },
+        {
+          "level": 10,
+          "xpPerHour": 7900
+        },
+        {
+          "level": 20,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 28000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 33000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 53000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 63000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 68000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 78000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 84000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Children of the Sun"],
+        "other": "Ava's device (Animal Magnetism, 30 Ranged) sterk aanbevolen; geen metalen body dragen."
+      },
+      "main": {
+        "gpPerXp": 1.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Darts of knives zelf smithen en fletchen (feathers), of bone/broad bolts gebruiken; een Ava's device bespaart 60–80% van de munitie."
+      },
+      "consumes": "darts/bolts/arrows (deels terug met Ava's), ranging potions",
+      "yields": "uncut gems voor Crafting",
+      "feeds": ["crafting"],
+      "needsFrom": ["smithing", "fletching"],
+      "alsoXp": {
+        "hitpoints": 20000
+      },
+      "notes": "De belangrijkste idle-methode voor Ranged: oneindige HP, 0 defence, elke 10 minuten opnieuw aanklikken. Darts (met rosewood blowpipe of een ranged-strength offhand) zijn het sterkst voor de prijs; ruby bolts (e) zijn het sterkst van 46 tot 65–70. De wiki geeft geen XP/u: afgeleid uit DPS met steel tot amethyst darts en ranging potions vanaf 20.",
+      "source": "Pay-to-play Ranged training#Levels 1–45/80/99: Gemstone Crab; Gemstone Crab/Strategies#Ranged"
+    },
+    {
+      "id": "ranged-dorgeshuun-crossbow-crabs",
+      "skill": "ranged",
+      "name": "Dorgeshuun crossbow op crabs (ironman)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 28,
+      "rates": [
+        {
+          "level": 28,
+          "xpPerHour": 14500
+        },
+        {
+          "level": 55,
+          "xpPerHour": 27000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["The Lost Tribe", "Children of the Sun"],
+        "other": "Gemstone Crab vereist Children of the Sun; werkt ook op Ammonite/Sand Crabs. Ava's attractor (Animal Magnetism) aanbevolen."
+      },
+      "main": {
+        "gpPerXp": 0.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Dorgeshuun crossbow en bone bolts koop je goedkoop bij Nardok's Bone Weapons in de Dorgesh-Kaan-mijn."
+      },
+      "consumes": "bone bolts",
+      "yields": "uncut gems (Gemstone Crab)",
+      "feeds": ["crafting"],
+      "alsoXp": {
+        "hitpoints": 7000
+      },
+      "notes": "Door de ironman-gids aanbevolen als snelste vroege methode: 14.500–27.000 XP/u op de Gemstone Crab, van 28 naar 55 in ongeveer 7 uur. Daarna overstappen op chinchompas. Voor mains zijn zelfs steel darts sterker.",
+      "source": "Ironman Guide/Ranged#Levels 28-55: Dorgeshuun crossbow"
+    },
+    {
+      "id": "ranged-ammonite-sand-crabs",
+      "skill": "ranged",
+      "name": "Ammonite Crabs / Sand Crabs",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 2800
+        },
+        {
+          "level": 10,
+          "xpPerHour": 7900
+        },
+        {
+          "level": 20,
+          "xpPerHour": 17000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 26000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 43000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 57000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 61000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 75000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Sand Crabs (Hosidius) zonder eisen; Ammonite Crabs vereisen Bone Voyage; Swamp Crabs (Morytania) hebben negatieve ranged defence."
+      },
+      "main": {
+        "gpPerXp": 1.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Zelfde munitie als bij de Gemstone Crab: darts, broad bolts (Slayer-unlock Broader Fletching), bone bolts of broad arrows."
+      },
+      "consumes": "munitie, wat voedsel",
+      "yields": "numulite (ammonite), seaweed, gems",
+      "feeds": ["crafting"],
+      "needsFrom": ["smithing", "fletching"],
+      "alsoXp": {
+        "hitpoints": 15000
+      },
+      "notes": "Alternatief zonder Children of the Sun; de UIM-gids noemt Ammonite Crabs (hoogste HP) de beste crab voor Ranged. Elke 10 minuten agressie resetten. Afgeleid met hetzelfde DPS-model als de Gemstone Crab, gecorrigeerd voor reset-tijd en overkill.",
+      "source": "Ironman Guide/Ranged#Level 1+: Crabs; Ultimate Ironman Guide/Ranged#Levels 1–55/70/99: Crabs"
+    },
+    {
+      "id": "ranged-dwarf-multicannon",
+      "skill": "ranged",
+      "name": "Dwarf multicannon (ogres)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 45,
+          "xpPerHour": 40000
+        }
+      ],
+      "xpPerAction": 20,
+      "actionLabel": "steel cannonball",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Dwarf Cannon"],
+        "other": "Ogres oostelijk van Castle Wars (geen eisen) of in het Combat Training Camp (Biohazard); ice trolls (The Fremennik Trials) dekken de kosten."
+      },
+      "main": {
+        "gpPerXp": 11.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Steel cannonballs zelf smithen (35 Smithing, ammo mould uit Dwarf Cannon): 4 per steel bar, 8 met de double ammo mould (Giants' Foundry). Van 40 naar 70 kost ~35.000 cannonballs."
+      },
+      "consumes": "steel cannonballs (~2.000 per uur)",
+      "yields": "ogre-drops; bij ice trolls drops die de kosten dekken",
+      "needsFrom": ["smithing", "mining"],
+      "notes": "Snelste methode tot 45 voor mains: de cannon slaat tot 30 ongeacht je Ranged-level en geeft rond 40k XP/u op zichzelf (2 XP per schadepunt, geen Hitpoints-XP); eigen aanvallen komen erbij. Duur; vanaf 45 is chinning sneller en goedkoper. De ironman-gids noemt 40–70 maar raadt de cannon af vanwege de smith-tijd.",
+      "source": "Pay-to-play Ranged training#Levels 1–45: Using dwarf multicannon; Ironman Guide/Ranged#Levels 40-70: Dwarf multicannon; Dwarf multicannon#Damage and experience"
+    },
+    {
+      "id": "ranged-loar-shades",
+      "skill": "ranged",
+      "name": "Loar shades / jungle spiders (knives, darts)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 40,
+      "rates": [
+        {
+          "level": 40,
+          "xpPerHour": 35000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 45000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Priest in Peril"],
+        "other": "Loar shades in Mort'ton (Morytania); jungle spiders o.a. bij Hazelmere's hut (geen quest)."
+      },
+      "main": {
+        "gpPerXp": 0.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Bronze knives zijn te koop of zelf te smithen; voedsel voor de shades."
+      },
+      "consumes": "bronze knives of darts (deels terug met Ava's), voedsel",
+      "yields": "sanctity voor sacred oil (Shades of Mort'ton)",
+      "needsFrom": ["smithing"],
+      "alsoXp": {
+        "hitpoints": 13000
+      },
+      "notes": "Loar shades (-3 flat armour) en jungle spiders (-2) zijn ideaal voor snelle thrown weapons: elke treffer doet extra schade. Wiki: tot 50k XP/u bij shades (green d'hide, Ava's attractor, bronze knives) en tot 40k bij jungle spiders; hier een realistische middenwaarde.",
+      "source": "Ironman Guide/Ranged#Level 40–55: Loar shades; Ironman Guide/Ranged#Level 40–55: Jungle spiders"
+    },
+    {
+      "id": "ranged-scurrius",
+      "skill": "ranged",
+      "name": "Scurrius (bone shortbow)",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 90000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 100000
+        }
+      ],
+      "xpPerAction": 2400,
+      "actionLabel": "kill (solo-instance)",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "other": "Bone shortbow (50 Ranged): yew shortbow + Scurrius' spine (1/33) met 35 Fletching (of 50k coins bij Historian Aldo). Ironmen alleen in de privé-instance."
+      },
+      "main": {
+        "gpPerXp": -2.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Gewone arrows volstaan (goedkoop en voor ironmen makkelijk te maken); voedsel en prayer potions zelf maken."
+      },
+      "consumes": "arrows, voedsel, prayer potions",
+      "yields": "rune-items, runen, arrows, Scurrius' spine",
+      "feeds": ["magic", "prayer"],
+      "needsFrom": ["herblore", "cooking", "fletching"],
+      "alsoXp": {
+        "hitpoints": 31000
+      },
+      "notes": "Volgens de wiki de snelste methode zonder chins of cannon op mid-levels: de bone shortbow (3 ticks) krijgt +10 max hit tegen Scurrius, plus 20–40% XP-bonus van de boss. Vraagt actief bossen. Rates afgeleid van de MMG (94k combat-XP/u bij 40 kills/u).",
+      "source": "Pay-to-play Ranged training#Levels 50-75: Scurrius; Money making guide/Killing Scurrius"
+    },
+    {
+      "id": "ranged-chinning-maniacal-monkeys",
+      "skill": "ranged",
+      "name": "Chinning op maniacal monkeys",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 45,
+      "rates": [
+        {
+          "level": 45,
+          "xpPerHour": 218000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 323000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 405000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 503000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 555000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 608000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 630000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Monkey Madness II"],
+        "other": "Gedeeltelijke Monkey Madness II (Kruk's Dungeon) en een lichtbron. Chinchompa 45, red 55, black 65 Ranged."
+      },
+      "main": {
+        "gpPerXp": 5.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Rode chinchompas zelf vangen met box traps (63 Hunter, liefst 80+ voor 5 traps; Eagles' Peak gedeeltelijk nodig; beste spot Tlati Rainforest, ook Feldip of Gwenith): ~430 per uur op 80 Hunter tegen ~1.870 gegooid per uur. Zwarte chins (73 Hunter) alleen in de Wilderness."
+      },
+      "consumes": "chinchompas (~1.870 per uur), ranging potions",
+      "yields": "1-dose prayer potions, Prayer XP via bonecrusher",
+      "feeds": ["prayer"],
+      "needsFrom": ["hunter"],
+      "alsoXp": {
+        "hitpoints": 165000,
+        "prayer": 30000
+      },
+      "notes": "Verreweg de snelste Ranged-methode (3–5× sneller dan alternatieven). De wiki-tabel (ideaal: max gear, Rigour, perfect stacken) geeft voor rode chins 430k op 55 tot 840k op 99; volgens de wiki zit een rustigere speler zonder max gear en met Eagle Eye ~25% lager, wat hier is aangehouden (45 = grijze chins). Zwarte chins zijn ~25% sneller maar ~3× zo duur; skeletal monkeys (alleen MM1) zijn een trager alternatief.",
+      "source": "Pay-to-play Ranged training#Levels 45–99: Chinning maniacal monkeys; Ironman Guide/Ranged#Level 55+: Chinchompas; Maniacal monkey/Strategies"
+    },
+    {
+      "id": "ranged-nmz",
+      "skill": "ranged",
+      "name": "Nightmare Zone (absorptions, AFK)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 92000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 145000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": [
+          "Vampyre Slayer",
+          "Tree Gnome Village",
+          "Fight Arena",
+          "The Grand Tree",
+          "Witch's House"
+        ],
+        "other": "Elke 5 quests uit de NMZ-lijst volstaan; aanbevolen bosses: Count Draynor, King Roald, The Kendal, Me (Sand Snake niet met de venator bow). Custom rumble 22.000 coins."
+      },
+      "main": {
+        "gpPerXp": 0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Absorptions/overloads met NMZ-punten; munitie (rune/broad arrows, broad bolts) zelf maken of uit drops; een Ava's device spaart munitie."
+      },
+      "consumes": "coins (dream-fee), munitie, absorptions (punten)",
+      "yields": "NMZ-punten (imbues zoals archers ring (i))",
+      "needsFrom": ["fletching"],
+      "alsoXp": {
+        "hitpoints": 33000
+      },
+      "notes": "Customisable normal rumble met absorptions: 20 minuten AFK per klik. Wiki: crossbow + broad bolts 60–65k, magic shortbow (i) 70k, toxic blowpipe 90–95k en venator bow 145–150k XP/u (op 99); de punten volgen die wapens. De ironman-gids noemt NMZ al vanaf 55 Ranged.",
+      "source": "Pay-to-play Ranged training#Levels 70/80–99: Nightmare Zone; Ironman Guide/Ranged#Level 55+: Nightmare Zone; Nightmare Zone/Strategies"
+    },
+    {
+      "id": "ranged-venator-bow-monkeys",
+      "skill": "ranged",
+      "name": "Venator bow op monkeys",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 80,
+      "rates": [
+        {
+          "level": 80,
+          "xpPerHour": 150000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 190000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 220000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "prayer",
+            "level": 43
+          }
+        ],
+        "quests": ["Monkey Madness II"],
+        "other": "Venator bow (80 Ranged); ironmen: 5 venator shards van de Phantom Muspah (Secrets of the North). Skeleton monkeys kunnen al na Monkey Madness I (met Salve amulet(ei))."
+      },
+      "main": {
+        "gpPerXp": 0.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Venator shards en ancient essence (1 lading per aanval) van de Phantom Muspah; amethyst arrows zelf fletchen (amethyst uit Mining)."
+      },
+      "consumes": "amethyst arrows, ancient essence (1 per aanval)",
+      "yields": "prayer potions (maniacal monkeys)",
+      "needsFrom": ["fletching", "mining"],
+      "alsoXp": {
+        "hitpoints": 63000
+      },
+      "notes": "Goedkoper en rustiger alternatief voor chinning: de pijl kaatst naar tot 3 doelen. Wiki: 140k–230k XP/u, realistisch hoog ~240k bij 99 (ideaal 270k); skeleton monkeys met Salve (ei) iets sneller maar actiever. Tussenpunten geïnterpoleerd.",
+      "source": "Pay-to-play Ranged training#Levels 80–99: Monkeys with Venator bow"
+    },
+    {
+      "id": "ranged-pest-control",
+      "skill": "ranged",
+      "name": "Pest Control (punten op Ranged)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 83900
+        },
+        {
+          "level": 74,
+          "xpPerHour": 89400
+        },
+        {
+          "level": 78,
+          "xpPerHour": 94900
+        },
+        {
+          "level": 82,
+          "xpPerHour": 100400
+        },
+        {
+          "level": 85,
+          "xpPerHour": 105900
+        },
+        {
+          "level": 89,
+          "xpPerHour": 111400
+        },
+        {
+          "level": 92,
+          "xpPerHour": 116900
+        },
+        {
+          "level": 95,
+          "xpPerHour": 122400
+        },
+        {
+          "level": 98,
+          "xpPerHour": 127900
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Combat level 100+ (veteran boat) aanbevolen; Combat Achievements geven extra punten per game."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig."
+      },
+      "consumes": "niets",
+      "yields": "Void Knight commendation points (Void-uitrusting), coins",
+      "alsoXp": {
+        "hitpoints": 13000
+      },
+      "notes": "Wiki-tabel bij 26 games/u in de veteran boat, 40k XP/u uit het vechten en punten per 100 ingeruild (+10%); hier de kolom met easy Combat Achievements (6 punten per game). Met hard CA's (8 punten) tot 157k op 98–99.",
+      "source": "Pay-to-play Ranged training#Levels 70–99: Pest Control"
+    },
+    {
+      "id": "ranged-soul-wars",
+      "skill": "ranged",
+      "name": "Soul Wars (Zeal Tokens op Ranged)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 3800
+        },
+        {
+          "level": 40,
+          "xpPerHour": 7600
+        },
+        {
+          "level": 50,
+          "xpPerHour": 15100
+        },
+        {
+          "level": 60,
+          "xpPerHour": 22700
+        },
+        {
+          "level": 70,
+          "xpPerHour": 30200
+        },
+        {
+          "level": 80,
+          "xpPerHour": 37800
+        },
+        {
+          "level": 85,
+          "xpPerHour": 45400
+        },
+        {
+          "level": 90,
+          "xpPerHour": 49100
+        },
+        {
+          "level": 95,
+          "xpPerHour": 56700
+        },
+        {
+          "level": 99,
+          "xpPerHour": 60500
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Total level 500 en combat level 40; XP kopen vanaf level 30; max 1 miljoen XP per dag via zeal."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig: veilige minigame waarin je eigen voedsel en potions niet mag meenemen."
+      },
+      "consumes": "niets",
+      "yields": "Zeal Tokens (ook voor imbues), kans op Soul Wars-uniques",
+      "notes": "Ranged krijgt 27 × floor(level²/600) XP per Zeal Token. Afgeleid met de wiki-aanname van de Defence pure-pagina (games van 15 minuten, gemiddeld 35 zeal per game).",
+      "source": "Soul Wars#Rewards; Zeal Tokens#Experience; Defence pure"
+    },
+    {
+      "id": "ranged-slayer-cannon",
+      "skill": "ranged",
+      "name": "Slayer met cannon (passief)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 6000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Dwarf Cannon"],
+        "other": "Slayer-taken in (multi-)combatgebieden zoals dagannoth, kalphites en suqahs."
+      },
+      "main": {
+        "gpPerXp": 11.0
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Cannonballs zelf smithen; volgens de ironman-Slayer-gids meestal niet de moeite (behalve soms bij smoke devils)."
+      },
+      "consumes": "steel cannonballs (750–1.500+ per taak)",
+      "yields": "snellere Slayer-taken",
+      "feeds": ["slayer"],
+      "needsFrom": ["smithing"],
+      "notes": "Wie Slayer met een cannon doet, krijgt passief Ranged-XP (2 XP per cannon-schadepunt) terwijl je zelf melee traint. Wiki: 2–4 miljoen Ranged-XP over 1–99 Slayer; omgerekend naar ~4–8k Ranged-XP per uur Slayer (aanname ~500 uur tot 99), middenwaarde 6k.",
+      "source": "Pay-to-play Ranged training#Cannoning with Slayer; Slayer training#Dwarf multicannon"
+    }
+  ]
+}

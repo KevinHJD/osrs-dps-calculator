@@ -1,0 +1,415 @@
+{
+  "skill": "smithing",
+  "summaryIronman": "Quests (The Knight's Sword, Elemental Workshop I en II, The Giant Dwarf, Heroes' Quest en Freeing Pirate Pete) brengen Smithing naar ca. 37; voor The Knight's Sword vind je iron bars als spawn of uit small salvage (Sailing). Daarna maak je iron bars, door zelf gemijnde ore te superheaten of ore van Ordan in de Blast Furnace te smelten, en smeed je iron dart tips voor Fletching en Ranged. Vanaf 40 is gold ore van Ordan smelten in de Blast Furnace met goldsmith gauntlets (Family Crest) het snelst: ruim 230k XP/u voor ca. 4 gp per XP. Giants' Foundry (Sleeping Giants) is een langzamer maar goedkoper alternatief met eigen bars of winkelwapens en -armour, en steel cannonballs (Dwarf Cannon) zijn nuttig voor Ranged en Slayer. Vanaf 70 levert Zalcano ores en bars op die je later in de Giants' Foundry kunt verwerken.",
+  "summaryMain": "Quests brengen je naar ca. 39 (The Knight's Sword alleen al 12.725 XP), smeed daarna items op een anvil tot 40. Vanaf 40 is gold bars smelten in de Blast Furnace met goldsmith gauntlets en ice gloves het snelst (ca. 315–380k XP/u voor ca. 0,8 gp per XP). Goedkoper zijn Giants' Foundry (rond break-even) of winst maken met bars smelten in de Blast Furnace, dart tips of cannonballs; adamant platebodies zijn vanaf 88 winstgevend.",
+  "methods": [
+    {
+      "id": "smithing-anvil-items",
+      "skill": "smithing",
+      "name": "Items smeden op een anvil (1–40)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 13900
+        },
+        {
+          "level": 5,
+          "xpPerHour": 25700
+        },
+        {
+          "level": 9,
+          "xpPerHour": 36200
+        },
+        {
+          "level": 18,
+          "xpPerHour": 52100
+        },
+        {
+          "level": 24,
+          "xpPerHour": 72300
+        },
+        {
+          "level": 33,
+          "xpPerHour": 104200
+        },
+        {
+          "level": 39,
+          "xpPerHour": 108500
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 5.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Zelf gemijnde copper/tin en iron ore omsmelten tot bars, of ore kopen bij Ordan in de Blast Furnace."
+      },
+      "consumes": "Bronze, iron en steel bars",
+      "needsFrom": ["mining"],
+      "notes": "Smeed steeds het item met de meeste bars: bronze dagger → scimitar → warhammer → platebody, daarna iron warhammer/platebody en steel warhammer. Verlieslatend maar kort (minder dan een uur tot 40); quests als The Knight's Sword slaan dit grotendeels over.",
+      "source": "Pay-to-play Smithing training#Levels 1–40: Anvil smithing"
+    },
+    {
+      "id": "smithing-blast-furnace-gold",
+      "skill": "smithing",
+      "name": "Gold bars in de Blast Furnace",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 40,
+      "rates": [
+        {
+          "level": 40,
+          "xpPerHour": 350000
+        }
+      ],
+      "xpPerAction": 56.2,
+      "actionLabel": "gold bar (met goldsmith gauntlets)",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Family Crest", "The Giant Dwarf"],
+        "other": "Goldsmith gauntlets (Family Crest); ice gloves aanbevolen (Ice Queen, 50 Mining); The Giant Dwarf alleen gestart; onder 60 Smithing 2.500 coins per 10 minuten"
+      },
+      "main": {
+        "gpPerXp": 0.83
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Gold ore kopen bij Ordan (225 gp per ore, ca. 4 gp per XP) en wereld-hoppen voor voorraad; zo haalt een ironman ca. 230k+ XP/u. Coins zijn de beperkende factor."
+      },
+      "consumes": "Gold ore, stamina potions, 72k coins per uur voor de dwarven workers",
+      "yields": "Gold bars (jewellery voor Crafting)",
+      "feeds": ["crafting"],
+      "notes": "Snelste Smithing-methode vanaf 40: smelt met goldsmith gauntlets (56,2 i.p.v. 22,5 XP per bar) en pak de bars met ice gloves. Wiki-rates: 380k (trainingsgids) en 315–371k (Blast Furnace-pagina); hier een middenwaarde. Zonder gauntlets ca. 164k XP/u.",
+      "source": "Pay-to-play Smithing training#Levels 40–99: Blast Furnace gold bars; Blast Furnace#Experience rates; Ironman Guide/Smithing#Levels 40–99: Gold Ore Blast Furnace"
+    },
+    {
+      "id": "smithing-giants-foundry",
+      "skill": "smithing",
+      "name": "Giants' Foundry",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 56000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 84000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 135000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 170000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 200000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Sleeping Giants"]
+      },
+      "main": {
+        "gpPerXp": -0.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Eigen bars (Blast Furnace, drops) of winkel-items omsmelten: warhammers bij de Cam Torum Blacksmith, armour in Al Kharid, mithril claws in Jatizso, mithril/adamant armour bij Aneirin's Armour (Prifddinas, 70+)."
+      },
+      "consumes": "Bars of metalen items van twee metaalsoorten (bijv. mithril + adamantite)",
+      "yields": "Coins en Foundry Reputation (Smiths' Uniform, betere mallen, double ammo mould)",
+      "needsFrom": ["mining"],
+      "notes": "Rustiger en goedkoper alternatief voor de Blast Furnace: gebruik altijd een alloy van twee metalen en koop eerst betere mallen, daarna het Smiths' Uniform (ca. +5%). Rates zijn middenwaarden tussen standaard- en optimale mallen (met alle mallen ca. 198k bij mithril/adamant). Kosten lopen van ca. 1,5 gp winst tot 0,2 gp verlies per XP; adamant/rune kost ca. 6 gp per XP.",
+      "source": "Pay-to-play Smithing training#Levels 15–99: Giants' Foundry; Giants' Foundry/Strategies#Hourly rates; Ironman Guide/Smithing#Levels 15/30–99: Giants' Foundry"
+    },
+    {
+      "id": "smithing-blast-furnace-bars",
+      "skill": "smithing",
+      "name": "Bars smelten in de Blast Furnace",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 79000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 88400
+        },
+        {
+          "level": 50,
+          "xpPerHour": 102800
+        },
+        {
+          "level": 70,
+          "xpPerHour": 97500
+        },
+        {
+          "level": 85,
+          "xpPerHour": 103800
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "quests": ["The Giant Dwarf"],
+        "other": "Coal bag (Motherlode Mine) en ice gloves sterk aanbevolen; onder 60 Smithing 2.500 coins per 10 minuten"
+      },
+      "main": {
+        "gpPerXp": -12.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Iron ore (25 gp), coal (67 gp) en mithril ore (243 gp) kopen bij Ordan, ongeveer half zo duur als winkelwapens, of zelf mijnen (Motherlode Mine voor coal en mithril)."
+      },
+      "consumes": "Ore en coal, stamina potions, 72k coins per uur",
+      "yields": "Iron, steel, mithril, adamantite en runite bars",
+      "needsFrom": ["mining"],
+      "notes": "Langzamer dan gold bars, maar meestal winstgevend (wiki: ca. 6–18 gp winst per XP, afhankelijk van bar en GE-prijzen). De Blast Furnace gebruikt half zoveel coal en iron mislukt hier nooit. Rates zijn middenwaarden met coal bag; zie de wiki voor de optimale bar-patronen.",
+      "source": "Pay-to-play Smithing training#Levels 15–99: Blast Furnace; Blast Furnace#Experience rates; Ironman Guide/Smithing#Purchasing ores; Iron bar"
+    },
+    {
+      "id": "smithing-dart-tips",
+      "skill": "smithing",
+      "name": "Dart tips smeden",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 4,
+      "rates": [
+        {
+          "level": 4,
+          "xpPerHour": 13250
+        },
+        {
+          "level": 19,
+          "xpPerHour": 26500
+        },
+        {
+          "level": 34,
+          "xpPerHour": 39750
+        },
+        {
+          "level": 54,
+          "xpPerHour": 53000
+        },
+        {
+          "level": 74,
+          "xpPerHour": 66250
+        },
+        {
+          "level": 89,
+          "xpPerHour": 79500
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["The Tourist Trap"]
+      },
+      "main": {
+        "gpPerXp": -5.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Iron bars uit zelf gemijnde ore (Superheat Item op weg naar de bank) of uit ore van Ordan in de Blast Furnace."
+      },
+      "consumes": "Metal bars (10 dart tips per bar)",
+      "yields": "Dart tips voor darts",
+      "feeds": ["fletching", "ranged"],
+      "needsFrom": ["mining"],
+      "notes": "AFK-methode: een volle inventory kost 81 seconden met Make-X, meestal break-even of winst. Ironmen maken iron dart tips (vanaf 19) voor vroege Fletching- en Ranged-training; rune dart tips zijn verlieslatend. Met het Smiths' Uniform ca. 23% sneller.",
+      "source": "Pay-to-play Smithing training#Levels 20–99: Smithing dart tips and nails; Ironman Guide/Smithing#Levels 15–30/40: Iron dart tips"
+    },
+    {
+      "id": "smithing-cannonballs",
+      "skill": "smithing",
+      "name": "Steel cannonballs",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 13800
+        }
+      ],
+      "xpPerAction": 25.6,
+      "actionLabel": "steel bar (4 cannonballs)",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Dwarf Cannon"],
+        "other": "Ammo mould; double ammo mould (Giants' Foundry) verdubbelt de snelheid, de ancient furnace (87 Sailing) nog eens"
+      },
+      "main": {
+        "gpPerXp": -16.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Steel bars uit iron ore + coal (Ordan of zelf gemijnd). Van 40 naar 70 Ranged met de cannon kost ca. 35.000 cannonballs (8.750 steel bars)."
+      },
+      "consumes": "Steel bars",
+      "yields": "Cannonballs voor de dwarf multicannon",
+      "feeds": ["ranged", "slayer"],
+      "needsFrom": ["mining"],
+      "notes": "Zeer AFK en winstgevend, maar traag: ca. 13,8k XP/u met de gewone mould en 27,6k met de double ammo mould. Met de ancient furnace in de Grimstone Dungeon (87 Sailing) gaat het nog eens twee keer zo snel.",
+      "source": "Pay-to-play Smithing training#Levels 35–99: Smithing steel cannonballs; Ironman Guide/Smithing#Levels 35+: Cannonballs"
+    },
+    {
+      "id": "smithing-platebodies",
+      "skill": "smithing",
+      "name": "Steel en mithril platebodies",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 48,
+      "maxLevel": 88,
+      "rates": [
+        {
+          "level": 48,
+          "xpPerHour": 144000
+        },
+        {
+          "level": 68,
+          "xpPerHour": 200000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 7.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Grote hoeveelheden bars (Blast Furnace met ore van Ordan); High Level Alchemy op de platebodies dekt een deel van de kosten."
+      },
+      "consumes": "Steel of mithril bars (5 per platebody)",
+      "yields": "Platebodies om te alchen",
+      "feeds": ["magic"],
+      "needsFrom": ["mining"],
+      "notes": "Voor accounts zonder goldsmith gauntlets: steel platebodies van 48 tot 68, mithril van 68 tot 88 (mithril platelegs/plateskirts zijn een goedkopere tussenstap op 66–68). Verlieslatend (ca. 6–8 gp per XP); alchen beperkt het verlies. De anvil in Prifddinas ligt het dichtst bij een bank.",
+      "source": "Pay-to-play Smithing training#Levels 48–99: Smithing armour; Ironman Guide/Smithing#Purchasing ores"
+    },
+    {
+      "id": "smithing-adamant-platebodies",
+      "skill": "smithing",
+      "name": "Adamant platebodies",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 88,
+      "rates": [
+        {
+          "level": 88,
+          "xpPerHour": 240000
+        }
+      ],
+      "xpPerAction": 312.5,
+      "actionLabel": "platebody",
+      "intensity": 2,
+      "requirements": {
+        "other": "Vanaf 87 met een dwarven stout als boost"
+      },
+      "main": {
+        "gpPerXp": -2.0
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Adamantite bars zijn voor een ironman schaars (Zalcano, Motherlode Mine, Blast Mine); niet realistisch als hoofdmethode."
+      },
+      "consumes": "Adamantite bars (5 per platebody)",
+      "yields": "Adamant platebodies (verkopen of alchen)",
+      "feeds": ["magic"],
+      "notes": "Volgens de wiki vanaf 88 winstgevend (ca. 2 gp winst per XP) en een goedkoop alternatief voor gold bars richting 99. Met Smiths' Uniform en de anvil in Prifddinas tot ca. 300k XP/u.",
+      "source": "Pay-to-play Smithing training#Levels 48–99: Smithing armour"
+    },
+    {
+      "id": "smithing-superheat-item",
+      "skill": "smithing",
+      "name": "Superheat Item (ore → bars)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 10600
+        },
+        {
+          "level": 15,
+          "xpPerHour": 23000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 28000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 41300
+        },
+        {
+          "level": 50,
+          "xpPerHour": 41600
+        },
+        {
+          "level": 70,
+          "xpPerHour": 43100
+        },
+        {
+          "level": 85,
+          "xpPerHour": 57500
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 43
+          }
+        ]
+      },
+      "main": {
+        "gpPerXp": 3.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Zelf gemijnde ore plus nature runes en een staff of fire; ideaal om iron ore direct tot bars te maken op weg naar de bank."
+      },
+      "consumes": "Ore, nature runes (1 per cast), fire runes of staff of fire",
+      "yields": "Bars voor dart tips, cannonballs of Giants' Foundry",
+      "needsFrom": ["mining"],
+      "alsoXp": {
+        "magic": 85000
+      },
+      "notes": "Combineert Smithing met ca. 60–97k Magic XP/u (53 Magic XP per cast) en mislukt nooit bij iron. Klikintensief: elke ore apart casten. Met goldsmith gauntlets geeft gold ore 56,2 Smithing XP per cast (afgeleid ca. 100k Smithing XP/u bij ca. 1.800 casts per uur).",
+      "source": "Free-to-play Smithing training#Level 70-99: Superheat Item; Ironman Guide/Smithing#Levels 15–30/40: Iron dart tips; Goldsmith gauntlets"
+    }
+  ]
+}
