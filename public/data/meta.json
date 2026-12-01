@@ -1,0 +1,32 @@
+{
+  "syncedAt": "2026-12-01T11:14:57.194Z",
+  "upstream": {
+    "repository": "weirdgloop/osrs-dps-calc",
+    "ref": "main",
+    "commit": "69eb3b45194c34c35a7f6aa976baea4f9b925ac4"
+  },
+  "counts": {
+    "equipment": 5100,
+    "monsters": 2927,
+    "spells": 61,
+    "aliases": 859
+  },
+  "files": {
+    "equipment.json": {
+      "bytes": 1806335,
+      "sha256": "e5756e3bdfaee62e39e0832daeacd09a7564d1f94b2daf3809847661ae4f83d8"
+    },
+    "monsters.json": {
+      "bytes": 1493392,
+      "sha256": "fbdb5c71f82e08916ec049bf332c204c0be8ee0fd8c776362fdbaac9b0d8fd05"
+    },
+    "spells.json": {
+      "bytes": 6157,
+      "sha256": "960c10c39d0fdd1b394eba51521eac9cc1fc5640b75f74e7c5f4a933bbf9b15d"
+    },
+    "equipment_aliases.json": {
+      "bytes": 12173,
+      "sha256": "0e9b186fa17e2451132be6e6c78a1bf3cdf8b45ade27cda8a6f5ffb74f6b7e4d"
+    }
+  }
+}
