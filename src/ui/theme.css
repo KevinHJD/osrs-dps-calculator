@@ -96,7 +96,7 @@ a {
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  grid-template-areas: 'ctl hero' 'ctl rank' 'ctl loadouts' 'ctl bank' 'ctl steps';
+  grid-template-areas: 'ctl hero' 'ctl ttk' 'ctl rank' 'ctl loadouts' 'ctl bank' 'ctl steps';
   gap: 18px 24px;
   align-items: start;
 }
@@ -112,6 +112,10 @@ a {
 }
 .steps {
   grid-area: steps;
+}
+
+.ttk {
+  grid-area: ttk;
 }
 .bank {
   grid-area: bank;
@@ -942,7 +946,7 @@ button.link {
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hero' 'ctl' 'rank' 'loadouts' 'bank' 'steps';
+    grid-template-areas: 'hero' 'ctl' 'ttk' 'rank' 'loadouts' 'bank' 'steps';
   }
 
   .mini {
@@ -1395,4 +1399,188 @@ button.act:disabled {
 
 .compare .acts button.link {
   color: #8f1d10;
+}
+
+/* Special attack in de uitkomstkaart */
+.spec {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 2px solid var(--parch2);
+}
+
+.spechead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+
+.spec h3 {
+  margin: 0;
+  font:
+    700 17px/1.2 Inter,
+    system-ui,
+    sans-serif;
+}
+
+.specbar {
+  position: relative;
+  width: min(220px, 100%);
+  height: 20px;
+  background: #2a231a;
+  border: 2px solid var(--edge);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.specbar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#4fd14a, #23891f);
+}
+
+.specbar b {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.figs.small dd {
+  font-size: 18px;
+}
+
+.spec .info {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* Verdeling van de kill-tijd */
+.ttk {
+  padding: 16px 18px;
+}
+
+.ttk h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.ttk-sum {
+  margin: 0 0 8px;
+}
+
+.ttk-wait {
+  min-height: 210px;
+}
+
+.chartbox {
+  position: relative;
+}
+
+.chartbox svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.chartbox svg:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.ttk-chart.stale {
+  opacity: 0.55;
+}
+
+.chartbox .grid {
+  stroke: var(--parch2);
+  stroke-width: 1;
+}
+
+.chartbox .axis {
+  fill: var(--ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartbox .area {
+  fill: rgba(192, 40, 28, 0.1);
+}
+
+.chartbox .line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chartbox .dot {
+  fill: var(--red);
+  stroke: var(--parch);
+  stroke-width: 2;
+}
+
+.chartbox .label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chartbox .cross {
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+}
+
+.chartbox .tip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -6px);
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  background: var(--ink);
+  color: var(--parch);
+  border-radius: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chartbox .tip b {
+  font-size: 16px;
+  color: #fff;
+}
+
+.ttk-table {
+  margin-top: 8px;
+}
+
+.ttk-table summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ttk-table table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ttk-table th,
+.ttk-table td {
+  padding: 3px 14px 3px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.ttk .info {
+  margin: 8px 0 0;
+  font-size: 13px;
 }

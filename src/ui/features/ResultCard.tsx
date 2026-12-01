@@ -13,6 +13,7 @@ import { useGameData } from '../../data/gameData';
 import { knownOtherLevels, useSetup } from '../../state/setup';
 import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
+import { SpecialAttackBox } from './SpecialAttackBox';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
 import { itemLabel, skillLabel } from '../labels';
 
@@ -157,6 +158,7 @@ export function ResultCard({
             </div>
           )}
         </dl>
+        <SpecialAttackBox result={result} />
         {notes.length > 0 && (
           <ul className="notes">
             {notes.map((note) => (

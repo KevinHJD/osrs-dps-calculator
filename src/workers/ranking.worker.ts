@@ -1,17 +1,22 @@
 /// <reference lib="webworker" />
 import {
   combinedRequirements,
+  killTimeDistribution,
   missingRequirements,
   optimizeGear,
   rankCombos,
   type Encounter,
+  type KillTimePoint,
   type OptimizeResult,
   type Player,
   type RankingStyle,
 } from '../engine';
 import { loadGameData, type GameData } from '../data/gameData';
 
-/* Rekent de ranglijst en de beste setup buiten de hoofdthread, zodat de pagina vlot blijft. */
+/*
+ * Rekent de ranglijst, de beste setup en de verdeling van de kill-tijd buiten de hoofdthread,
+ * zodat de pagina vlot blijft.
+ */
 
 interface BaseRequest {
   id: number;
@@ -34,7 +39,14 @@ export interface OptimizeRequest extends BaseRequest {
   otherLevels: Readonly<Record<string, number>> | null;
 }
 
-export type WorkerRequest = RankingRequest | OptimizeRequest;
+export interface KillTimeRequest {
+  id: number;
+  kind: 'killTime';
+  player: Player;
+  encounter: Encounter;
+}
+
+export type WorkerRequest = RankingRequest | OptimizeRequest | KillTimeRequest;
 
 export interface RankingRowData {
   weaponId: number;
@@ -53,6 +65,7 @@ export interface WorkerResponse {
   id: number;
   rows?: RankingRowData[];
   optimized?: OptimizeResult;
+  killTime?: KillTimePoint[];
   error?: string;
 }
 
@@ -101,10 +114,21 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   try {
     data ??= loadGameData();
     const game = await data;
-    const response: WorkerResponse =
-      request.kind === 'rank'
-        ? { id: request.id, rows: rank(request, game) }
-        : { id: request.id, optimized: optimize(request, game) };
+    let response: WorkerResponse;
+    switch (request.kind) {
+      case 'rank':
+        response = { id: request.id, rows: rank(request, game) };
+        break;
+      case 'optimize':
+        response = { id: request.id, optimized: optimize(request, game) };
+        break;
+      case 'killTime':
+        response = {
+          id: request.id,
+          killTime: killTimeDistribution(request.player, request.encounter),
+        };
+        break;
+    }
     self.postMessage(response);
   } catch (error) {
     self.postMessage({
