@@ -9,7 +9,8 @@ import {
   type Raid,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { updateSetup, useSetup } from '../../state/setup';
+import { attackStyleText, monsterVersions, versionOf } from '../../data/monsterVersions';
+import { monsterChoice, updateSetup, useSetup } from '../../state/setup';
 import { WikiImage } from '../components/ItemIcon';
 import { NumberField } from '../components/NumberField';
 import { formatInteger } from '../format';
@@ -38,19 +39,9 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
     [data],
   );
   const results = useMemo(() => searchByName(names, query, (n) => n).slice(0, 30), [names, query]);
-  // Elke versie één keer: sommige monsters staan meer dan eens met dezelfde versie in de data
-  // (Jhallan, Fortress Guard …). De instelling bewaart alleen naam en versie, dus de app rekent dan
-  // altijd met de eerste; nog een optie "Standaard" zou niets doen.
-  const versionsByName = useMemo(
-    () =>
-      new Map(
-        [...data.monstersByName].map(([name, list]) => [
-          name,
-          [...new Set(list.map((m) => m.version))],
-        ]),
-      ),
-    [data],
-  );
+  // De versies om uit te kiezen: ook monsters met dezelfde naam en versie maar andere stats
+  // (Metzli met magic of ranged), en monsters met precies dezelfde stats maar één keer.
+  const versionsOf = (name: string) => monsterVersions(data.monstersByName.get(name) ?? []);
   const shown = open && query !== '' && results.length > 0;
   const activeName = shown ? results[active] : undefined;
 
@@ -61,7 +52,9 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
   }, [shown, active]);
 
   const monster = encounter.monster;
-  const versions = versionsByName.get(monster.name) ?? [monster.version];
+  const versions = monsterVersions(data.monstersByName.get(monster.name) ?? [monster]);
+  const version = versionOf(versions, monster);
+  const attackStyle = attackStyleText(monster);
   const stats = scaledStats(encounter);
   const scaled = stats.skills.hp !== monster.skills.hp || stats.skills.def !== monster.skills.def;
   const phases = monsterPhases(monster);
@@ -76,7 +69,11 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
 
   const choose = (name: string) => {
     const first = data.monstersByName.get(name)?.[0];
-    updateSetup((s) => ({ ...s, monster: { name, version: first?.version ?? '' }, phase: null }));
+    updateSetup((s) => ({
+      ...s,
+      monster: first ? monsterChoice(first) : { name, version: '' },
+      phase: null,
+    }));
     setQuery('');
     close();
   };
@@ -144,20 +141,21 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
             tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
           >
-            {results.map((name, index) => (
-              <li
-                key={name}
-                id={optionId(index)}
-                role="option"
-                aria-selected={index === active}
-                onClick={() => choose(name)}
-              >
-                {name}
-                {(versionsByName.get(name)?.length ?? 0) > 1 && (
-                  <small> · {versionsByName.get(name)?.length} versies</small>
-                )}
-              </li>
-            ))}
+            {results.map((name, index) => {
+              const count = versionsOf(name).length;
+              return (
+                <li
+                  key={name}
+                  id={optionId(index)}
+                  role="option"
+                  aria-selected={index === active}
+                  onClick={() => choose(name)}
+                >
+                  {name}
+                  {count > 1 && <small> · {count} versies</small>}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -178,6 +176,7 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
               </>
             )}{' '}
             · Defence <b>{stats.skills.def}</b> · Magic <b>{stats.skills.magic}</b>
+            {attackStyle && ` · Aanvalsstijl:\u00a0${attackStyle}`}
           </p>
         </div>
       </div>
@@ -190,20 +189,20 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
 
       <div className="two">
         {versions.length > 1 && (
-          <label>
+          // Zonder keuze voor de fase krijgt de versie de hele breedte: een label met een detail
+          // ("Before confrontation (slash)") past anders niet.
+          <label style={phases.length > 0 ? undefined : { gridColumn: '1 / -1' }}>
             Versie
             <select
-              value={monster.version}
-              onChange={(e) =>
-                updateSetup((s) => ({
-                  ...s,
-                  monster: { name: monster.name, version: e.target.value },
-                }))
-              }
+              value={version?.value ?? ''}
+              onChange={(e) => {
+                const chosen = versions.find((v) => v.value === e.target.value);
+                if (chosen) updateSetup((s) => ({ ...s, monster: monsterChoice(chosen.monster) }));
+              }}
             >
-              {versions.map((version) => (
-                <option key={version} value={version}>
-                  {version || 'Standaard'}
+              {versions.map((v) => (
+                <option key={v.value} value={v.value}>
+                  {v.label}
                 </option>
               ))}
             </select>
