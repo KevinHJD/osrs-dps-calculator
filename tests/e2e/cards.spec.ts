@@ -75,6 +75,16 @@ async function openWith(
 
 const notes = (page: Page) => page.locator('.hero .notes');
 
+const bankIds = (page: Page) =>
+  page.evaluate(
+    () =>
+      (
+        JSON.parse(localStorage.getItem('osrsdps.bank.v1') ?? '{}') as {
+          state: { itemIds: number[] };
+        }
+      ).state.itemIds,
+  );
+
 test.describe('uitkomst', () => {
   test('noemt de echte reden van 0 schade in plaats van "immuun"', async ({ page }) => {
     // Een bow met bolts in het ammo-slot.
@@ -169,5 +179,43 @@ test.describe('Mijn bank en loadouts', () => {
     await loadouts.getByRole('button', { name: 'Verwijderen' }).click();
     await expect(loadouts.locator('summary')).toContainText('(0 opgeslagen)');
     await expect(loadouts).toHaveAttribute('open', '');
+  });
+
+  test('een import zonder herkende items laat de bank staan', async ({ page }) => {
+    await openWith(page, {}, { itemIds: [ID.runeCrossbow, ID.abyssalWhip] });
+    const bank = page.locator('details.bank');
+    await page
+      .locator('#bank-text')
+      .fill('https://oldschool.runescape.wiki/w/Vorkath\nper ongeluk');
+    await expect(page.getByRole('radio', { name: 'Bank vervangen' })).toBeChecked();
+    await page.getByRole('button', { name: 'Importeren', exact: true }).click();
+    await expect(bank.getByRole('status')).toContainText(
+      'Niets herkend; je bank is niet gewijzigd.',
+    );
+    await expect(bank).toHaveAttribute('open', '');
+    expect(await bankIds(page)).toEqual([ID.runeCrossbow, ID.abyssalWhip]);
+  });
+
+  test('inlezen uit een bestand geeft ook bij "Zelf afvinken" een melding', async ({ page }) => {
+    await openWith(page, {}, { itemIds: [ID.runeCrossbow], mode: 'manual' });
+    const bank = page.locator('details.bank');
+    const input = bank.locator('input[type=file]');
+    await input.setInputFiles({
+      name: 'bank.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"versie": 2, "itemIds": "x"}'),
+    });
+    await expect(bank.locator('.info.bad')).toContainText('geen export van "Mijn bank"');
+    expect(await bankIds(page)).toEqual([ID.runeCrossbow]);
+
+    await input.setInputFiles({
+      name: 'bank.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({ versie: 1, datum: '2026-12-01', itemIds: [ID.abyssalWhip] }),
+      ),
+    });
+    await expect(bank.getByRole('status')).toContainText('1 uitrustingsitems herkend');
+    expect(await bankIds(page)).toEqual([ID.abyssalWhip]);
   });
 });

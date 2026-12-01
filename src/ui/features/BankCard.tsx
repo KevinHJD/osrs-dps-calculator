@@ -20,6 +20,44 @@ function uniqueByName(items: readonly EquipmentPiece[]): EquipmentPiece[] {
   return [...seen.values()];
 }
 
+/** Waar de laatste import vandaan kwam: geplakte tekst of een bestand. */
+type ImportSource = 'text' | 'file';
+
+type ImportFeedback =
+  { from: ImportSource; result: BankImportResult } | { from: ImportSource; error: string };
+
+/** Uitkomst van een import: hoeveel items herkend zijn, of dat er niets is gewijzigd. */
+function ImportMessage({ feedback }: { feedback: ImportFeedback }) {
+  if ('error' in feedback) return <p className="info bad">{feedback.error}</p>;
+  const { result } = feedback;
+  const skipped = [
+    result.notEquipment > 0 && `${formatInteger(result.notEquipment)} andere items overgeslagen`,
+    result.unknown.length > 0 && `${formatInteger(result.unknown.length)} regels niet herkend`,
+  ].filter((part): part is string => typeof part === 'string');
+  return (
+    <div className={result.itemIds.length === 0 ? 'info bad' : 'info'} role="status">
+      {result.itemIds.length === 0 ? (
+        <>
+          Niets herkend; je bank is niet gewijzigd.
+          {skipped.length > 0 && ` (${skipped.join(', ')}.)`}
+        </>
+      ) : (
+        <>
+          <b>{formatInteger(result.itemIds.length)}</b> uitrustingsitems herkend
+          {skipped.map((part) => `, ${part}`).join('')}.
+        </>
+      )}
+      {result.unknown.length > 0 && (
+        <details className="unknown">
+          <summary>Niet herkend</summary>
+          {result.unknown.slice(0, 60).join(' · ')}
+          {result.unknown.length > 60 && ' …'}
+        </details>
+      )}
+    </div>
+  );
+}
+
 /** "Mijn bank": importeren uit RuneLite of een lijst, afvinken, exporteren en weer inlezen. */
 export function BankCard() {
   const data = useGameData();
@@ -36,8 +74,7 @@ export function BankCard() {
   const owned = useOwnedItemIds(data);
   const [text, setText] = useState('');
   const [mode, setMode] = useState<'replace' | 'add'>('replace');
-  const [result, setResult] = useState<BankImportResult | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<ImportFeedback | null>(null);
   const [query, setQuery] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
   // Alleen bij het openen van de pagina: open als je al een bank hebt. Daarna open of dicht je hem
@@ -58,16 +95,18 @@ export function BankCard() {
     ? searchByName(allItems, query, (i) => i.name).slice(0, 40)
     : ownedItems.slice(0, 200);
 
-  const runImport = (input: string, importMode: 'replace' | 'add') => {
+  const runImport = (input: string, importMode: 'replace' | 'add', from: ImportSource) => {
     try {
       const parsed = parseBank(input, data);
+      setFeedback({ from, result: parsed });
+      // Niets herkend: dan blijft je bank zoals hij was, ook bij "Bank vervangen". De geplakte
+      // tekst blijft staan, zodat je hem kunt verbeteren.
+      if (parsed.itemIds.length === 0) return;
       if (importMode === 'replace') replace(parsed.itemIds);
       else add(parsed.itemIds);
-      setResult(parsed);
-      setError(null);
-      setText('');
+      if (from === 'text') setText('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setFeedback({ from, error: e instanceof Error ? e.message : String(e) });
     }
   };
 
@@ -159,29 +198,12 @@ export function BankCard() {
                   type="button"
                   className="act"
                   disabled={!text.trim()}
-                  onClick={() => runImport(text, mode)}
+                  onClick={() => runImport(text, mode, 'text')}
                 >
                   Importeren
                 </button>
               </div>
-              {error && <p className="info bad">{error}</p>}
-              {result && (
-                <p className="info" role="status">
-                  <b>{formatInteger(result.itemIds.length)}</b> uitrustingsitems herkend
-                  {result.notEquipment > 0 &&
-                    `, ${formatInteger(result.notEquipment)} andere items overgeslagen`}
-                  {result.unknown.length > 0 &&
-                    `, ${formatInteger(result.unknown.length)} regels niet herkend`}
-                  .
-                  {result.unknown.length > 0 && (
-                    <details className="unknown">
-                      <summary>Niet herkend</summary>
-                      {result.unknown.slice(0, 60).join(' · ')}
-                      {result.unknown.length > 60 && ' …'}
-                    </details>
-                  )}
-                </p>
-              )}
+              {feedback?.from === 'text' && <ImportMessage feedback={feedback} />}
             </>
           )}
           <input
@@ -227,7 +249,7 @@ export function BankCard() {
               hidden
               onChange={async (e) => {
                 const file = e.target.files?.[0];
-                if (file) runImport(await file.text(), 'replace');
+                if (file) runImport(await file.text(), 'replace', 'file');
                 e.target.value = '';
               }}
             />
@@ -242,6 +264,8 @@ export function BankCard() {
               Bank leegmaken
             </button>
           </div>
+          {/* Ook bij "Zelf afvinken": de uitkomst staat bij de knop waarmee je het bestand inlas. */}
+          {feedback?.from === 'file' && <ImportMessage feedback={feedback} />}
           {updatedAt && <p className="info">Laatst bijgewerkt op {formatDate(updatedAt)}.</p>}
         </>
       )}
