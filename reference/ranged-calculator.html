@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSRS Ranged-calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for one player, a game calculator that has to be exact
+   IDEA the OSRS interface itself: stone-brown side panel with orange labels, parchment chatbox for results
+   PICTURE a red hitsplat carrying the live max hit, beside the kill time, and a ranked bar list of every weapon/ammo combo
+   COLOUR stone brown ground and panels, parchment result cards, OSRS orange labels, yellow values, hitsplat red
+   TYPE Pixelify Sans for titles and big figures + Inter for text and controls
+   LAYOUT laptop: controls left, result and ranking right; phone: title, result, controls, ranking, with a slim sticky result bar */
+:root{color-scheme:dark;--bg:#1d1812;--stone:#3a3125;--inset:#2a231a;--edge:#100d09;--hl:#5f503b;--text:#f1e6c9;--muted:#c4b38f;--orange:#ff981f;--yellow:#ffdf3a;--parch:#dfcfa6;--parch2:#cdb88a;--ink:#24190d;--red:#c0281c;--redd:#6c120c;--warn:#ff7a52;--ok:#5fd35a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.splat text{font-family:"Pixelify Sans",Inter,system-ui,sans-serif}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{padding-bottom:8px}
+.top h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.01em;color:var(--orange);text-shadow:2px 2px 0 #000}
+.top p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-areas:'ctl hero' 'ctl rank';gap:18px 24px;align-items:start;padding-top:12px}
+.ctl{grid-area:ctl}
+.hero{grid-area:hero}
+.rank{grid-area:rank}
+.panel{background:var(--stone);border:3px solid var(--edge);box-shadow:inset 0 0 0 2px var(--hl);border-radius:6px;padding:18px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+fieldset:last-child{margin-bottom:0}
+legend,.lab{color:var(--orange);font-weight:700;font-size:14px;text-shadow:1px 1px 0 #000;padding:0;margin-bottom:6px}
+label{display:block;font-size:14px;color:var(--muted)}
+select,input[type=number]{width:100%;font:16px Inter,system-ui,sans-serif;color:var(--text);background:var(--inset);border:2px solid var(--edge);border-radius:4px;padding:9px 10px;min-height:44px;margin-top:4px}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+select:disabled{opacity:.45}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.one{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.info{margin:8px 0 0;font-size:14px;color:var(--muted)}
+.info b{color:var(--yellow);font-weight:600}
+.info .hit{color:var(--text);background:var(--edge);padding:1px 6px;border-radius:3px}
+.seg{display:flex;gap:6px;margin-top:4px}
+.seg button,.pre button{flex:1;font:600 15px Inter,system-ui,sans-serif;min-height:44px;color:var(--text);background:var(--inset);border:2px solid var(--edge);border-radius:4px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#6b4a1c;color:var(--yellow);box-shadow:inset 0 0 0 2px var(--orange)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pre button{flex:1 1 auto;min-height:40px;font-size:14px;padding:0 10px}
+.pre button:hover,.seg button:hover{border-color:var(--orange)}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--text);font-size:15px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--orange);margin:0}
+.tot{margin-top:12px;padding:10px 12px;background:var(--inset);border-radius:4px;font-size:14px;color:var(--muted)}
+.tot b{color:var(--yellow)}
+.card{background:var(--parch);color:var(--ink);border:3px solid var(--edge);box-shadow:inset 0 0 0 2px #f3e7c4,inset 0 0 40px rgba(110,80,30,.25);border-radius:6px}
+.hero{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:20px;align-items:center;padding:18px 22px}
+.hero h2{margin:0 0 10px;font-size:clamp(22px,3vw,30px);line-height:1.1}
+.splat{width:100%;max-width:220px;aspect-ratio:1;display:block;margin:auto}
+.splat.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.82)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px 18px;margin:0}
+.figs div{border-top:2px solid var(--parch2);padding-top:6px}
+.figs dt{font-size:13px;color:#5a4527;font-weight:600}
+.figs dd{margin:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.figs .main dd{font-family:"Pixelify Sans",Inter,sans-serif;font-size:clamp(34px,5vw,48px);line-height:1.05;color:var(--redd)}
+.notes{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.notes li{padding:3px 0}
+.notes .bad{color:#8f1d10;font-weight:700}
+.notes .good{color:#1f6b1c;font-weight:600}
+.rank{padding:16px 18px}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;margin-bottom:8px}
+.rhead h2{margin:0;font-size:22px;line-height:1.15}
+.rank .chk{color:var(--ink);font-size:14px}
+.rank ol{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em 4.2em;gap:10px;align-items:center;width:100%;text-align:left;font:15px Inter,system-ui,sans-serif;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--parch2);padding:7px 6px;min-height:44px;cursor:pointer;border-radius:3px}
+.row:hover{background:rgba(255,255,255,.28)}
+.row.on{background:#f4e9c8;box-shadow:inset 0 0 0 2px var(--red)}
+.row.off{opacity:.5}
+.nm b{display:block;font-weight:600;line-height:1.25}
+.nm small{color:#5a4527;font-size:13px}
+.nm i{font-style:normal;color:#8f1d10;font-weight:600}
+.track{height:14px;background:rgba(80,55,20,.18);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(#d0432f,#8e1a12)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.row .t{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#5a4527}
+.colh{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em 4.2em;gap:10px;padding:0 6px 4px;font-size:13px;color:#5a4527;font-weight:600}
+.colh span:nth-child(n+3){text-align:right}
+.foot{color:var(--muted);font-size:14px}
+.foot ul{margin:8px 0 0;padding-left:18px;max-width:90ch}
+.mini{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sl{display:block;font-size:14px;color:var(--muted)}
+.vs{margin:-6px 0 12px;font-size:15px;color:#5a4527}
+.figs .main{grid-column:1/-1}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'hero' 'ctl' 'rank'}}
+@media(max-width:900px){.mini.show{display:flex;position:sticky;top:0;z-index:5;justify-content:center;gap:14px;flex-wrap:wrap;background:var(--redd);color:#fff;font:600 15px Inter,sans-serif;padding:8px 12px;border-bottom:2px solid var(--edge)}.mini b{color:var(--yellow)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.splat{max-width:170px}.row,.colh{grid-template-columns:minmax(0,1fr) 4em 4em}.row .track{grid-column:1/-1;grid-row:2}.colh span:nth-child(2){display:none}.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.splat.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="mini" id="mini" aria-hidden="true">Max <b id="m1">0</b><span>Acc <b id="m2">0</b></span><span>DPS <b id="m3">0</b></span><span id="m4l">Kill <b id="m4">0</b></span></div>
+<header class="band top"><div class="wrap">
+<h1>Ranged-calculator</h1>
+<p>Kies een boss, je wapen, ammo en gear. Max hit, accuracy, DPS en kill-tijd rekenen live mee, en de ranglijst laat zien welk wapen het snelst is.</p>
+</div></header>
+<main class="band"><div class="wrap grid">
+<form class="panel ctl" id="f" autocomplete="off" onsubmit="return false">
+<fieldset><legend>Boss</legend>
+<label for="boss" class="sr">Boss</label><select id="boss"></select>
+<p class="info" id="bossinfo"></p>
+<div id="titanrow" hidden><label class="chk"><input type="checkbox" id="titanRange"> Ik sta buiten melee range</label></div>
+<div id="toarow" class="three" hidden>
+<label for="raid">Raid level<input type="number" id="raid" min="0" max="600" step="5"></label>
+<label for="party">Spelers<input type="number" id="party" min="1" max="8"></label>
+<label for="path">Path level<input type="number" id="path" min="0" max="6"></label>
+</div>
+</fieldset>
+<fieldset><legend>Jij</legend>
+<div class="two">
+<label for="level">Ranged-level<input type="number" id="level" min="1" max="99" inputmode="numeric"></label>
+<label for="potion">Potion<select id="potion"></select></label>
+<label for="prayer">Prayer<select id="prayer"></select></label>
+<div><span class="sl">Stijl</span><div class="seg" role="group" aria-label="Aanvalsstijl"><button type="button" id="rapid">Rapid</button><button type="button" id="accurate">Accurate</button></div></div>
+</div>
+</fieldset>
+<fieldset><legend>Wapen</legend>
+<div class="one">
+<label for="weapon">Wapen<select id="weapon"></select></label>
+<label for="ammo"><span id="ammolab">Ammo</span><select id="ammo"></select></label>
+</div>
+</fieldset>
+<fieldset><legend>Gear</legend>
+<div class="pre" id="presets"><button type="button" data-p="mixed">Mixed hide</button><button type="button" data-p="black">Black d'hide</button><button type="button" data-p="void">Void ranger</button><button type="button" data-p="empty">Alles leeg</button></div>
+<div class="two" id="gear"></div>
+<label class="chk" style="margin-top:8px"><input type="checkbox" id="task"> Op slayer task (slayer helm of black mask (i))</label>
+<label class="chk"><input type="checkbox" id="kandarin"> Kandarin hard diary (+10% kans op bolt-effect)</label>
+<p class="tot" id="tot"></p>
+</fieldset>
+</form>
+<div class="card hero" id="hero">
+<svg class="splat" id="splat" viewBox="0 0 200 200" role="img" aria-labelledby="maxlab"><title id="maxlab">Max hit</title><defs><radialGradient id="rg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ef5a3f"/><stop offset=".55" stop-color="#c0281c"/><stop offset="1" stop-color="#7a140c"/></radialGradient></defs><path id="blob" fill="url(#rg)" stroke="#2c0703" stroke-width="5"/><path id="shine" fill="#ffb59f" opacity=".45"/><text id="maxv" x="100" y="118" text-anchor="middle" font-size="64" font-weight="700" fill="#fff" stroke="#3a0905" stroke-width="7" paint-order="stroke">0</text><text x="100" y="150" text-anchor="middle" font-size="17" fill="#ffe7d8" stroke="#3a0905" stroke-width="4" paint-order="stroke">max hit</text></svg>
+<div>
+<h2 id="htitle"></h2>
+<p class="vs" id="vs"></p>
+<dl class="figs">
+<div class="main"><dt id="mainlab">Kill-tijd</dt><dd id="mainv">0</dd></div>
+<div><dt>DPS</dt><dd id="dpsv">0</dd></div>
+<div><dt>Accuracy</dt><dd id="accv">0</dd></div>
+<div><dt>Gem. schade per aanval</dt><dd id="avgv">0</dd></div>
+<div><dt>Aanvalssnelheid</dt><dd id="spdv">0</dd></div>
+</dl>
+<ul class="notes" id="notes"></ul>
+</div>
+</div>
+<div class="card rank">
+<div class="rhead"><h2 id="rtitle">Beste opties</h2><label class="chk"><input type="checkbox" id="onlyMine"> Alleen wat ik kan dragen</label></div>
+<div class="colh" aria-hidden="true"><span>Wapen en ammo</span><span></span><span>DPS</span><span id="colt">Kill</span></div>
+<ol id="rank"></ol>
+</div>
+</div></main>
+<footer class="band foot"><div class="wrap">
+<span class="lab">Zo is er gerekend</span>
+<ul>
+<li>Formules en stats komen uit de OSRS Wiki DPS-calculator (data van 30-11-2026). Geen special attacks, geen tijd tussen kills en geen overkill: kill-tijd is HP gedeeld door DPS.</li>
+<li>Ruby-effect: 20% van de huidige HP van de boss (max 100), gemiddeld over de hele kill. Bij de Gemstone Crab is dat altijd 60.</li>
+<li>Royal Titans: van buiten melee range krijg je ×6 accuracy, zoals in de wiki-calculator. ToA: HP en verdediging geschaald op raid level, aantal spelers en path level.</li>
+<li>Gemstone Crab: ranged XP per uur, inclusief de 12,5% XP-korting bij de crab. Hitpoints-XP komt daar nog bij.</li>
+</ul>
+</div></footer>
+<script>{
+// Data en rekenregels: OSRS Wiki DPS-calculator (weirdgloop/osrs-dps-calc), stand 30-11-2026.
+const BOSSES = [
+  { id: 'jad', name: 'TzTok-Jad (fire cape)', hp: 250, def: 480, light: 0, standard: 0, heavy: 0, attrs: [], slayer: true },
+  { id: 'branda', name: 'Royal Titans: Branda (vuur)', hp: 600, def: 100, light: 700, standard: 700, heavy: 700, attrs: ['fiery'], slayer: true, titan: true },
+  { id: 'eldric', name: 'Royal Titans: Eldric (ijs)', hp: 600, def: 100, light: 700, standard: 700, heavy: 700, attrs: [], slayer: true, titan: true },
+  { id: 'zulblue', name: 'Zulrah: blauw (Tanzanite)', hp: 500, def: 300, light: 0, standard: 0, heavy: 0, attrs: [], slayer: true, zulrah: true },
+  { id: 'zulgreen', name: 'Zulrah: groen (Serpentine)', hp: 500, def: 300, light: 50, standard: 50, heavy: 50, attrs: [], slayer: true, zulrah: true },
+  { id: 'ahrim', name: 'Barrows: Ahrim', hp: 100, def: 100, light: 0, standard: 0, heavy: 0, attrs: [], slayer: true },
+  { id: 'scurrius', name: 'Scurrius (solo)', hp: 500, def: 60, light: 20, standard: 20, heavy: 20, attrs: [], slayer: true },
+  { id: 'mole', name: 'Giant Mole', hp: 200, def: 200, light: 60, standard: 60, heavy: 60, attrs: [], slayer: true },
+  { id: 'kbd', name: 'King Black Dragon', hp: 240, def: 240, light: 70, standard: 70, heavy: 40, attrs: ['dragon', 'fiery'], slayer: true },
+  { id: 'prime', name: 'Dagannoth Prime', hp: 255, def: 255, light: 10, standard: 10, heavy: 10, attrs: [], slayer: true },
+  { id: 'zilyana', name: 'Commander Zilyana', hp: 255, def: 300, light: 100, standard: 100, heavy: 75, attrs: [], slayer: true },
+  { id: 'kree', name: "Kree'arra", hp: 255, def: 260, light: 200, standard: 200, heavy: 200, attrs: [], slayer: true },
+  { id: 'skotizo', name: 'Skotizo', hp: 450, def: 200, light: 130, standard: 130, heavy: 130, attrs: ['demon'], slayer: true },
+  { id: 'artio', name: 'Artio', hp: 450, def: 150, light: 40, standard: 40, heavy: 40, attrs: [], slayer: true },
+  { id: 'dawn', name: 'Grotesque Guardians: Dawn', hp: 450, def: 100, light: 0, standard: 0, heavy: 0, attrs: [], slayer: true },
+  { id: 'td', name: 'Tormented Demon', hp: 600, def: 150, light: 140, standard: 150, heavy: 90, attrs: ['demon'], slayer: true },
+  { id: 'xamphur', name: 'Xamphur', hp: 450, def: 100, light: 30, standard: 30, heavy: 30, attrs: [], slayer: false },
+  { id: 'vorkath', name: 'Vorkath', hp: 750, def: 214, light: 26, standard: 26, heavy: 26, attrs: ['dragon', 'undead', 'fiery'], slayer: true },
+  { id: 'maggot', name: 'Maggot King (op afstand)', hp: 1500, def: 200, light: 232, standard: 158, heavy: 43, attrs: [], slayer: true },
+  { id: 'zebak', name: 'ToA: Zebak', hp: 580, def: 70, light: 110, standard: 110, heavy: 110, attrs: [], slayer: false, toa: true, path: true },
+  { id: 'akkha', name: 'ToA: Akkha', hp: 400, def: 80, light: 60, standard: 60, heavy: 60, attrs: [], slayer: false, toa: true, path: true },
+  { id: 'baba', name: 'ToA: Ba-Ba', hp: 380, def: 80, light: 200, standard: 200, heavy: 120, attrs: [], slayer: false, toa: true, path: true },
+  { id: 'warden', name: 'ToA: Wardens fase 3', hp: 880, def: 150, light: 20, standard: 20, heavy: 20, attrs: [], slayer: false, toa: true },
+  { id: 'crab', name: 'Gemstone Crab (training)', hp: 50000, def: 1, light: 0, standard: 0, heavy: 0, attrs: [], slayer: false, infinite: true },
+];
+
+const AMMO = {
+  addy: { name: 'Adamant bolts', str: 100, req: 46 },
+  ruby: { name: 'Ruby bolts (e)', str: 103, req: 46, fx: 'ruby' },
+  diamond: { name: 'Diamond bolts (e)', str: 105, req: 46, fx: 'diamond' },
+  runite: { name: 'Runite bolts', str: 115, req: 61 },
+  dstone: { name: 'Dragonstone bolts (e)', str: 117, req: 61, fx: 'dstone' },
+  dragonb: { name: 'Dragon bolts', str: 122, req: 64 },
+  rubyd: { name: 'Ruby dragon bolts (e)', str: 122, req: 64, fx: 'ruby' },
+  diamondd: { name: 'Diamond dragon bolts (e)', str: 122, req: 64, fx: 'diamond' },
+  sun: { name: 'Sunlight antler bolts', str: 55, req: 66 },
+  moon: { name: 'Moonlight antler bolts', str: 60, req: 66 },
+  rack: { name: 'Bolt racks', str: 55, req: 70 },
+  runea: { name: 'Rune arrows', str: 49, req: 40 },
+  amea: { name: 'Amethyst arrows', str: 55, req: 50 },
+  mith: { name: 'Mithril darts', str: 9, req: 20 },
+  addyd: { name: 'Adamant darts', str: 17, req: 30 },
+  runed: { name: 'Rune darts', str: 26, req: 40 },
+  amed: { name: 'Amethyst darts', str: 28, req: 50 },
+  dragond: { name: 'Dragon darts', str: 35, req: 60 },
+};
+
+const WEAPONS = [
+  { id: 'addycb', name: 'Adamant crossbow', atk: 78, str: 0, speed: 6, type: 'heavy', req: 46, twoH: false, ammo: ['addy', 'ruby', 'diamond'] },
+  { id: 'runecb', name: 'Rune crossbow', atk: 90, str: 0, speed: 6, type: 'heavy', req: 61, twoH: false, ammo: ['addy', 'ruby', 'diamond', 'runite', 'dstone'] },
+  { id: 'dragoncb', name: 'Dragon crossbow', atk: 94, str: 0, speed: 6, type: 'heavy', req: 64, twoH: false, ammo: ['ruby', 'diamond', 'runite', 'dstone', 'dragonb', 'rubyd', 'diamondd'] },
+  { id: 'suncb', name: "Hunters' sunlight crossbow", atk: 79, str: 0, speed: 4, type: 'heavy', req: 66, extra: '+ 50 Hunter', twoH: false, ammo: ['sun', 'moon'] },
+  { id: 'karil', name: "Karil's crossbow", atk: 84, str: 0, speed: 4, type: 'heavy', req: 70, twoH: true, ammo: ['rack'] },
+  { id: 'msbi', name: 'Magic shortbow (i)', atk: 75, str: 0, speed: 4, type: 'standard', req: 50, twoH: true, ammo: ['runea', 'amea'] },
+  { id: 'camphor', name: 'Camphor blowpipe', atk: 12, str: 2, speed: 3, type: 'light', req: 45, twoH: true, ammo: ['mith'] },
+  { id: 'ironwood', name: 'Ironwood blowpipe', atk: 16, str: 4, speed: 3, type: 'light', req: 55, twoH: true, ammo: ['mith', 'addyd'] },
+  { id: 'rosewood', name: 'Rosewood blowpipe', atk: 22, str: 6, speed: 3, type: 'light', req: 65, twoH: true, ammo: ['mith', 'addyd', 'runed'] },
+  { id: 'toxic', name: 'Toxic blowpipe', atk: 30, str: 20, speed: 3, type: 'light', req: 75, twoH: true, ammo: ['mith', 'addyd', 'runed', 'amed', 'dragond'] },
+];
+
+// [naam, ranged attack, ranged strength, kenmerk]
+const GEAR = {
+  head: [['Geen', 0, 0], ['Coif', 2, 0], ['Archer helm', 6, 0], ['Ranger hat', 6, 0], ['Guthix coif', 7, 0], ["Karil's coif", 7, 0], ['Hueycoatl hide coif', 7, 0], ['Crystal helm', 9, 0], ['Armadyl helmet', 10, 0], ['Masori mask', 12, 2], ['Slayer helmet (i)', 3, 0, 'slayer'], ['Black mask (i)', 0, 0, 'slayer'], ['Void ranger helm', 0, 0, 'void']],
+  cape: [['Geen', 0, 0], ['Fire cape', 1, 0], ['Infernal cape', 1, 0], ["Ava's attractor", 2, 0], ["Ava's accumulator", 4, 0], ['Mixed hide cape', 5, 0], ["Ava's assembler", 8, 2]],
+  neck: [['Geen', 0, 0], ['Amulet of accuracy', 4, 0], ['Amulet of power', 6, 0], ['Amulet of glory', 10, 0], ['Amulet of fury', 10, 0], ['Necklace of Fangs', 12, 1], ['Necklace of anguish', 15, 5], ['Salve amulet(i)', 0, 0, 'salvei'], ['Salve amulet(ei)', 0, 0, 'salveei']],
+  body: [['Geen', 0, 0], ["Green d'hide body", 15, 0], ["Blue d'hide body", 20, 0], ["Red d'hide body", 25, 0], ['Mixed hide top', 27, 0], ["Black d'hide body", 30, 0], ["Guthix d'hide body", 30, 0], ['Hueycoatl hide body', 30, 0], ["Karil's leathertop", 30, 0], ['Crystal body', 31, 0], ['Armadyl chestplate', 33, 0], ['Void knight top', 0, 0, 'void'], ['Elite void top', 0, 0, 'evoid']],
+  legs: [['Geen', 0, 0], ["Green d'hide chaps", 8, 0], ["Blue d'hide chaps", 11, 0], ["Red d'hide chaps", 14, 0], ['Mixed hide legs', 14, 0], ["Black d'hide chaps", 17, 0], ['Guthix chaps', 17, 0], ['Hueycoatl hide chaps', 17, 0], ["Karil's leatherskirt", 17, 0], ['Crystal legs', 18, 0], ['Armadyl chainskirt', 20, 0], ['Void knight robe', 0, 0, 'void'], ['Elite void robe', 0, 0, 'evoid']],
+  hands: [['Geen', 0, 0], ['Combat bracelet', 7, 0], ['Regen bracelet', 7, 0], ["Green d'hide vambraces", 8, 0], ["Blue d'hide vambraces", 9, 0], ["Red d'hide vambraces", 10, 0], ["Black d'hide vambraces", 11, 0], ['Guthix bracers', 11, 0], ['Hueycoatl hide vambraces', 11, 0], ['Barrows gloves', 12, 0], ['Zaryte vambraces', 18, 2], ['Void knight gloves', 0, 0, 'void']],
+  feet: [['Geen', 0, 0], ['Snakeskin boots', 3, 0], ['Mixed hide boots', 5, 0], ["Guthix d'hide boots", 7, 0], ['Ranger boots', 8, 0], ['Pegasian boots', 12, 1]],
+  ring: [['Geen', 0, 0], ['Archers ring', 4, 0], ['Brimstone ring', 4, 0], ['Archers ring (i)', 8, 0], ['Venator ring', 10, 2]],
+  shield: [['Geen', 0, 0], ["Black d'hide shield", 7, 0], ['Unholy book', 8, 0], ['Odium ward', 12, 4], ['Dragonfire ward', 15, 8], ['Twisted buckler', 18, 10]],
+};
+
+const PRAYERS = {
+  none: { name: 'Geen', acc: [100, 100], str: [100, 100] },
+  sharp: { name: 'Sharp Eye (8)', acc: [105, 100], str: [105, 100] },
+  hawk: { name: 'Hawk Eye (26)', acc: [110, 100], str: [110, 100] },
+  eagle: { name: 'Eagle Eye (44)', acc: [115, 100], str: [115, 100] },
+  deadeye: { name: 'Deadeye (62)', acc: [118, 100], str: [118, 100] },
+  rigour: { name: 'Rigour (74)', acc: [120, 100], str: [123, 100] },
+};
+
+const POTIONS = {
+  none: { name: 'Geen', boost: () => 0 },
+  ranging: { name: 'Ranging potion', boost: (l) => Math.floor(4 + l * 0.1) },
+  superr: { name: 'Super ranging (NMZ)', boost: (l) => Math.floor(5 + l * 0.15) },
+};
+
+const trunc = Math.trunc;
+
+function hitChance(atk, def) {
+  return atk > def ? 1 - (def + 2) / (2 * (atk + 1)) : atk / (2 * (def + 1));
+}
+
+// ToA: HP en verdediging schalen met raid level, path level en party size.
+function scaledBoss(b, opt) {
+  if (!b.toa) return { hp: b.hp, defMult: 1 };
+  const invo = Math.max(0, opt.raid | 0);
+  let hp = b.hp;
+  hp += trunc(hp * trunc(4 * invo / 10) / 100);
+  const path = Math.min(6, Math.max(0, opt.path | 0));
+  if (b.path && path >= 1) hp = trunc(hp * (100 + 3 + 5 * path) / 100);
+  const party = Math.min(8, Math.max(1, opt.party | 0));
+  if (party >= 2) {
+    let f = 9 * (party >= 3 ? 2 : 1);
+    if (party >= 4) f += 6 * (party - 3);
+    hp = trunc(hp * (10 + f) / 10);
+  }
+  if (hp > 100) {
+    const r = hp > 300 ? 10 : 5;
+    hp = trunc((hp + trunc(r / 2)) / r) * r;
+  }
+  return { hp, defMult: (250 + invo) / 250 };
+}
+
+// Gemiddelde van een gelijkverdeelde hit 0..max; bij Zulrah worden hits boven 50 een worp van 5-45.
+function meanHit(max, zulrah) {
+  if (!zulrah || max <= 50) return max / 2;
+  let s = 0;
+  for (let x = 0; x <= max; x += 1) s += x > 50 ? 25 : x;
+  return s / (max + 1);
+}
+
+// Ruby-effect: 20% van de huidige HP (max 100), gemiddeld over de hele kill.
+function rubyAverage(hp, boss) {
+  if (boss.infinite) return 60;
+  let s = 0;
+  for (let h = 1; h <= hp; h += 1) {
+    let d = Math.min(100, trunc(h * 20 / 100));
+    if (boss.zulrah && d > 50) d = 25;
+    s += d;
+  }
+  return s / hp;
+}
+
+function gearInfo(sel, weapon) {
+  let atk = 0;
+  let str = 0;
+  const tags = {};
+  Object.keys(GEAR).forEach((slot) => {
+    if (slot === 'shield' && weapon.twoH) return;
+    const item = GEAR[slot][sel[slot] || 0] || GEAR[slot][0];
+    atk += item[1];
+    str += item[2];
+    if (item[3]) tags[slot] = item[3];
+  });
+  const isVoid = (s) => s === 'void' || s === 'evoid';
+  const voidSet = tags.head === 'void' && isVoid(tags.body) && isVoid(tags.legs) && tags.hands === 'void';
+  const elite = voidSet && tags.body === 'evoid' && tags.legs === 'evoid';
+  return { atk, str, tags, voidSet, elite };
+}
+
+function calc(p) {
+  const boss = BOSSES.find((b) => b.id === p.boss) || BOSSES[0];
+  const weapon = WEAPONS.find((w) => w.id === p.weapon) || WEAPONS[0];
+  const ammoKey = weapon.ammo.includes(p.ammo) ? p.ammo : weapon.ammo[0];
+  const ammo = AMMO[ammoKey];
+  const prayer = PRAYERS[p.prayer] || PRAYERS.none;
+  const potion = POTIONS[p.potion] || POTIONS.none;
+  const lvl = Math.min(99, Math.max(1, p.level | 0));
+  const boosted = lvl + potion.boost(lvl);
+  const rapid = p.style !== 'accurate';
+  const g = gearInfo(p.gear || {}, weapon);
+  const gearAtk = g.atk + weapon.atk;
+  const gearStr = g.str + weapon.str + ammo.str;
+
+  let accLvl = trunc(boosted * prayer.acc[0] / prayer.acc[1]) + (rapid ? 0 : 3) + 8;
+  if (g.voidSet) accLvl = trunc(accLvl * 11 / 10);
+  let atkRoll = accLvl * (gearAtk + 64);
+
+  let strLvl = p.prayer === 'sharp' && boosted <= 20 ? boosted + 1 : trunc(boosted * prayer.str[0] / prayer.str[1]);
+  strLvl += (rapid ? 0 : 3) + 8;
+  if (g.elite) strLvl = trunc(strLvl * 9 / 8);
+  else if (g.voidSet) strLvl = trunc(strLvl * 11 / 10);
+  let max = trunc((strLvl * (64 + gearStr) + 320) / 640);
+
+  const undead = boss.attrs.includes('undead');
+  let bonus = '';
+  if (g.tags.neck === 'salveei' && undead) {
+    atkRoll = trunc(atkRoll * 6 / 5); max = trunc(max * 6 / 5); bonus = 'Salve (ei) +20%';
+  } else if (g.tags.neck === 'salvei' && undead) {
+    atkRoll = trunc(atkRoll * 7 / 6); max = trunc(max * 7 / 6); bonus = 'Salve (i) +16,7%';
+  } else if (g.tags.head === 'slayer' && p.task && boss.slayer) {
+    atkRoll = trunc(atkRoll * 23 / 20); max = trunc(max * 23 / 20); bonus = 'Slayer helm (i) +15%';
+  }
+  if (boss.titan && p.titanRange) atkRoll *= 6;
+
+  const sc = scaledBoss(boss, p);
+  let defRoll = (boss.def + 9) * (boss[weapon.type] + 64);
+  if (boss.toa) defRoll = trunc(defRoll * sc.defMult);
+
+  const acc = hitChance(atkRoll, defRoll);
+  const normal = acc * meanHit(max, boss.zulrah);
+  const k = p.kandarin ? 1.1 : 1;
+  let perHit = normal;
+  let fx = null;
+  if (ammo.fx === 'ruby') {
+    const ch = 0.06 * k;
+    const dmg = rubyAverage(sc.hp, boss);
+    perHit = ch * dmg + (1 - ch) * normal;
+    fx = { name: 'Blood Forfeit', chance: ch, dmg };
+  } else if (ammo.fx === 'diamond') {
+    const ch = 0.1 * k;
+    const effMax = trunc(max * 115 / 100);
+    perHit = ch * meanHit(effMax, boss.zulrah) + (1 - ch) * normal;
+    fx = { name: 'Armour Piercing', chance: ch, dmg: meanHit(effMax, boss.zulrah) };
+  } else if (ammo.fx === 'dstone') {
+    if (boss.attrs.includes('fiery') || boss.attrs.includes('dragon')) {
+      fx = { name: "Dragon's Breath", chance: 0, dmg: 0, immune: true };
+    } else {
+      const ch = 0.06 * k;
+      const extra = trunc(boosted * 2 / 10);
+      perHit = normal + acc * ch * extra;
+      fx = { name: "Dragon's Breath", chance: ch, dmg: extra };
+    }
+  }
+  const ticks = weapon.speed - (rapid ? 1 : 0);
+  const dps = perHit / (ticks * 0.6);
+  const reqLvl = Math.max(weapon.req, ammo.req);
+  return {
+    boss, weapon, ammoKey, ammo, lvl, boosted, gearAtk, gearStr, atkRoll, defRoll, acc, max, perHit, dps, ticks,
+    hp: sc.hp, ttk: boss.infinite ? null : sc.hp / dps,
+    xph: boss.infinite ? dps * 3600 * 4 * 0.875 : null,
+    fx, bonus, voidSet: g.voidSet, elite: g.elite, reqLvl, canUse: lvl >= reqLvl,
+  };
+}
+
+function ranking(p) {
+  const rows = [];
+  WEAPONS.forEach((w) => w.ammo.forEach((a) => rows.push(calc({ ...p, weapon: w.id, ammo: a }))));
+  return rows.sort((x, y) => y.dps - x.dps);
+}
+
+if (typeof module !== 'undefined') module.exports = { BOSSES, WEAPONS, AMMO, GEAR, PRAYERS, POTIONS, calc, ranking, scaledBoss, hitChance };
+
+const $ = (id) => document.getElementById(id);
+const KEY = 'osrs-ranged-calc-v1';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n, d) => n.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
+const clock = (s) => { if (!isFinite(s)) return '—'; const t = Math.round(s); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const idx = (slot, name) => Math.max(0, GEAR[slot].findIndex((g) => g[0] === name));
+const SLOTS = [['head', 'Hoofd'], ['cape', 'Cape'], ['neck', 'Ketting'], ['body', 'Body'], ['legs', 'Benen'], ['hands', 'Handen'], ['feet', 'Voeten'], ['ring', 'Ring'], ['shield', 'Schild']];
+const PRESETS = {
+  mixed: { cape: 'Mixed hide cape', body: 'Mixed hide top', legs: 'Mixed hide legs', feet: 'Mixed hide boots' },
+  black: { body: "Black d'hide body", legs: "Black d'hide chaps", hands: "Black d'hide vambraces" },
+  void: { head: 'Void ranger helm', body: 'Void knight top', legs: 'Void knight robe', hands: 'Void knight gloves' },
+};
+const state = {
+  boss: 'jad', level: 66, potion: 'ranging', prayer: 'eagle', style: 'rapid', weapon: 'runecb', ammo: 'ruby',
+  gear: { cape: idx('cape', 'Mixed hide cape'), body: idx('body', 'Mixed hide top'), legs: idx('legs', 'Mixed hide legs'), feet: idx('feet', 'Mixed hide boots'), hands: idx('hands', "Black d'hide vambraces"), neck: idx('neck', 'Amulet of glory') },
+  task: false, kandarin: false, titanRange: true, raid: 150, party: 1, path: 0, onlyMine: false, v: 2,
+};
+try { const saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && typeof saved === 'object') { if (!saved.v && saved.gear && saved.gear.neck >= 5) saved.gear.neck += 1; Object.assign(state, saved, { gear: { ...state.gear, ...(saved.gear || {}) }, v: 2 }); } } catch (e) { /* geen opslag */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* geen opslag */ } };
+
+$('boss').innerHTML = BOSSES.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+$('potion').innerHTML = Object.entries(POTIONS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+$('prayer').innerHTML = Object.entries(PRAYERS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join('');
+$('weapon').innerHTML = WEAPONS.map((w) => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+const label = (it) => esc(it[0]) + (it[1] || it[2] ? ` (+${it[1]}${it[2] ? `, +${it[2]} str` : ''})` : '');
+$('gear').innerHTML = SLOTS.map(([s, n]) => `<label for="g-${s}">${n}<select id="g-${s}" data-slot="${s}">${GEAR[s].map((it, i) => `<option value="${i}">${label(it)}</option>`).join('')}</select></label>`).join('');
+
+function fillAmmo() {
+  const w = WEAPONS.find((x) => x.id === state.weapon) || WEAPONS[0];
+  if (!w.ammo.includes(state.ammo)) state.ammo = w.ammo[0];
+  $('ammo').innerHTML = w.ammo.map((a) => `<option value="${a}">${esc(AMMO[a].name)} (+${AMMO[a].str})</option>`).join('');
+  $('ammolab').textContent = w.type === 'light' ? 'Darts' : (w.type === 'standard' ? 'Pijlen' : 'Bolts');
+}
+
+function syncInputs() {
+  ['boss', 'potion', 'prayer', 'weapon'].forEach((k) => { $(k).value = state[k]; });
+  fillAmmo();
+  $('ammo').value = state.ammo;
+  ['level', 'raid', 'party', 'path'].forEach((k) => { $(k).value = state[k]; });
+  ['task', 'kandarin', 'titanRange', 'onlyMine'].forEach((k) => { $(k).checked = !!state[k]; });
+  SLOTS.forEach(([s]) => { $('g-' + s).value = state.gear[s] || 0; });
+  $('rapid').setAttribute('aria-pressed', state.style !== 'accurate');
+  $('accurate').setAttribute('aria-pressed', state.style === 'accurate');
+}
+
+let lastMax = null;
+function render() {
+  const r = calc(state);
+  const b = r.boss;
+  const w = r.weapon;
+  $('g-shield').disabled = w.twoH;
+  $('titanrow').hidden = !b.titan;
+  $('toarow').hidden = !b.toa;
+  const types = [['light', 'light'], ['standard', 'standard'], ['heavy', 'heavy']].map(([k, n]) => `<span class="${k === w.type ? 'hit' : ''}">${n} ${b[k]}</span>`).join(' · ');
+  $('bossinfo').innerHTML = b.infinite ? `Oneindig HP · Defence <b>${b.def}</b> · ranged def ${types}` : `HP <b>${r.hp}</b>${b.toa ? ' (geschaald)' : ''} · Defence <b>${b.def}</b> · ranged def ${types}`;
+  $('tot').innerHTML = `Totaal met dit wapen: ranged attack <b>+${r.gearAtk}</b> · ranged strength <b>+${r.gearStr}</b>. Vergelijk met Equipment Stats in de game.`;
+
+  $('maxv').textContent = r.max;
+  if (lastMax !== null && lastMax !== r.max) { const s = $('splat'); s.classList.remove('pop'); void s.getBoundingClientRect(); s.classList.add('pop'); }
+  lastMax = r.max;
+  $('htitle').textContent = `${w.name} + ${r.ammo.name}`;
+  $('vs').textContent = `tegen ${b.name}`;
+  $('mainlab').textContent = b.infinite ? 'Ranged XP per uur' : 'Kill-tijd (m:ss)';
+  $('mainv').textContent = b.infinite ? nf(Math.round(r.xph), 0) : clock(r.ttk);
+  $('dpsv').textContent = nf(r.dps, 2);
+  $('accv').textContent = nf(r.acc * 100, 1) + '%';
+  $('avgv').textContent = nf(r.perHit, 2);
+  $('spdv').textContent = `${r.ticks} ticks · ${nf(r.ticks * 0.6, 1)} s`;
+
+  const notes = [];
+  if (!r.canUse) notes.push(`<li class="bad">Hiervoor heb je ${r.reqLvl} Ranged nodig${w.extra ? ` (${esc(w.extra)})` : ''}.</li>`);
+  else if (w.extra) notes.push(`<li>Let op: dit wapen vraagt ook ${esc(w.extra)}.</li>`);
+  if (b.titan && !state.titanRange) notes.push('<li class="bad">In melee range heeft deze titan +700 ranged defence: ga op afstand staan.</li>');
+  if (r.fx && r.fx.immune) notes.push('<li>Het Dragonstone-effect werkt niet op deze boss.</li>');
+  else if (r.fx) notes.push(`<li>${esc(r.ammo.name)}: ${nf(r.fx.chance * 100, 1)}% kans per schot op gemiddeld ${nf(r.fx.dmg, 0)} schade.</li>`);
+  if (r.ammo.fx === 'ruby') notes.push('<li>Het ruby-effect kost je 10% van je huidige HP.</li>');
+  if (r.bonus) notes.push(`<li class="good">${esc(r.bonus)} actief.</li>`);
+  if (r.elite) notes.push('<li class="good">Elite void actief: +10% accuracy, +12,5% schade.</li>');
+  else if (r.voidSet) notes.push('<li class="good">Void ranger actief: +10% accuracy en schade.</li>');
+  $('notes').innerHTML = notes.join('');
+
+  $('m1').textContent = r.max;
+  $('m2').textContent = nf(r.acc * 100, 0) + '%';
+  $('m3').textContent = nf(r.dps, 2);
+  $('m4l').firstChild.textContent = b.infinite ? 'XP/u ' : 'Kill ';
+  $('m4').textContent = b.infinite ? nf(Math.round(r.xph), 0) : clock(r.ttk);
+
+  $('rtitle').textContent = `Snelste opties tegen ${b.name}`;
+  $('colt').textContent = b.infinite ? 'XP/u' : 'Kill';
+  const rows = ranking(state).filter((x) => !state.onlyMine || x.canUse);
+  const top = rows.length ? rows[0].dps : 1;
+  $('rank').innerHTML = rows.length ? rows.map((x) => {
+    const on = x.weapon.id === w.id && x.ammoKey === r.ammoKey;
+    const need = x.canUse ? '' : ` <i>vereist ${x.reqLvl}</i>`;
+    const last = b.infinite ? `${nf(x.xph / 1000, 1)}k` : clock(x.ttk);
+    return `<li><button type="button" class="row${on ? ' on' : ''}${x.canUse ? '' : ' off'}" data-w="${x.weapon.id}" data-a="${x.ammoKey}" aria-pressed="${on}"><span class="nm"><b>${esc(x.weapon.name)}</b><small>${esc(x.ammo.name)}</small>${need}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(2, (x.dps / top) * 100).toFixed(1)}%"></span></span><span class="v">${nf(x.dps, 2)}</span><span class="t">${last}</span></button></li>`;
+  }).join('') : '<li class="info" style="color:var(--ink)">Met dit Ranged-level kun je nog geen van deze wapens dragen.</li>';
+  save();
+}
+
+function readNum(id, lo, hi, dflt) { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : dflt; }
+
+$('f').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.slot) state.gear[t.dataset.slot] = +t.value;
+  else if (['boss', 'potion', 'prayer', 'ammo'].includes(t.id)) state[t.id] = t.value;
+  else if (t.id === 'weapon') { state.weapon = t.value; fillAmmo(); $('ammo').value = state.ammo; }
+  else if (['task', 'kandarin', 'titanRange'].includes(t.id)) state[t.id] = t.checked;
+  render();
+});
+$('f').addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'level') state.level = readNum('level', 1, 99, state.level);
+  else if (t.id === 'raid') state.raid = readNum('raid', 0, 600, state.raid);
+  else if (t.id === 'party') state.party = readNum('party', 1, 8, state.party);
+  else if (t.id === 'path') state.path = readNum('path', 0, 6, state.path);
+  else return;
+  render();
+});
+['rapid', 'accurate'].forEach((id) => $(id).addEventListener('click', () => { state.style = id; syncInputs(); render(); }));
+$('presets').addEventListener('click', (e) => {
+  const p = e.target.closest('button');
+  if (!p) return;
+  if (p.dataset.p === 'empty') state.gear = {};
+  else Object.entries(PRESETS[p.dataset.p]).forEach(([s, n]) => { state.gear[s] = idx(s, n); });
+  syncInputs(); render();
+});
+$('onlyMine').addEventListener('change', (e) => { state.onlyMine = e.target.checked; render(); });
+$('rank').addEventListener('click', (e) => {
+  const row = e.target.closest('button.row');
+  if (!row) return;
+  state.weapon = row.dataset.w; state.ammo = row.dataset.a;
+  syncInputs(); render();
+});
+
+function blobPath(cx, cy, R, bumps, seed, scale) {
+  let s = seed;
+  const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const pts = [];
+  const n = bumps * 2;
+  for (let i = 0; i < n; i += 1) {
+    const a = (i / n) * Math.PI * 2;
+    const r = R * scale * (i % 2 ? 0.8 + rnd() * 0.08 : 1 + rnd() * 0.07);
+    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+  }
+  let d = '';
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % n];
+    const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    d += (i === 0 ? `M${m[0].toFixed(1)},${m[1].toFixed(1)}` : '') + ` Q${q[0].toFixed(1)},${q[1].toFixed(1)} ${((q[0] + pts[(i + 2) % n][0]) / 2).toFixed(1)},${((q[1] + pts[(i + 2) % n][1]) / 2).toFixed(1)}`;
+  });
+  return d + 'Z';
+}
+$('blob').setAttribute('d', blobPath(100, 100, 82, 9, 7, 1));
+$('shine').setAttribute('d', blobPath(78, 70, 24, 6, 11, 1));
+
+const mini = $('mini');
+if ('IntersectionObserver' in window) {
+  const heroObs = new IntersectionObserver((ents) => { ents.forEach((en) => mini.classList.toggle('show', !en.isIntersecting)); });
+  heroObs.observe($('hero'));
+}
+
+syncInputs();
+render();
+}</script>
+</body>
+</html>
