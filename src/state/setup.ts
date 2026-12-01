@@ -8,6 +8,9 @@ import {
   EQUIPMENT_SLOTS,
   fittingDartId,
   monsterPhases,
+  POTIONS,
+  PRAYERS,
+  SKILL_KEYS,
   type CombatStyle,
   type EquipmentPiece,
   type EquipmentSlot,
@@ -32,7 +35,12 @@ export const CAST_STANCES: readonly Stance[] = ['Autocast', 'Defensive Autocast'
  * alleen namen, id's en getallen. De volledige objecten maken we met resolvePlayer/resolveEncounter.
  */
 export interface Setup {
-  monster: { name: string; version: string };
+  /**
+   * Het monster. Sommige monsters staan meer dan eens met dezelfde naam en versie in de data
+   * (Metzli met magic of ranged …); het id kiest dan welke. Oudere links en opgeslagen instellingen
+   * hebben geen id: dan telt de eerste met deze versie.
+   */
+  monster: { name: string; version: string; id?: number };
   partySize: number;
   toa: { raidLevel: number; pathLevel: number };
   coxChallengeMode: boolean;
@@ -65,6 +73,12 @@ export interface Setup {
     | 'soulreaperStacks'
   >;
 }
+
+/** De speler-kant van een instelling: alles behalve het monster en de raid-instellingen. */
+export type PlayerSetup = Omit<
+  Setup,
+  'monster' | 'partySize' | 'toa' | 'coxChallengeMode' | 'phase'
+>;
 
 /** Startinstelling, gelijk aan de geteste ranged-calculator (reference/ranged-calculator.html). */
 const DEFAULT_GEAR: Partial<Record<EquipmentSlot, string>> = {
@@ -180,9 +194,25 @@ export function resolvePlayer(setup: Setup, data: GameData): Player {
   return player;
 }
 
+/** Wat de instelling van een gekozen monster bewaart: naam, versie en id. */
+export const monsterChoice = (monster: Monster): Setup['monster'] => ({
+  name: monster.name,
+  version: monster.version,
+  id: monster.id,
+});
+
+/**
+ * Het monster van de instelling: het eerste met deze naam, versie en id. Zonder id (oudere links
+ * en opgeslagen instellingen) of met een id dat niet (meer) bij deze versie hoort, het eerste met
+ * deze versie, en anders de eerste versie.
+ */
 export function resolveMonster(setup: Setup, data: GameData): Monster {
-  const versions = data.monstersByName.get(setup.monster.name) ?? data.monsters;
-  const monster = versions.find((m) => m.version === setup.monster.version) ?? versions[0];
+  const { name, version, id } = setup.monster;
+  const versions = data.monstersByName.get(name) ?? data.monsters;
+  const monster =
+    (id === undefined ? undefined : versions.find((m) => m.id === id && m.version === version)) ??
+    versions.find((m) => m.version === version) ??
+    versions[0];
   if (!monster) throw new Error('Er zijn geen monsters geladen');
   return monster;
 }
@@ -191,45 +221,171 @@ export function resolveEncounter(setup: Setup, data: GameData): Encounter {
   const monster = resolveMonster(setup, data);
   const encounter = createEncounter(monster);
   const phases = monsterPhases(monster);
+  // De HP van de Guardians in CoX hangt af van de Mining-levels van de hele party (151 + de som
+  // gedeeld door de partygrootte). We nemen aan dat iedereen jouw Mining-level heeft (99 als je
+  // geen levels opgeeft).
+  const mining = setup.levelMode === 'none' ? 99 : setup.skills.mining;
   return {
     ...encounter,
     partySize: setup.partySize,
     toa: { ...setup.toa },
-    cox: { ...encounter.cox, challengeMode: setup.coxChallengeMode },
+    cox: {
+      ...encounter.cox,
+      challengeMode: setup.coxChallengeMode,
+      partySumMiningLevel: setup.partySize * mining,
+    },
     phase: setup.phase !== null && phases.includes(setup.phase) ? setup.phase : (phases[0] ?? null),
   };
 }
 
-/**
- * Vult een opgeslagen instelling van een eerdere versie aan. Versie 2 (fase 4) voegt de naam voor de
- * hiscores, overige levels, de spell en de magic- en melee-effecten toe; versie 3 de keuze waar de
- * levels vandaan komen.
+/*
+ * Controle van een instelling uit localStorage of een link. Daar kan van alles in staan: een link
+ * met ontbrekende velden, een potion die de rekenkern niet kent, of opgeslagen gegevens van een
+ * oudere versie. Zonder controle crasht de pagina daarop, en omdat de instelling wordt bewaard,
+ * blijft die daarna leeg.
  */
-export function migrateSetup(persisted: unknown, version: number): { setup: Setup | null } {
-  const state = (persisted ?? {}) as { setup?: Partial<Setup> | null };
-  const setup = state.setup;
-  if (!setup) return { setup: null };
-  if (version >= 3) return { setup: setup as Setup };
+
+type UnknownRecord = Record<string, unknown>;
+
+const isRecord = (value: unknown): value is UnknownRecord =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Een geheel getal tussen `min` en `max`; geen getal, dan `fallback`. */
+const integer = (value: unknown, min: number, max: number, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, Math.trunc(value)))
+    : fallback;
+
+const flag = (value: unknown, fallback: boolean): boolean =>
+  typeof value === 'boolean' ? value : fallback;
+
+const text = (value: unknown, fallback: string): string =>
+  typeof value === 'string' ? value : fallback;
+
+/** Een id van een item of monster: een geheel getal van 0 of meer. */
+const isId = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
+
+const pick = <T extends string>(options: readonly T[], value: unknown): T | null =>
+  options.find((option) => option === value) ?? null;
+
+// Records in plaats van lijsten: TypeScript meldt het als er een stance of keuze bijkomt.
+const LEVEL_MODES: Record<LevelMode, true> = { manual: true, hiscores: true, none: true };
+const STANCES: Record<Stance, true> = {
+  Accurate: true,
+  Aggressive: true,
+  Controlled: true,
+  Defensive: true,
+  Rapid: true,
+  Longrange: true,
+  Autocast: true,
+  'Defensive Autocast': true,
+  'Manual Cast': true,
+};
+const keyOf = <T extends string>(record: Record<T, true>, value: unknown): T | null =>
+  typeof value === 'string' && Object.hasOwn(record, value) ? (value as T) : null;
+
+/** Standaard voor de overige effecten (als bij createDefaultSetup). */
+const DEFAULT_BUFFS: Readonly<Setup['buffs']> = {
+  onSlayerTask: false,
+  kandarinDiary: true,
+  inWilderness: false,
+  chinchompaDistance: 4,
+  chargeSpell: false,
+  markOfDarknessSpell: false,
+  usingSunfireRunes: false,
+  soulreaperStacks: 5,
+};
+
+/**
+ * De speler-kant van een opgeslagen instelling (ook een loadout), gecontroleerd en aangevuld. null
+ * als `skills` of `equipment` geen object is: dan valt er niets te herstellen. Een ontbrekend level
+ * wordt 99 (zoals resolvePlayer al aanvulde); een onbekende potion, prayer of stance valt weg;
+ * getallen worden begrensd zoals in de invoervelden.
+ */
+export function sanitizePlayerSetup(raw: unknown): PlayerSetup | null {
+  if (!isRecord(raw) || !isRecord(raw.skills) || !isRecord(raw.equipment)) return null;
+  const { skills: rawSkills, equipment: rawEquipment } = raw;
+  const skills = createSkills(99);
+  for (const skill of SKILL_KEYS) skills[skill] = integer(rawSkills[skill], 1, 99, 99);
+  const equipment: Setup['equipment'] = {};
+  for (const slot of EQUIPMENT_SLOTS) {
+    const id = rawEquipment[slot];
+    if (isId(id)) equipment[slot] = id;
+  }
+  const otherLevels = Object.fromEntries(
+    Object.entries(isRecord(raw.otherLevels) ? raw.otherLevels : {}).flatMap(([skill, level]) =>
+      typeof level === 'number' && Number.isFinite(level)
+        ? [[skill, integer(level, 1, 99, 1)] as const]
+        : [],
+    ),
+  );
+  const buffs = isRecord(raw.buffs) ? raw.buffs : {};
   return {
-    setup: {
-      ...(setup as Setup),
-      levelMode: setup.levelMode ?? 'manual',
-      username: setup.username ?? '',
-      otherLevels: setup.otherLevels ?? {},
-      spellName: setup.spellName ?? null,
-      buffs: {
-        onSlayerTask: false,
-        kandarinDiary: true,
-        inWilderness: false,
-        chinchompaDistance: 4,
-        chargeSpell: false,
-        markOfDarknessSpell: false,
-        usingSunfireRunes: false,
-        soulreaperStacks: 5,
-        ...(setup.buffs as Partial<Setup['buffs']> | undefined),
-      },
+    levelMode: keyOf(LEVEL_MODES, raw.levelMode) ?? 'manual',
+    username: text(raw.username, ''),
+    skills,
+    otherLevels,
+    potion: pick(POTIONS, raw.potion),
+    prayer: pick(PRAYERS, raw.prayer),
+    styleName: text(raw.styleName, 'Rapid'),
+    stance: keyOf(STANCES, raw.stance) ?? 'Rapid',
+    spellName: typeof raw.spellName === 'string' ? raw.spellName : null,
+    equipment,
+    dartId: isId(raw.dartId) ? raw.dartId : null,
+    buffs: {
+      onSlayerTask: flag(buffs.onSlayerTask, DEFAULT_BUFFS.onSlayerTask),
+      kandarinDiary: flag(buffs.kandarinDiary, DEFAULT_BUFFS.kandarinDiary),
+      inWilderness: flag(buffs.inWilderness, DEFAULT_BUFFS.inWilderness),
+      chinchompaDistance: integer(
+        buffs.chinchompaDistance,
+        1,
+        10,
+        DEFAULT_BUFFS.chinchompaDistance,
+      ),
+      chargeSpell: flag(buffs.chargeSpell, DEFAULT_BUFFS.chargeSpell),
+      markOfDarknessSpell: flag(buffs.markOfDarknessSpell, DEFAULT_BUFFS.markOfDarknessSpell),
+      usingSunfireRunes: flag(buffs.usingSunfireRunes, DEFAULT_BUFFS.usingSunfireRunes),
+      soulreaperStacks: integer(buffs.soulreaperStacks, 0, 5, DEFAULT_BUFFS.soulreaperStacks),
     },
   };
+}
+
+/**
+ * Een opgeslagen instelling (localStorage of een link), gecontroleerd en aangevuld tot een geldige
+ * instelling. null als er niets van te maken is: geen monster met een naam, of geen object voor
+ * `skills` of `equipment`. Velden die ontbreken of niet kloppen, krijgen de standaardwaarde; een
+ * ongeldig monster-id valt weg (dan telt de eerste met deze versie, zie resolveMonster).
+ */
+export function sanitizeSetup(raw: unknown): Setup | null {
+  if (!isRecord(raw) || !isRecord(raw.monster) || typeof raw.monster.name !== 'string') return null;
+  const player = sanitizePlayerSetup(raw);
+  if (!player) return null;
+  const toa = isRecord(raw.toa) ? raw.toa : {};
+  const { id } = raw.monster;
+  return {
+    monster: {
+      name: raw.monster.name,
+      version: text(raw.monster.version, ''),
+      ...(isId(id) ? { id } : {}),
+    },
+    partySize: integer(raw.partySize, 1, 100, 1),
+    toa: {
+      raidLevel: integer(toa.raidLevel, 0, 600, 150),
+      pathLevel: integer(toa.pathLevel, 0, 6, 0),
+    },
+    coxChallengeMode: flag(raw.coxChallengeMode, false),
+    phase: typeof raw.phase === 'string' ? raw.phase : null,
+    ...player,
+  };
+}
+
+/**
+ * Leest een opgeslagen instelling, van elke versie. Versie 2 (fase 4) voegde de naam voor de
+ * hiscores, overige levels, de spell en de magic- en melee-effecten toe, versie 3 de keuze waar de
+ * levels vandaan komen; wat ontbreekt, vult sanitizeSetup aan.
+ */
+export function migrateSetup(persisted: unknown): { setup: Setup | null } {
+  return { setup: sanitizeSetup(isRecord(persisted) ? persisted.setup : null) };
 }
 
 const NO_LEVELS: Readonly<Record<string, number>> = Object.freeze({});
@@ -237,6 +393,13 @@ const NO_LEVELS: Readonly<Record<string, number>> = Object.freeze({});
 /** Levels buiten combat die meetellen voor de level-eisen (niets als je geen levels opgeeft). */
 export const knownOtherLevels = (setup: Setup): Readonly<Record<string, number>> =>
   setup.levelMode === 'none' ? NO_LEVELS : setup.otherLevels;
+
+/**
+ * Levels buiten combat voor de maak-eisen ("… of zelf kan maken"). null als je geen levels opgeeft:
+ * dan telt elk recept, zoals de app ook met level 99 in alle skills rekent.
+ */
+export const recipeLevels = (setup: Setup): Readonly<Record<string, number>> | null =>
+  setup.levelMode === 'none' ? null : setup.otherLevels;
 
 interface SetupStore {
   setup: Setup | null;
@@ -257,7 +420,10 @@ export const useSetupStore = create<SetupStore>()(
       version: 3,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ setup: state.setup }),
-      migrate: (persisted, version) => migrateSetup(persisted, version),
+      migrate: migrateSetup,
+      // zustand roept migrate alleen aan bij een andere versie; merge draait bij elke keer laden.
+      // Zo wordt ook een kapotte instelling van dezelfde versie gecontroleerd.
+      merge: (persisted, current) => ({ ...current, ...migrateSetup(persisted) }),
     },
   ),
 );

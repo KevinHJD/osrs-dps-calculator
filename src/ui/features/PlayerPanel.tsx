@@ -1,22 +1,32 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   combatStylesFor,
   playerBoosts,
-  type CombatStyle,
   type Player,
   type PotionId,
   type PrayerId,
+  type Spell,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { fetchHiscores } from '../../data/hiscores';
+import { fetchHiscores, hiscoreSkillKey } from '../../data/hiscores';
 import { CAST_STANCES, updateSetup, useSetup, type LevelMode } from '../../state/setup';
-import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel } from '../labels';
+import { NumberField } from '../components/NumberField';
+import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel, styleLabel } from '../labels';
 
 const SPELLBOOKS = [
   ['standard', 'Standard'],
   ['ancient', 'Ancient'],
   ['arceuus', 'Arceuus'],
 ] as const;
+
+/**
+ * Spells zonder vaste max hit in de data die toch schade doen: de rekenkern rekent hun max hit uit je
+ * Magic-level. De andere spells met max hit 0 (Bind, Confuse, Tele Block …) doen geen schade.
+ */
+const LEVEL_BASED_SPELLS: ReadonlySet<string> = new Set(['Magic Dart']);
+
+const spellOption = (spell: Spell): string =>
+  `${spell.name} (${spell.max_hit > 0 ? `max ${spell.max_hit}` : 'max volgens je Magic-level'})`;
 
 const LEVEL_MODES: readonly (readonly [LevelMode, string])[] = [
   ['manual', 'Zelf invullen'],
@@ -26,35 +36,43 @@ const LEVEL_MODES: readonly (readonly [LevelMode, string])[] = [
 
 type LookupStatus = { kind: 'idle' | 'busy' } | { kind: 'ok' | 'error'; text: string };
 
-/** Label van een stijl; bij dubbele namen (bijv. "Spell") komt de stance erbij. */
-const styleLabel = (style: CombatStyle, styles: readonly CombatStyle[]) =>
-  styles.filter((s) => s.name === style.name).length > 1
-    ? `${style.name} (${style.stance})`
-    : style.name;
-
 function HiscoresLookup() {
   const setup = useSetup();
   const [status, setStatus] = useState<LookupStatus>({ kind: 'idle' });
+  // Loopt er al een opvraging, dan doet Enter niets (anders wint het antwoord dat het laatst komt).
+  const busy = useRef(false);
 
   const lookup = async () => {
+    if (busy.current) return;
+    busy.current = true;
     setStatus({ kind: 'busy' });
     try {
       const { levels, unranked } = await fetchHiscores(setup.username);
       updateSetup((s) => {
         const skills = { ...s.skills };
-        const otherLevels = { ...s.otherLevels };
+        // Alleen de overige levels van deze speler; die van een eerder opgezochte naam vervallen.
+        const otherLevels: Record<string, number> = {};
         for (const [skill, level] of Object.entries(levels)) {
           if (skill in skills) skills[skill as keyof typeof skills] = level;
           else otherLevels[skill] = level;
         }
         return { ...s, skills, otherLevels };
       });
+      // Zonder level in de hiscores blijft een level dat je bij Speler invult (combat, Mining …)
+      // staan; een overig level (Hunter …) is dan onbekend.
+      const kept = unranked.filter((name) => hiscoreSkillKey(name) in setup.skills);
+      const unknown = unranked.filter((name) => !kept.includes(name));
       setStatus({
         kind: 'ok',
-        text: `Levels van ${setup.username.trim()} opgehaald.${unranked.length > 0 ? ` Niet in de hiscores: ${unranked.join(', ')}; die blijven zoals ze waren.` : ''}`,
+        text:
+          `Levels van ${setup.username.trim()} opgehaald.` +
+          (kept.length > 0 ? ` Niet in de hiscores, dus ongewijzigd: ${kept.join(', ')}.` : '') +
+          (unknown.length > 0 ? ` Niet in de hiscores, dus onbekend: ${unknown.join(', ')}.` : ''),
       });
     } catch (error) {
       setStatus({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
+    } finally {
+      busy.current = false;
     }
   };
 
@@ -106,7 +124,10 @@ export function PlayerPanel({ player }: { player: Player }) {
       SPELLBOOKS.map(([book, label]) => ({
         label,
         spells: data.spells
-          .filter((spell) => spell.spellbook === book && spell.max_hit > 0)
+          .filter(
+            (spell) =>
+              spell.spellbook === book && (spell.max_hit > 0 || LEVEL_BASED_SPELLS.has(spell.name)),
+          )
           .sort((a, b) => a.max_hit - b.max_hit || a.name.localeCompare(b.name)),
       })),
     [data],
@@ -144,19 +165,13 @@ export function PlayerPanel({ player }: { player: Player }) {
               <label key={skill}>
                 {skillLabel(skill)}
                 <span className="lvl">
-                  <input
-                    type="number"
+                  <NumberField
                     min={1}
                     max={99}
-                    inputMode="numeric"
                     value={setup.skills[skill]}
-                    onChange={(e) => {
-                      const level = Math.min(
-                        99,
-                        Math.max(1, Math.trunc(e.target.valueAsNumber || 1)),
-                      );
-                      updateSetup((s) => ({ ...s, skills: { ...s.skills, [skill]: level } }));
-                    }}
+                    onValueChange={(level) =>
+                      updateSetup((s) => ({ ...s, skills: { ...s.skills, [skill]: level } }))
+                    }
                   />
                   {boosts[skill] !== 0 && (
                     <small title="Boost van de potion">
@@ -245,7 +260,7 @@ export function PlayerPanel({ player }: { player: Player }) {
               <optgroup key={book.label} label={book.label}>
                 {book.spells.map((spell) => (
                   <option key={spell.name} value={spell.name}>
-                    {spell.name} (max {spell.max_hit})
+                    {spellOption(spell)}
                   </option>
                 ))}
               </optgroup>
@@ -312,15 +327,13 @@ export function PlayerPanel({ player }: { player: Player }) {
       {player.equipment.weapon?.name.startsWith('Soulreaper axe') && (
         <label>
           Soulreaper-stacks
-          <input
-            type="number"
+          <NumberField
             min={0}
             max={5}
             value={setup.buffs.soulreaperStacks}
-            onChange={(e) => {
-              const stacks = Math.min(5, Math.max(0, Math.trunc(e.target.valueAsNumber || 0)));
-              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, soulreaperStacks: stacks } }));
-            }}
+            onValueChange={(stacks) =>
+              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, soulreaperStacks: stacks } }))
+            }
           />
         </label>
       )}

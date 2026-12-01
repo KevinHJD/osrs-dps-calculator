@@ -36,10 +36,13 @@ const hiscoresSchema = z.object({
 const hasLevel = (skill: { level: number; xp: number }): boolean =>
   skill.xp >= 0 && skill.level >= 1;
 
+/** Sleutel van een skill uit de hiscores: die van de rekenkern (atk, str …) of de naam in kleine letters. */
+export const hiscoreSkillKey = (name: string): string => ENGINE_SKILLS[name] ?? name.toLowerCase();
+
 export interface HiscoreLevels {
   /** Levels per skill, met de sleutels van de rekenkern (atk, str …) of de naam in kleine letters. */
   levels: Record<string, number>;
-  /** Skills zonder level in de hiscores (geen XP); die blijven zoals ze waren. */
+  /** Skills zonder level in de hiscores (geen XP), met hun naam in de hiscores. */
   unranked: string[];
 }
 
@@ -53,7 +56,7 @@ export function parseHiscores(json: unknown): HiscoreLevels {
       unranked.push(skill.name);
       continue;
     }
-    levels[ENGINE_SKILLS[skill.name] ?? skill.name.toLowerCase()] = skill.level;
+    levels[hiscoreSkillKey(skill.name)] = skill.level;
   }
   return { levels, unranked };
 }

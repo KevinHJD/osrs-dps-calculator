@@ -36,9 +36,18 @@ describe('beste setup uit je bank', () => {
   });
 
   it('combineert een tweehandig wapen niet met een schild', () => {
-    const weapon = result.player.equipment.weapon;
-    if (weapon?.isTwoHanded) expect(result.player.equipment.shield).toBeNull();
-    expect(result.changes.length).toBeGreaterThan(0);
+    const buckler = bank(['Twisted buckler']).find((item) => item.slot === 'shield')!;
+    const withShield = { ...base, equipment: { ...base.equipment, shield: buckler } };
+    const twoHanded = optimizeGear(
+      withShield,
+      encounter,
+      bank(['Toxic blowpipe', 'Dragon dart', 'Twisted buckler']),
+      'ranged',
+    );
+    expect(twoHanded.player.equipment.weapon?.name).toBe('Toxic blowpipe');
+    expect(twoHanded.player.equipment.weapon?.isTwoHanded).toBe(true);
+    expect(twoHanded.player.equipment.shield).toBeNull();
+    expect(twoHanded.changes).toContainEqual({ slot: 'shield', from: buckler, to: null });
   });
 });
 

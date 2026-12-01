@@ -1,12 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { Setup } from './setup';
+import { sanitizePlayerSetup, type PlayerSetup, type Setup } from './setup';
 
-/** De speler-kant van een instelling: alles behalve het monster en de raid-instellingen. */
-export type PlayerSetup = Omit<
-  Setup,
-  'monster' | 'partySize' | 'toa' | 'coxChallengeMode' | 'phase'
->;
+export type { PlayerSetup } from './setup';
 
 export interface Loadout {
   id: string;
@@ -24,6 +20,23 @@ export const withLoadout = (setup: Setup, loadout: PlayerSetup): Setup => ({
   ...setup,
   ...structuredClone(loadout),
 });
+
+/**
+ * Opgeslagen loadouts, gecontroleerd zoals de instelling zelf (sanitizePlayerSetup). Een loadout
+ * zonder id, naam of bruikbare instelling valt weg, net als een tweede loadout met dezelfde id.
+ */
+export function sanitizeLoadouts(raw: unknown): Loadout[] {
+  if (!Array.isArray(raw)) return [];
+  const ids = new Set<string>();
+  return raw.flatMap((entry: unknown): Loadout[] => {
+    if (typeof entry !== 'object' || entry === null) return [];
+    const { id, name, setup } = entry as Partial<Record<keyof Loadout, unknown>>;
+    const player = sanitizePlayerSetup(setup);
+    if (typeof id !== 'string' || typeof name !== 'string' || !player || ids.has(id)) return [];
+    ids.add(id);
+    return [{ id, name, setup: player }];
+  });
+}
 
 interface LoadoutStore {
   loadouts: Loadout[];
@@ -48,6 +61,17 @@ export const useLoadoutStore = create<LoadoutStore>()(
         })),
       remove: (id) => set((state) => ({ loadouts: state.loadouts.filter((l) => l.id !== id) })),
     }),
-    { name: 'osrsdps.loadouts.v1', version: 1, storage: createJSONStorage(() => localStorage) },
+    {
+      name: 'osrsdps.loadouts.v1',
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      // Bij elke keer laden: een kapotte loadout zou anders de vergelijkingstabel laten crashen.
+      merge: (persisted, current) => ({
+        ...current,
+        loadouts: sanitizeLoadouts(
+          (persisted as { loadouts?: unknown } | null | undefined)?.loadouts,
+        ),
+      }),
+    },
   ),
 );

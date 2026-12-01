@@ -4,18 +4,25 @@
  * Haalt de level-eisen van items uit de game-cache (export in Joshua-F/osrs-dumps,
  * config/dump.obj) en schrijft ze naar public/data/requirements.json, alleen voor de items die in
  * public/data/equipment.json staan. In de cache staan per item maximaal zeven eisen om het item te
- * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo).
- * Sommige items hebben daar geen eis, terwijl ze er in de game wel een hebben (bijv. de Hueycoatl
- * hide coif: 70 Ranged, 40 Defence). Voor die items komt de eis uit de Skill Guide van de game
- * (config/dump.dbrow, tabel skill_features), en voor losse stukken van bekende sets uit een korte
- * lijst die op de wiki is nagekeken.
- * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
- * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
- * bestaat (categorieën op de OSRS Wiki).
+ * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo). Bij
+ * gemaakte items staat in dezelfde params soms het level om ze te maken; dat laat het script weg
+ * (zie MAKE_LEVEL_SKILLS). Geeft de cache een item geen eis, terwijl het er in de game wel een heeft,
+ * dan vult het script die aan (deriveRequirements): eerst uit een lijst die per item op de OSRS Wiki
+ * is nagekeken (MANUAL_REQUIREMENTS: battlestaves, mystic staves, ongeladen varianten en een
+ * selectie veelgebruikte items), dan uit de Skill Guide van de game (config/dump.dbrow, tabel
+ * skill_features, bijv. de Hueycoatl hide coif: 70 Ranged, 40 Defence) en dan uit een korte lijst
+ * losse stukken van bekende sets (WIKI_REQUIREMENTS). Skillcapes en max capes krijgen hun eis uit
+ * de naam (capeRequirements), en een versie of variant zonder eis die van dezelfde naam of het
+ * basisitem (inheritRequirements).
+ * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame,
+ * spelmodus of Bounty Hunter (interne naam in de cache), een paar quest-items (RESTRICTED_ITEMS),
+ * (bh)-, echo- en bèta-items (op hun naam) en items uit Leagues, Deadman Mode of content die niet
+ * meer bestaat (categorieën op de OSRS Wiki).
  *
  * Achter een HTTP-proxy: start met NODE_USE_ENV_PROXY=1.
  */
 import { readFile, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { requirementsFileSchema, type RequirementsFile } from '../src/data/schema';
 import { fetchWithRetry, resolveCommit, SyncError } from './lib/http';
@@ -35,43 +42,87 @@ const WEAR_REQUIREMENT_PARAMS: readonly [number, number][] = [
 ];
 
 /**
+ * Productie-skills waarvoor de cache in dezelfde params het level zet om iets te maken, geen eis om
+ * het item te dragen. Bij de Fire battlestaff staat er 62 Crafting (het level om hem te maken;
+ * dragen kan met 30 Attack en 30 Magic, en die eis staat niet in de cache maar in
+ * MANUAL_REQUIREMENTS), bij de Jade ring 13 Crafting en bij de Camphor blowpipe (empty) 58
+ * Fletching. In de cache (december 2026) staan deze skills alleen bij items die je maakt of
+ * verwerkt (ook bars, unf potions, logs, unstrung bows en bird houses), nooit als draag-eis, dus
+ * slaat het script ze over. Echte eisen buiten combat blijven: Agility (crystal armour, Bow of
+ * Faerdhinen), Slayer (leaf-bladed wapens, Boots of Brimstone) en Firemaking (Bruma torch).
+ */
+export const MAKE_LEVEL_SKILLS: ReadonlySet<string> = new Set([
+  'crafting',
+  'fletching',
+  'smithing',
+  'herblore',
+  'cooking',
+  'construction',
+]);
+
+/**
  * Ranged-level om een ranged-item te gebruiken (bijvoorbeeld bolts en pijlen). Dezelfde param
  * betekent bij andere items iets anders (bij bijlen het woodcutting-level), dus alleen voor ranged.
  */
 const RANGED_USE_PARAM = 23;
 const RANGED_CATEGORIES = new Set(['Bow', 'Crossbow', 'Thrown', 'Chinchompas']);
 
-/** Interne namen van items die je alleen in een minigame of speciale spelmodus kunt gebruiken. */
-const RESTRICTED_PREFIXES: readonly [prefix: string, label: string][] = [
-  ['gauntlet_', 'The Gauntlet'],
-  ['barbassault_', 'Barbarian Assault'],
-  ['br_', 'Last Man Standing'],
-  ['deadman_', 'Deadman Mode'],
-  ['pvpa_', 'PvP Arena'],
-  ['league_', 'Leagues'],
-  ['trailblazer_', 'Leagues'],
-  // Bounty Hunter-varianten (bh): PvP-winkelitems die na korte tijd verslijten.
-  ['bh_', 'Bounty Hunter'],
+/**
+ * Interne namen (in de cache) van items die je alleen in een minigame, spelmodus of PvP-gebied kunt
+ * gebruiken, met de naam daarvan.
+ */
+const RESTRICTED_INTERNAL_NAMES: readonly [pattern: RegExp, label: string][] = [
+  [/^gauntlet_/, 'The Gauntlet'],
+  // Barbarian Assault: de pijlen en andere spelitems. De beloningen van Commander Connad
+  // (barbassault_penance_…: Fighter torso, Penance skirt, de hats, Runner boots, Penance gloves) zijn
+  // gewone uitrusting die je overal draagt (OSRS Wiki), dus die vallen hier niet onder.
+  [/^barbassault_(?!penance_)/, 'Barbarian Assault'],
+  [/^br_/, 'Last Man Standing'],
+  [/^deadman_/, 'Deadman Mode'],
+  [/^pvpa_/, 'PvP Arena'],
+  [/^league_/, 'Leagues'],
+  [/^trailblazer_/, 'Leagues'],
+  // Bounty Hunter: de (bh)-versies werken alleen in Daimon's Crater, Castle Wars, Clan Wars, Soul
+  // Wars, de TzHaar Fight Pit en de gevechtsringen in een huis of Clan Hall, Vesta's blighted
+  // longsword alleen op Bounty Hunter-werelden (OSRS Wiki). Niet alles met bh_ ervoor: de Bounty
+  // hunter hats en de cosmetische (cr)- en (or)-items (bh_dragon_scimitar_corrupted …) werken overal.
+  [/_bh$/, 'Bounty Hunter'], // wapens van de Ancient Warriors, bijv. vestas_longsword_bh
+  [/^bh_.+_imbue$/, 'Bounty Hunter'], // met een imbue scroll, bijv. bh_abyssal_dagger_imbue
+  [/^bh_(vestas|statius|morrigans|zuriels)_/, 'Bounty Hunter'], // armour en blighted longsword
 ];
 
 /**
- * Uitzonderingen op de voorvoegsels hierboven: de beloningen uit Barbarian Assault (de
- * Penance-uitrusting, zoals de fighter torso) draag je overal. Alleen de BA-pijlen werken alleen
- * in de minigame.
+ * Items die je alleen tijdens een quest gebruikt, met de hand. Hun interne naam (myq6_…) hebben
+ * alle items van die quest, ook een beloning, dus daar herkent een regel ze niet aan.
  */
-const UNRESTRICTED_PREFIXES: readonly string[] = ['barbassault_penance_'];
+export const RESTRICTED_ITEMS: Readonly<Record<number, string>> = {
+  33800: 'The Blood Moon Rises', // Silvthrill ballista: alleen tijdens de quest (OSRS Wiki)
+  33801: 'The Blood Moon Rises', // Silvthrill javelin
+};
+
+/** Waarom een item in de gewone game niet bruikbaar is: op de interne naam, of RESTRICTED_ITEMS. */
+export function restrictedLabelOf(id: number, internalName: string): string | undefined {
+  return (
+    RESTRICTED_INTERNAL_NAMES.find(([pattern]) => pattern.test(internalName))?.[1] ??
+    RESTRICTED_ITEMS[id]
+  );
+}
 
 /**
- * Namen die altijd buiten de gewone game vallen, ook met dezelfde stats als een gewoon item:
- * (bh)-items werken alleen in PvP-gebieden, echo-items komen uit Leagues, en (beta)-items uit een
- * bètawereld.
+ * Itemnamen die altijd buiten de gewone game vallen, ook met dezelfde stats als een gewoon item (de
+ * tweelingregel in main geldt voor hen niet): (bh)-items werken alleen in PvP-gebieden, echo-items
+ * komen uit Leagues, en (beta)- en "(unobtainable item)"-items bestaan in de gewone game niet.
  */
-const RESTRICTED_NAMES: readonly [pattern: RegExp, label: string][] = [
+const ALWAYS_RESTRICTED_NAMES: readonly [pattern: RegExp, label: string][] = [
   [/\(bh\)/i, 'Bounty Hunter'],
   [/^Echo /, 'Leagues'],
   [/\(beta\)/i, 'Niet meer verkrijgbaar'],
   [/\(unobtainable item\)/i, 'Niet meer verkrijgbaar'],
 ];
+
+/** Het label voor een item dat op zijn naam altijd buiten de gewone game valt (zie hierboven). */
+export const alwaysRestrictedLabelOf = (name: string): string | undefined =>
+  ALWAYS_RESTRICTED_NAMES.find(([pattern]) => pattern.test(name))?.[1];
 
 /**
  * Skillcapes en max capes hebben hun eis niet als draag-eis in de cache; die volgt uit de naam:
@@ -104,7 +155,7 @@ const CAPE_SKILLS: Record<string, string> = {
   Sailing: 'sailing',
 };
 
-function capeRequirements(name: string): [string, number][] {
+export function capeRequirements(name: string): [string, number][] {
   if (/\bmax (cape|hood)\b/i.test(name)) {
     return Object.values(CAPE_SKILLS).map((skill) => [skill, 99]);
   }
@@ -149,7 +200,7 @@ const VOID: [string, number][] = [
  * 2026. Een eis kopiëren naar de hele set kan niet: binnen een set verschillen de eisen soms (de
  * Guthix d'hide body vraagt 40 Defence, de chaps en bracers niet).
  */
-const WIKI_REQUIREMENTS: Record<string, [string, number][]> = {
+export const WIKI_REQUIREMENTS: Record<string, [string, number][]> = {
   "Ahrim's hood": [
     ['magic', 70],
     ['def', 70],
@@ -228,7 +279,7 @@ interface GuideEntry {
 }
 
 /** Leest de regels van de Skill Guide die over het dragen van uitrusting gaan. */
-function parseSkillGuide(dump: string): GuideEntry[] {
+export function parseSkillGuide(dump: string): GuideEntry[] {
   const entries: GuideEntry[] = [];
   for (const block of dump.split(/\r?\n\s*\r?\n/)) {
     if (!/^table=skill_features\s*$/m.test(block)) continue;
@@ -251,7 +302,7 @@ function parseSkillGuide(dump: string): GuideEntry[] {
  * De items waarvoor een regel uit de gids geldt: het item van het icoon, en de stukken die de tekst
  * opsomt. "Mixed hide top, cape, and boots" (icoon: Mixed hide top) geldt ook voor de cape en boots.
  */
-function guideItemNames(iconName: string, text: string): string[] {
+export function guideItemNames(iconName: string, text: string): string[] {
   const names = [iconName];
   const prefix = iconName.replace(/ \S+$/, '');
   if (prefix !== iconName && text.startsWith(`${prefix} `)) {
@@ -261,6 +312,28 @@ function guideItemNames(iconName: string, text: string): string[] {
     }
   }
   return [...new Set(names)];
+}
+
+/**
+ * Eisen uit de Skill Guide per itemnaam (alle versies van een item hebben dezelfde eis). Bij twee
+ * regels voor dezelfde naam telt de eerste.
+ */
+export function guideRequirementsByName(
+  guide: readonly GuideEntry[],
+  cache: ReadonlyMap<number, CacheItem>,
+  equipment: readonly Item[],
+): Map<string, [string, number][]> {
+  const byId = new Map(equipment.map((item) => [item.id, item]));
+  const idByInternalName = new Map([...cache].map(([id, entry]) => [entry.internalName, id]));
+  const byName = new Map<string, [string, number][]>();
+  for (const entry of guide) {
+    const icon = byId.get(idByInternalName.get(entry.icon) ?? -1);
+    if (!icon) continue;
+    for (const name of guideItemNames(icon.name, entry.text)) {
+      if (!byName.has(name)) byName.set(name, entry.requirements);
+    }
+  }
+  return byName;
 }
 
 const SKILL_KEYS: Record<string, string> = {
@@ -394,13 +467,11 @@ interface CacheItem {
   params: Map<number, string>;
 }
 
-const { values: args } = parseArgs({ options: { ref: { type: 'string', default: 'master' } } });
-
 const isRangedItem = (item: Item): boolean =>
   item.slot === 'ammo' || (item.slot === 'weapon' && RANGED_CATEGORIES.has(item.category));
 
 /** Leest per item-id de interne naam en de params uit dump.obj (`// <id>` opent een nieuw item). */
-function parseDump(dump: string): Map<number, CacheItem> {
+export function parseDump(dump: string): Map<number, CacheItem> {
   const items = new Map<number, CacheItem>();
   let current: CacheItem | null = null;
   for (const raw of dump.split('\n')) {
@@ -420,12 +491,12 @@ function parseDump(dump: string): Map<number, CacheItem> {
   return items;
 }
 
-function requirementsOf(params: Map<number, string>, item: Item): [string, number][] {
+export function requirementsOf(params: Map<number, string>, item: Item): [string, number][] {
   const requirements: [string, number][] = [];
   for (const [skillParam, levelParam] of WEAR_REQUIREMENT_PARAMS) {
     const skill = params.get(skillParam);
     const level = Number(params.get(levelParam));
-    if (skill && Number.isInteger(level) && level > 1) {
+    if (skill && !MAKE_LEVEL_SKILLS.has(skill) && Number.isInteger(level) && level > 1) {
       requirements.push([SKILL_KEYS[skill] ?? skill, level]);
     }
   }
@@ -441,23 +512,327 @@ function requirementsOf(params: Map<number, string>, item: Item): [string, numbe
   return requirements;
 }
 
+type Requirements = readonly (readonly [skill: string, level: number])[];
+
+const BATTLESTAFF: Requirements = [
+  ['magic', 30],
+  ['atk', 30],
+];
+const MYSTIC_STAFF: Requirements = [
+  ['magic', 40],
+  ['atk', 40],
+];
+const CRYSTAL_ARMOUR: Requirements = [
+  ['def', 70],
+  ['agility', 50],
+];
+const ENHANCED_ANCIENT_SCEPTRE: Requirements = [
+  ['magic', 75],
+  ['str', 60],
+  ['atk', 50],
+];
+const IBANS_STAFF: Requirements = [
+  ['magic', 50],
+  ['atk', 50],
+];
+const MYSTIC_ARMOUR: Requirements = [
+  ['magic', 40],
+  ['def', 20],
+];
+const BLESSED_DHIDE_BODY: Requirements = [
+  ['ranged', 70],
+  ['def', 40],
+];
+const GRANITE_ARMOUR: Requirements = [
+  ['def', 50],
+  ['str', 50],
+];
+/** Salamanders: hetzelfde level in Attack, Ranged en Magic. */
+const salamander = (level: number): Requirements => [
+  ['atk', level],
+  ['ranged', level],
+  ['magic', level],
+];
+
+/**
+ * Draag-eisen die niet in de cache staan, met de hand aangevuld. Bron: de pagina van elk item op de
+ * OSRS Wiki (https://oldschool.runescape.wiki/w/<naam>; de eis staat in de eerste alinea, bijv.
+ * "requiring 30 Attack and 30 Magic to wield"), nagekeken op 1 december 2026. Alleen voor items
+ * waaraan de cache geen eis geeft (withManualRequirements); geeft de cache er na een sync wel een,
+ * dan wint de cache en meldt het script dat de regel hier weg kan. Deze lijst gaat per item-id voor
+ * de Skill Guide, die per naam werkt en bij een groep soms maar één skill noemt (de Rune en Dragon
+ * halberd: alleen Strength); wijkt de gids af, dan meldt het script dat (nakijken op de wiki).
+ * Alleen skill-eisen, geen quest- of diary-eisen.
+ *
+ * Ornament- en kleurvarianten (Lava battlestaff (or), Mystic steam staff (or), Holy Scythe of Vitur
+ * (uncharged), Crystal body (Hefin) (inactive) …) staan er niet in: die krijgen de eisen van het
+ * basisitem (inheritRequirements, en in de app via canonicalItemId). De lege Camphor-, Ironwood- en
+ * Rosewood-blowpipe (niet te dragen) en de Sanguinesti staff (uncharged) staan er ook niet in: die
+ * krijgen net als kapotte versies de eis van de versie met dezelfde naam.
+ */
+export const MANUAL_REQUIREMENTS: Readonly<Record<number, Requirements>> = {
+  // Battlestaves, ook de elementaire en de combinatie-battlestaves: 30 Attack en 30 Magic.
+  1391: BATTLESTAFF, // Battlestaff
+  1393: BATTLESTAFF, // Fire battlestaff
+  1395: BATTLESTAFF, // Water battlestaff
+  1397: BATTLESTAFF, // Air battlestaff
+  1399: BATTLESTAFF, // Earth battlestaff
+  3053: BATTLESTAFF, // Lava battlestaff
+  6562: BATTLESTAFF, // Mud battlestaff
+  11787: BATTLESTAFF, // Steam battlestaff
+  11998: BATTLESTAFF, // Smoke battlestaff
+  20730: BATTLESTAFF, // Mist battlestaff
+  20736: BATTLESTAFF, // Dust battlestaff
+  // Mystic staves: 40 Attack en 40 Magic (de Mystic smoke staff heeft die eis al in de cache).
+  1401: MYSTIC_STAFF, // Mystic fire staff
+  1403: MYSTIC_STAFF, // Mystic water staff
+  1405: MYSTIC_STAFF, // Mystic air staff
+  1407: MYSTIC_STAFF, // Mystic earth staff
+  3054: MYSTIC_STAFF, // Mystic lava staff
+  6563: MYSTIC_STAFF, // Mystic mud staff
+  11789: MYSTIC_STAFF, // Mystic steam staff
+  20733: MYSTIC_STAFF, // Mystic mist staff
+  20739: MYSTIC_STAFF, // Mystic dust staff
+  // Ongeladen, lege en inactieve versies die je wel kunt dragen. De wiki noemt per item één eis voor
+  // beide versies; de geladen versie (id tussen haakjes) heeft die eis wel in de cache.
+  22368: [
+    ['magic', 30],
+    ['atk', 30],
+  ], // Bryophyta's staff (uncharged) (22370)
+  22486: [
+    ['atk', 80],
+    ['str', 90],
+  ], // Scythe of Vitur (uncharged) (22325)
+  22552: [['magic', 60]], // Thammaron's sceptre (u) (22555)
+  27785: [['magic', 60]], // Thammaron's sceptre (au) (27788)
+  27662: [['magic', 70]], // Accursed sceptre (u) (27665)
+  27676: [['magic', 70]], // Accursed sceptre (au) (27679)
+  22542: [['atk', 60]], // Viggora's chainmace (u) (22545)
+  27657: [['atk', 70]], // Ursine chainmace (u) (27660)
+  20716: [['magic', 50]], // Tome of Fire (empty) (20714)
+  25576: [['magic', 50]], // Tome of Water (empty) (25574)
+  30066: [['magic', 50]], // Tome of Earth (empty) (30064)
+  23973: CRYSTAL_ARMOUR, // Crystal helm (inactive) (23971)
+  23977: CRYSTAL_ARMOUR, // Crystal body (inactive) (23975)
+  23981: CRYSTAL_ARMOUR, // Crystal legs (inactive) (23979)
+  // Items waarvoor de cache ook in de gewone versie geen eis heeft. Een selectie: veelgebruikte
+  // items met de hoogste bonussen; wat nog ontbreekt staat in docs/rekenregels.md (Level-eisen).
+  // Magic.
+  27624: [
+    ['magic', 70],
+    ['str', 60],
+    ['atk', 50],
+  ], // Ancient sceptre
+  28260: ENHANCED_ANCIENT_SCEPTRE, // Blood ancient sceptre
+  28262: ENHANCED_ANCIENT_SCEPTRE, // Ice ancient sceptre
+  28264: ENHANCED_ANCIENT_SCEPTRE, // Smoke ancient sceptre
+  28266: ENHANCED_ANCIENT_SCEPTRE, // Shadow ancient sceptre
+  1409: IBANS_STAFF, // Iban's staff
+  12658: IBANS_STAFF, // Iban's staff (u)
+  4095: MYSTIC_ARMOUR, // Mystic gloves
+  4097: MYSTIC_ARMOUR, // Mystic boots
+  // Melee.
+  23987: [
+    ['atk', 70],
+    ['str', 35],
+    ['agility', 50],
+  ], // Crystal halberd (active)
+  3204: [
+    ['atk', 60],
+    ['str', 30],
+  ], // Dragon halberd
+  1377: [['atk', 60]], // Dragon battleaxe
+  23528: [['atk', 65]], // Sarachnis cudgel
+  1303: [['atk', 40]], // Rune longsword
+  1347: [['str', 40]], // Rune warhammer (Strength, geen Attack)
+  1373: [['atk', 40]], // Rune battleaxe
+  3202: [
+    ['atk', 40],
+    ['str', 20],
+  ], // Rune halberd
+  1432: [['atk', 40]], // Rune mace
+  3101: [['atk', 40]], // Rune claws
+  1213: [['atk', 40]], // Rune dagger
+  1229: [['atk', 40]], // Rune dagger (p)
+  5678: [['atk', 40]], // Rune dagger (p+)
+  5696: [['atk', 40]], // Rune dagger (p++)
+  1247: [['atk', 40]], // Rune spear
+  1261: [['atk', 40]], // Rune spear (p)
+  5714: [['atk', 40]], // Rune spear (p+)
+  5728: [['atk', 40]], // Rune spear (p++)
+  3175: [['atk', 40]], // Rune spear (kp)
+  // Vergiftigde versies; de onvergiftigde versie heeft de eis wel in de cache.
+  1231: [['atk', 60]], // Dragon dagger (p)
+  5680: [['atk', 60]], // Dragon dagger (p+)
+  1263: [['atk', 60]], // Dragon spear (p)
+  5716: [['atk', 60]], // Dragon spear (p+)
+  5730: [['atk', 60]], // Dragon spear (p++)
+  3176: [['atk', 60]], // Dragon spear (kp)
+  22743: [['atk', 60]], // Dragon hasta (kp)
+  13267: [['atk', 70]], // Abyssal dagger (p)
+  13269: [['atk', 70]], // Abyssal dagger (p+)
+  13271: [['atk', 70]], // Abyssal dagger (p++)
+  27863: [['atk', 70]], // Abyssal dagger (bh)(p)
+  27865: [['atk', 70]], // Abyssal dagger (bh)(p+)
+  27867: [['atk', 70]], // Abyssal dagger (bh)(p++)
+  // Bounty Hunter (bh), geactiveerd (alleen te gebruiken in PvP-gebieden zoals Daimon's Crater).
+  27920: [
+    ['magic', 75],
+    ['atk', 30],
+  ], // Zuriel's staff (bh)
+  27900: [['atk', 75]], // Vesta's spear (bh)
+  27904: [['atk', 75]], // Vesta's longsword (bh)
+  27908: [['str', 75]], // Statius's warhammer (bh)
+  // Salamanders.
+  10149: salamander(30), // Swamp lizard
+  10146: salamander(50), // Orange salamander
+  10147: salamander(60), // Red salamander
+  10148: salamander(70), // Black salamander
+  28834: salamander(80), // Tecu salamander
+  // Armour.
+  23991: CRYSTAL_ARMOUR, // Crystal shield (active): 70 Defence en 50 Agility
+  23993: CRYSTAL_ARMOUR, // Crystal shield (inactive)
+  12508: BLESSED_DHIDE_BODY, // Armadyl d'hide body (de Ancient d'hide body staat in de cache)
+  12500: BLESSED_DHIDE_BODY, // Bandos d'hide body
+  10378: BLESSED_DHIDE_BODY, // Guthix d'hide body
+  10386: BLESSED_DHIDE_BODY, // Saradomin d'hide body
+  10370: BLESSED_DHIDE_BODY, // Zamorak d'hide body
+  10564: GRANITE_ARMOUR, // Granite body
+  21643: GRANITE_ARMOUR, // Granite boots
+  11864: [['def', 10]], // Slayer helmet (de kleuren via het basisitem)
+  1157: [['def', 5]], // Steel full helm
+  1165: [['def', 10]], // Black full helm
+  1159: [['def', 20]], // Mithril full helm
+  1161: [['def', 30]], // Adamant full helm
+};
+
+/** De eisen uit de cache, of als de cache het item geen eis geeft die uit MANUAL_REQUIREMENTS. */
+export function withManualRequirements(
+  id: number,
+  fromCache: [string, number][],
+): [string, number][] {
+  if (fromCache.length > 0) return fromCache;
+  return (MANUAL_REQUIREMENTS[id] ?? []).map(([skill, level]) => [skill, level]);
+}
+
+/**
+ * De eisen met die van een skillcape of max cape erbij (zie capeRequirements); staat een skill er al
+ * in, dan telt het hoogste level. Een cape-eis is een echte draag-eis, ook voor een skill uit
+ * MAKE_LEVEL_SKILLS (een Crafting cape vraagt 99 Crafting).
+ */
+export function withCapeRequirements(
+  name: string,
+  requirements: [string, number][],
+): [string, number][] {
+  const result = requirements.map(([skill, level]): [string, number] => [skill, level]);
+  for (const [skill, level] of capeRequirements(name)) {
+    const existing = result.find(([s]) => s === skill);
+    if (existing) existing[1] = Math.max(existing[1], level);
+    else result.push([skill, level]);
+  }
+  return result;
+}
+
+/** Waar de eis van een item vandaan komt (voor de samenvatting van een sync). */
+export type RequirementSource = 'cache' | 'manual' | 'guide' | 'wiki' | 'cape' | 'inherited';
+
+/**
+ * De eisen van alle items: uit de params in de cache (zonder maak-levels), en zonder eis daar uit
+ * MANUAL_REQUIREMENTS, de Skill Guide (`guide`, per naam) of WIKI_REQUIREMENTS, in die volgorde;
+ * met de cape-eisen erbij; en een versie of variant die dan nog geen eis heeft, krijgt die van
+ * dezelfde naam of het basisitem (inheritRequirements).
+ */
+export function deriveRequirements(
+  equipment: readonly Item[],
+  cache: ReadonlyMap<number, CacheItem>,
+  guide: ReadonlyMap<string, readonly (readonly [string, number])[]>,
+): { items: Record<string, [string, number][]>; sources: Map<number, RequirementSource> } {
+  const items: Record<string, [string, number][]> = {};
+  const sources = new Map<number, RequirementSource>();
+  for (const item of [...equipment].sort((a, b) => a.id - b.id)) {
+    const fromCache = requirementsOf(cache.get(item.id)?.params ?? new Map(), item);
+    let requirements = withManualRequirements(item.id, fromCache);
+    let source: RequirementSource =
+      fromCache.length > 0 ? 'cache' : requirements.length > 0 ? 'manual' : 'cape';
+    if (requirements.length === 0) {
+      const fromGuide = guide.get(item.name);
+      const fromWiki = WIKI_REQUIREMENTS[item.name];
+      if (fromGuide) source = 'guide';
+      else if (fromWiki) source = 'wiki';
+      requirements = (fromGuide ?? fromWiki ?? []).map(([skill, level]) => [skill, level]);
+    }
+    requirements = withCapeRequirements(item.name, requirements);
+    if (requirements.length === 0) continue;
+    items[String(item.id)] = requirements;
+    sources.set(item.id, source);
+  }
+  for (const id of inheritRequirements(items, equipment)) sources.set(id, 'inherited');
+  return { items, sources };
+}
+
+/**
+ * Een versie zonder eigen eis (bijv. Locked, Broken of Empty) krijgt de eis van een andere versie met
+ * dezelfde naam, en een variant zoals "Void knight top (or)" of "Rune platebody (g)" die van het
+ * basisitem ("Void knight top"). Niet bij Castle Wars: "Saradomin cloak (Castle Wars)" is een
+ * gratis teamcape, geen variant van de Saradomin cloak (40 Prayer). Past `items` aan en geeft de
+ * id's die zo een eis kregen.
+ */
+export function inheritRequirements(
+  items: Record<string, [string, number][]>,
+  equipment: readonly Item[],
+): number[] {
+  const sorted = [...equipment].sort((a, b) => a.id - b.id);
+  const requirementsByName = new Map<string, [string, number][]>();
+  for (const item of sorted) {
+    const own = items[String(item.id)];
+    if (own && !requirementsByName.has(item.name)) requirementsByName.set(item.name, own);
+  }
+  const inherited: number[] = [];
+  for (const item of sorted) {
+    if (items[String(item.id)]) continue;
+    const base = /\(Castle Wars\)$/.test(item.name)
+      ? undefined
+      : /^(.+) \([^()]+\)$/.exec(item.name)?.[1];
+    const from =
+      requirementsByName.get(item.name) ??
+      (base === undefined ? undefined : requirementsByName.get(base));
+    if (!from) continue;
+    items[String(item.id)] = from.map(([skill, level]) => [skill, level]);
+    inherited.push(item.id);
+  }
+  return inherited;
+}
+
+/** Inhoud van requirements.json: één regel per item, zodat een diff per item leesbaar blijft. */
+export function formatRequirementsFile(file: RequirementsFile): string {
+  const lines = Object.entries(file.items).map(
+    ([id, reqs]) => `${JSON.stringify(id)}:${JSON.stringify(reqs)}`,
+  );
+  return (
+    `{"bron":${JSON.stringify(file.bron)},\n"restricted":${JSON.stringify(file.restricted)},\n` +
+    `"items":{\n${lines.join(',\n')}\n}}\n`
+  );
+}
+
+/** Een eis als vergelijkbare tekst, los van de volgorde van de skills. */
+const requirementsKey = (requirements: readonly (readonly [string, number])[]): string =>
+  JSON.stringify([...requirements].map(([skill, level]) => `${skill} ${level}`).sort());
+
 async function main(): Promise<void> {
+  const { values: args } = parseArgs({ options: { ref: { type: 'string', default: 'master' } } });
   const commit = await resolveCommit(REPOSITORY, args.ref);
   console.log(`Bron: ${REPOSITORY} (${commit ?? args.ref})`);
-  const response = await fetchWithRetry(
-    `https://raw.githubusercontent.com/${REPOSITORY}/${commit ?? args.ref}/config/dump.obj`,
-  );
-  const cache = parseDump(await response.text());
+  const download = async (file: string): Promise<string> =>
+    (
+      await fetchWithRetry(
+        `https://raw.githubusercontent.com/${REPOSITORY}/${commit ?? args.ref}/config/${file}`,
+      )
+    ).text();
+  const cache = parseDump(await download('dump.obj'));
   if (cache.size < 10_000) {
     throw new SyncError(`Onverwacht weinig items in dump.obj (${cache.size})`);
   }
-  const guide = parseSkillGuide(
-    await (
-      await fetchWithRetry(
-        `https://raw.githubusercontent.com/${REPOSITORY}/${commit ?? args.ref}/config/dump.dbrow`,
-      )
-    ).text(),
-  );
+  const guide = parseSkillGuide(await download('dump.dbrow'));
   if (guide.length < 200) {
     throw new SyncError(`Onverwacht weinig regels in de Skill Guide (${guide.length})`);
   }
@@ -465,87 +840,28 @@ async function main(): Promise<void> {
   const equipment = JSON.parse(await readFile('public/data/equipment.json', 'utf8')) as Item[];
   const byId = new Map(equipment.map((item) => [item.id, item]));
   const ids = [...byId.keys()].sort((a, b) => a - b);
-  const items: RequirementsFile['items'] = {};
+  const guideByName = guideRequirementsByName(guide, cache, equipment);
+  const { items, sources } = deriveRequirements(equipment, cache, guideByName);
+
   const restricted: RequirementsFile['restricted'] = {};
   const labels = await wikiLabels(equipment);
-  // Eisen uit de Skill Guide, per itemnaam (alle versies van een item hebben dezelfde eis).
-  const idByInternalName = new Map([...cache].map(([id, entry]) => [entry.internalName, id]));
-  const guideByName = new Map<string, [string, number][]>();
-  for (const entry of guide) {
-    const icon = byId.get(idByInternalName.get(entry.icon) ?? -1);
-    if (!icon) continue;
-    for (const name of guideItemNames(icon.name, entry.text)) {
-      if (!guideByName.has(name)) guideByName.set(name, entry.requirements);
-    }
-  }
-  let fromGuide = 0;
-  let fromWiki = 0;
-  for (const id of ids) {
-    const entry = cache.get(id);
-    const item = byId.get(id)!;
-    const requirements = requirementsOf(entry?.params ?? new Map(), item);
-    // Geen eis in de params: dan uit de Skill Guide (bijv. de Hueycoatl hide coif), of anders
-    // uit de nagekeken lijst van de wiki (bijv. Ahrim's hood).
-    if (requirements.length === 0) {
-      const fromSkillGuide = guideByName.get(item.name);
-      const fromWikiList = WIKI_REQUIREMENTS[item.name];
-      if (fromSkillGuide) fromGuide++;
-      else if (fromWikiList) fromWiki++;
-      requirements.push(...structuredClone(fromSkillGuide ?? fromWikiList ?? []));
-    }
-    for (const [skill, level] of capeRequirements(item.name)) {
-      const existing = requirements.find(([s]) => s === skill);
-      if (existing) existing[1] = Math.max(existing[1], level);
-      else requirements.push([skill, level]);
-    }
-    if (requirements.length > 0) items[String(id)] = requirements;
-    const internalName = entry?.internalName ?? '';
-    for (const [pattern, label] of RESTRICTED_NAMES) {
-      if (pattern.test(item.name)) labels.set(id, (labels.get(id) ?? new Set()).add(label));
-    }
-    const match = UNRESTRICTED_PREFIXES.some((prefix) => internalName.startsWith(prefix))
-      ? undefined
-      : RESTRICTED_PREFIXES.find(([prefix]) => internalName.startsWith(prefix));
-    if (match) labels.set(id, (labels.get(id) ?? new Set()).add(match[1]));
-  }
-  // Een versie zonder eigen eis (bijv. Locked of Broken) krijgt de eis van een andere versie met
-  // dezelfde naam, en een variant zoals "Void knight top (or)" of "Rune platebody (g)" die van het
-  // basisitem ("Void knight top"). Niet bij Castle Wars: "Saradomin cloak (Castle Wars)" is een
-  // gratis teamcape, geen variant van de Saradomin cloak (40 Prayer).
-  const requirementsByName = new Map<string, [string, number][]>();
   for (const id of ids) {
     const name = byId.get(id)!.name;
-    const own = items[String(id)];
-    if (own && !requirementsByName.has(name)) requirementsByName.set(name, own);
-  }
-  let fromBase = 0;
-  for (const id of ids) {
-    if (items[String(id)]) continue;
-    const name = byId.get(id)!.name;
-    const base = /\(Castle Wars\)$/.test(name) ? undefined : /^(.+) \([^()]+\)$/.exec(name)?.[1];
-    const inherited =
-      requirementsByName.get(name) ??
-      (base === undefined ? undefined : requirementsByName.get(base));
-    if (inherited) {
-      items[String(id)] = structuredClone(inherited);
-      fromBase++;
+    const internalName = cache.get(id)?.internalName ?? '';
+    for (const label of [restrictedLabelOf(id, internalName), alwaysRestrictedLabelOf(name)]) {
+      if (label) labels.set(id, (labels.get(id) ?? new Set()).add(label));
     }
   }
-  console.log(`Eisen van een andere versie of het basisitem overgenomen voor ${fromBase} items.`);
-
   // Een League- of Bounty Hunter-item met een tweeling uit de gewone game (dezelfde stats, bijv.
-  // een ornament-variant) bestaat ook gewoon; alleen echte League- en BH-items vallen af.
+  // een ornament-variant) bestaat ook gewoon; alleen echte League- en BH-items vallen af. Voor
+  // Bounty Hunter is dit een vangnet: de regels in RESTRICTED_INTERNAL_NAMES laten de cosmetische
+  // bh_-items al meedoen. (bh)-, echo- en bèta-items vallen er nooit onder.
   const regular = new Set(
     equipment.filter((item) => !labels.has(item.id)).map((item) => statsKey(item)),
   );
   for (const [id, set] of labels) {
-    // Een variant met precies dezelfde stats als een gewoon item (ornament, recolour) doet mee,
-    // behalve (bh)-, echo- en bèta-items: die bestaan in de gewone game niet.
     const item = byId.get(id)!;
-    if (
-      regular.has(statsKey(item)) &&
-      !RESTRICTED_NAMES.some(([pattern]) => pattern.test(item.name))
-    ) {
+    if (regular.has(statsKey(item)) && !alwaysRestrictedLabelOf(item.name)) {
       set.delete(LEAGUES);
       set.delete('Bounty Hunter');
     }
@@ -555,33 +871,57 @@ async function main(): Promise<void> {
       [DEADMAN, DISCONTINUED, LEAGUES].find((l) => set.has(l));
     if (label) restricted[String(id)] = label;
   }
+
+  const perSource = new Map<RequirementSource, number>();
+  for (const source of sources.values()) perSource.set(source, (perSource.get(source) ?? 0) + 1);
   console.log(
-    `Eisen aangevuld: ${fromGuide} items uit de Skill Guide, ${fromWiki} uit de wiki-lijst.`,
+    `Eisen: ${perSource.get('cache') ?? 0} uit de cache, ${perSource.get('manual') ?? 0} uit ` +
+      `MANUAL_REQUIREMENTS, ${perSource.get('guide') ?? 0} uit de Skill Guide, ` +
+      `${perSource.get('wiki') ?? 0} uit WIKI_REQUIREMENTS, ${perSource.get('cape') ?? 0} alleen ` +
+      `als cape en ${perSource.get('inherited') ?? 0} van dezelfde naam of het basisitem.`,
   );
   const counts = new Map<string, number>();
   for (const label of Object.values(restricted)) counts.set(label, (counts.get(label) ?? 0) + 1);
   console.log(`Niet in de gewone game: ${[...counts].map(([l, n]) => `${n} × ${l}`).join(', ')}`);
+  const unused = Object.keys(MANUAL_REQUIREMENTS).filter(
+    (id) => sources.get(Number(id)) !== 'manual',
+  );
+  if (unused.length > 0) {
+    console.log(
+      `Niet gebruikt uit MANUAL_REQUIREMENTS (de cache geeft nu zelf een eis, of het item staat ` +
+        `niet in equipment.json; haal ze daar weg): ${unused.join(', ')}`,
+    );
+  }
+  const differs = Object.entries(MANUAL_REQUIREMENTS).filter(([id, manual]) => {
+    const fromGuide = guideByName.get(byId.get(Number(id))?.name ?? '');
+    return fromGuide !== undefined && requirementsKey(fromGuide) !== requirementsKey(manual);
+  });
+  if (differs.length > 0) {
+    console.log(
+      `MANUAL_REQUIREMENTS wijkt af van de Skill Guide (de lijst gaat voor; nakijken op de ` +
+        `wiki): ${differs.map(([id]) => `${id} ${byId.get(Number(id))?.name}`).join(', ')}`,
+    );
+  }
 
   const file = requirementsFileSchema.parse({
     bron: { repository: REPOSITORY, commit, syncedAt: new Date().toISOString() },
     restricted,
     items,
   });
-  const lines = Object.entries(file.items).map(
-    ([id, reqs]) => `${JSON.stringify(id)}:${JSON.stringify(reqs)}`,
-  );
-  await writeFile(
-    OUT,
-    `{"bron":${JSON.stringify(file.bron)},\n"restricted":${JSON.stringify(file.restricted)},\n` +
-      `"items":{\n${lines.join(',\n')}\n}}\n`,
-  );
+  await writeFile(OUT, formatRequirementsFile(file));
   console.log(
-    `Klaar: level-eisen van ${lines.length} van de ${ids.length} items en ` +
-      `${Object.keys(file.restricted).length} items die alleen in een minigame werken, in ${OUT}.`,
+    `Klaar: level-eisen van ${Object.keys(file.items).length} van de ${ids.length} items en ` +
+      `${Object.keys(file.restricted).length} items die je in de gewone game niet gebruikt, in ` +
+      `${OUT}.`,
   );
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof SyncError ? `✖ ${error.message}` : error);
-  process.exitCode = 1;
-});
+// Alleen als script: `import.meta.main`, of vóór Node 22.18 via het pad van het script. Bij een
+// import van bijv. parseDump, requirementsOf of withManualRequirements (om ze zonder downloaden op
+// het bestaande requirements.json los te laten) downloadt en schrijft het niets.
+if (import.meta.main ?? import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((error: unknown) => {
+    console.error(error instanceof SyncError ? `✖ ${error.message}` : error);
+    process.exitCode = 1;
+  });
+}

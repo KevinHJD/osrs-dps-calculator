@@ -71,6 +71,15 @@ describe('startwaarden van de website', () => {
   }
 });
 
+describe('monsters die dubbel in de data staan', () => {
+  it('rekent met hetzelfde monster als de app: het eerste (Jhallan, 1500 HP)', () => {
+    // monsters.json heeft Jhallan twee keer met dezelfde id, naam en versie: 1500 en 1 HP.
+    const jhallan = findMonster('Jhallan');
+    expect(jhallan.skills.hp).toBe(1500);
+    expect(scaledMaxHp(createEncounter(jhallan))).toBe(1500);
+  });
+});
+
 describe('golden scenario’s (vastgelegd met de referentieberekening van de wiki)', () => {
   it('bevat minstens 20 scenario’s, allemaal met vastgelegde waarden', () => {
     expect(SCENARIOS.length).toBeGreaterThanOrEqual(20);

@@ -69,10 +69,16 @@ test('het upgrade-advies trekt een beter item aan', async ({ page }) => {
   await expect.poll(() => dps(page)).toBeGreaterThan(start);
 });
 
-test('kopieert een tekst voor Discord met een werkende link', async ({ page, context }) => {
+test('kopieert een tekst voor Discord met een werkende link', async ({
+  page,
+  context,
+  browser,
+}) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page);
   await chooseMonster(page, 'Vorkath');
+  const styles = (p: Page) => p.getByRole('group', { name: 'Aanvalsstijl' });
+  await styles(page).getByRole('button', { name: 'Longrange' }).click();
   await page.getByRole('button', { name: 'Kopieer voor Discord' }).click();
   await expect(page.locator('.share [role=status]')).toContainText('Gekopieerd');
   const text = await page.evaluate(() => navigator.clipboard.readText());
@@ -80,9 +86,17 @@ test('kopieert een tekst voor Discord met een werkende link', async ({ page, con
   const link = text.split('\n').at(-1) ?? '';
   expect(link).toContain('#s=');
 
-  const other = await context.newPage();
+  // Een nieuwe context heeft een lege opslag: Vorkath en Longrange (standaard is het de Gemstone
+  // Crab met Rapid) kunnen daar alleen uit de link komen.
+  const fresh = await browser.newContext();
+  const other = await fresh.newPage();
   await other.goto(link);
   await expect(other.locator('.hero .vs b').first()).toHaveText('Vorkath');
+  await expect(styles(other).getByRole('button', { name: 'Longrange' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await fresh.close();
 });
 
 test('geen horizontaal scrollen', async ({ page }) => {

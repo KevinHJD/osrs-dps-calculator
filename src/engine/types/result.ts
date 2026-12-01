@@ -42,6 +42,15 @@ export interface KillTimePoint {
   probability: number;
 }
 
+/**
+ * Melding van de rekenkern, bijv. ammo die niet bij het wapen past of een spell die met dit wapen
+ * niet kan. `type` volgt de wiki-calculator (UserIssueType); `message` is de Engelse tekst van de wiki.
+ */
+export interface CalcIssue {
+  type: string;
+  message: string;
+}
+
 export interface CalcResult {
   /** Gewone max hit, zonder speciale effecten (zoals de max hit in het Equipment Stats-scherm). */
   maxHit: number;
@@ -63,6 +72,8 @@ export interface CalcResult {
   steps: CalcStep[];
   /** Special attack van het wapen; null als het wapen er geen heeft of als die niet is opgevraagd. */
   special: SpecialAttack | null;
+  /** Meldingen van de rekenkern (verkeerde of ontbrekende ammo, spell past niet …); leeg als er geen zijn. */
+  issues: CalcIssue[];
 }
 
 /** Eén regel van de ranglijst met wapen- en ammo-combinaties. */

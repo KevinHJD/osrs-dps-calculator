@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { engineItemNames } from '../../scripts/lib/engineItems';
+import { engineItemNames, engineNameParts } from '../../scripts/lib/engineItems';
 import { ENGINE_ITEM_NAMES } from '../../src/engine/engineItems.generated';
 
 describe('items die de rekenkern bij naam kent', () => {
@@ -19,6 +19,13 @@ describe('items die de rekenkern bij naam kent', () => {
       'Elite void top',
       'Crystal helm',
     ]) {
+      expect(ENGINE_ITEM_NAMES).toContain(name);
+    }
+  });
+
+  it('bevat ook items die de rekenkern aan een stukje van de naam herkent', () => {
+    expect(engineNameParts()).toContain('Virtus');
+    for (const name of ['Virtus mask', 'Virtus robe top', 'Virtus robe bottom']) {
       expect(ENGINE_ITEM_NAMES).toContain(name);
     }
   });

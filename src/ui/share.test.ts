@@ -31,4 +31,13 @@ describe('tekst voor Discord', () => {
     expect(text).toContain('57.924 XP/uur');
     expect(text).not.toContain('kill');
   });
+
+  it('telt bij longrange Ranged- en Defence-XP op, net als de uitkomstkaart', () => {
+    const longrange = {
+      ...result,
+      xpPerHour: { ranged: 27_117.6, def: 27_117.6, hp: 18_078.4 },
+    } as unknown as CalcResult;
+    const text = discordText('Rune crossbow', encounter(14779, 'Gemstone Crab'), longrange, 'link');
+    expect(text).toContain('54.235 XP/uur');
+  });
 });

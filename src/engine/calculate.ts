@@ -1,4 +1,12 @@
-import { scaledMonster, toWikiMonster, toWikiPlayer } from './adapter';
+import {
+  canonicalEquipment,
+  canonicalItemId,
+  scaledMonster,
+  sharedWikiMonster,
+  toWikiMonster,
+  toWikiPlayer,
+  type GearBonusCache,
+} from './adapter';
 import type {
   CalcResult,
   CombatStyle,
@@ -22,6 +30,7 @@ import {
 import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
 import PlayerVsNPCCalc from './wiki/lib/PlayerVsNPCCalc';
 import { FeatureStatus, getCombatStylesForCategory } from './wiki/shims/utils';
+import type { Monster as WikiMonster } from './wiki/types/Monster';
 import { monsterXpModifier, xpPerHour } from './xp';
 
 export interface CalculateOptions {
@@ -51,13 +60,28 @@ function specialAttack(calc: PlayerVsNPCCalc): SpecialAttack | null {
   };
 }
 
-const createCalc = (player: Player, encounter: Encounter, steps: boolean): PlayerVsNPCCalc => {
-  const monster = toWikiMonster(encounter);
-  return new PlayerVsNPCCalc(toWikiPlayer(player, monster), monster, {
+/**
+ * De rekenkern van de wiki met één snellere stap. Bij het aanmaken vervangt BaseCalc elk item door
+ * zijn basisitem (canonicalizeEquipment); de wiki zoekt daarvoor bij elk item alle varianten door, en
+ * dat was het grootste deel van de rekentijd van de ranglijst. canonicalEquipment geeft precies
+ * hetzelfde resultaat via een opzoektabel. Verder rekent alles zoals in de wiki.
+ */
+class EngineCalc extends PlayerVsNPCCalc {
+  protected override canonicalizeEquipment(): void {
+    this.player = { ...this.player, equipment: canonicalEquipment(this.player.equipment) };
+  }
+}
+
+const createCalc = (
+  player: Player,
+  monster: WikiMonster,
+  steps: boolean,
+  gear?: GearBonusCache,
+): EngineCalc =>
+  new EngineCalc(toWikiPlayer(player, monster, gear), monster, {
     loadoutName: 'loadout',
     detailedOutput: steps,
   });
-};
 
 /** Berekent max hit, accuracy, DPS, kill-tijd en XP per uur met de rekenkern van de wiki. */
 export function calculate(
@@ -66,7 +90,55 @@ export function calculate(
   options: CalculateOptions = {},
 ): CalcResult {
   const { killTime = true, steps = true, special = true } = options;
-  const calc = createCalc(player, encounter, steps);
+  const calc = createCalc(player, toWikiMonster(encounter), steps);
+  return resultOf(calc, player, encounter, killTime, special);
+}
+
+/**
+ * Een gevecht, klaargezet voor veel berekeningen (ranglijst, beste setup, upgrade-advies): het
+ * monster voor de rekenkern één keer opgebouwd en gedeeld, en de bonussen per uitrusting onthouden.
+ * Een berekening ermee geeft hetzelfde als calculate.
+ */
+export interface PreparedEncounter {
+  readonly encounter: Encounter;
+  readonly monster: WikiMonster;
+  readonly gear: GearBonusCache;
+}
+
+export const prepareEncounter = (encounter: Encounter): PreparedEncounter => ({
+  encounter,
+  monster: sharedWikiMonster(encounter),
+  gear: new Map(),
+});
+
+/** Eén berekening waarvan eerst alleen de DPS bekend is (voor de ranglijst). */
+export interface QuickResult {
+  dps: number;
+  /** De volledige uitkomst: gelijk aan calculate(…, { killTime: false, steps: false, special: false }). */
+  result: () => CalcResult;
+}
+
+/**
+ * Rekent alleen de DPS uit; de rest van de uitkomst (max hit, accuracy, XP …) pas als je die
+ * opvraagt, met dezelfde berekening. De ranglijst probeert per wapen elke stijl en heeft die rest
+ * alleen voor de beste nodig; de beste setup en het upgrade-advies alleen de DPS.
+ */
+export function quickCalculate(player: Player, prepared: PreparedEncounter): QuickResult {
+  const calc = createCalc(player, prepared.monster, false, prepared.gear);
+  return {
+    dps: calc.getDps(),
+    result: () => resultOf(calc, player, prepared.encounter, false, false),
+  };
+}
+
+/** De uitkomst van een berekening, voor calculate en quickCalculate dezelfde. */
+function resultOf(
+  calc: EngineCalc,
+  player: Player,
+  encounter: Encounter,
+  killTime: boolean,
+  special: boolean,
+): CalcResult {
   const dps = calc.getDps();
   const infinite = INFINITE_HEALTH_MONSTERS.includes(encounter.monster.id);
   return {
@@ -88,6 +160,8 @@ export function calculate(
       highlight: detail.highlight,
     })),
     special: special ? specialAttack(calc) : null,
+    // Na de special attack, zodat ook meldingen daarover meekomen.
+    issues: calc.userIssues.map(({ type, message }) => ({ type, message })),
   };
 }
 
@@ -97,7 +171,7 @@ export function calculate(
  */
 export function killTimeDistribution(player: Player, encounter: Encounter): KillTimePoint[] {
   if (INFINITE_HEALTH_MONSTERS.includes(encounter.monster.id)) return [];
-  const distribution = createCalc(player, encounter, false).getTtkDistribution();
+  const distribution = createCalc(player, toWikiMonster(encounter), false).getTtkDistribution();
   return [...distribution.entries()]
     .map(([ticks, probability]) => ({ ticks, probability }))
     .sort((a, b) => a.ticks - b.ticks);
@@ -176,6 +250,11 @@ export function equipmentTotals(player: Player, encounter: Encounter): Equipment
   };
 }
 
-/** Gebruikt dit wapen ammo uit het ammo-slot (bows, crossbows …)? Thrown wapens en blowpipes niet. */
+/**
+ * Gebruikt dit wapen ammo uit het ammo-slot (bows, crossbows …)? Thrown wapens en blowpipes niet.
+ * De ammo-tabel van de wiki kent alleen basisitems, dus varianten (bijv. Rune crossbow (or)) zoeken
+ * we op via het basisitem.
+ */
 export const weaponUsesAmmo = (weapon: EquipmentPiece | null): boolean =>
-  weapon !== null && ammoApplicability(weapon.id, undefined) !== AmmoApplicability.ALLOWED;
+  weapon !== null &&
+  ammoApplicability(canonicalItemId(weapon.id), undefined) !== AmmoApplicability.ALLOWED;

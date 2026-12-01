@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { hasInfiniteHp, type CalcResult, type Encounter } from '../../engine';
 import { formatClock, formatDps, formatInteger, formatPercent } from '../format';
+import { xpSummary } from '../xp';
 
 /**
  * Smalle balk met de uitkomst. Verschijnt bovenaan zodra de cijfers in de uitkomstkaart uit beeld
@@ -28,7 +29,7 @@ export function MiniBar({
   }, []);
 
   const infinite = hasInfiniteHp(encounter.monster);
-  const xp = Object.entries(result.xpPerHour).find(([skill]) => skill !== 'hp')?.[1] ?? 0;
+  const xp = xpSummary(result.xpPerHour).total;
   return (
     <div className={show ? 'mini show' : 'mini'} aria-hidden="true">
       <span className="wpn">{title}</span>

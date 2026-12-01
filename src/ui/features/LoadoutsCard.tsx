@@ -13,6 +13,7 @@ import { useLoadoutStore, withLoadout } from '../../state/loadouts';
 import { resolvePlayer, updateSetup, useSetup } from '../../state/setup';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
 import { itemLabel, SLOT_LABELS } from '../labels';
+import { xpSummary } from '../xp';
 
 /** De slots waarin een set iets anders draagt dan de huidige setup, met wat erin zit. */
 function gearDifferences(player: Player, current: Player): string[] {
@@ -42,6 +43,10 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
   const { loadouts, save, remove } = useLoadoutStore();
   const [name, setName] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
+  // Alleen bij het openen van de pagina: open als je al loadouts hebt. Daarna open of dicht je hem
+  // zelf (of opent "Vergelijk met een andere set" hem); de laatste loadout verwijderen klapt hem
+  // niet dicht.
+  const [startOpen] = useState(() => loadouts.length > 0);
   const infinite = hasInfiniteHp(encounter.monster);
 
   const rows = useMemo(() => {
@@ -78,7 +83,7 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
   };
 
   return (
-    <details id="sets-vergelijken" className="card loadouts" open={loadouts.length > 0}>
+    <details id="sets-vergelijken" className="card loadouts" open={startOpen}>
       <summary>
         Sets vergelijken <small>({loadouts.length} opgeslagen)</small>
       </summary>
@@ -159,13 +164,7 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
                 </td>
                 <td>
                   {infinite
-                    ? formatInteger(
-                        Math.round(
-                          Object.entries(row.result.xpPerHour)
-                            .filter(([skill]) => skill !== 'hp')
-                            .reduce((sum, [, value]) => sum + (value ?? 0), 0),
-                        ),
-                      )
+                    ? formatInteger(Math.round(xpSummary(row.result.xpPerHour).total))
                     : formatClock(row.result.killTime)}
                 </td>
                 <td className="acts">

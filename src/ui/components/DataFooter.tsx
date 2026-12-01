@@ -33,11 +33,12 @@ function DataLine() {
 
 /**
  * Bronvermeldingen, en op de calculator ook de herkomst en datum van de data. De planner toont
- * de datum van zijn eigen questdata op de pagina zelf.
+ * de datum van zijn eigen questdata op de pagina zelf. Staat in de `<footer>` van App, dus zelf
+ * een `<div>`: een tweede footer erin is geen geldige landmark.
  */
 export function DataFooter({ showData = true }: { showData?: boolean }) {
   return (
-    <footer className={styles.footer}>
+    <div className={styles.footer}>
       {showData && <DataLine />}
       <p className={styles.credits}>
         Gegevens en afbeeldingen:{' '}
@@ -47,6 +48,6 @@ export function DataFooter({ showData = true }: { showData?: boolean }) {
         <a href="https://github.com/weirdgloop/osrs-dps-calc">wiki-DPS-calculator</a> (GPL-3.0). Old
         School RuneScape is een handelsmerk van Jagex Ltd.; deze site is daar niet aan verbonden.
       </p>
-    </footer>
+    </div>
   );
 }

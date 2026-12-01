@@ -1,6 +1,6 @@
-import { calculate, weaponUsesAmmo } from './calculate';
 import { dartFitsBlowpipe, isBlowpipe, isDart } from './blowpipe';
-import { prayerInfo } from './adapter';
+import { prepareEncounter, quickCalculate, weaponUsesAmmo } from './calculate';
+import { canonicalItemId, prayerInfo, registeredItem } from './adapter';
 import { ENGINE_ITEM_NAMES } from './engineItems.generated';
 import { candidates } from './ranking';
 import type { Requirement } from './requirements';
@@ -14,8 +14,7 @@ import type {
   PrayerId,
   Skills,
 } from './types';
-import { AmmoApplicability, ammoApplicability, getCanonicalItem } from './wiki/lib/Equipment';
-import type { EquipmentPiece as WikiEquipmentPiece } from './wiki/types/Player';
+import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
 
 /** Slots waarvoor het advies een ander item zoekt (wapens staan in de ranglijst). */
 const GEAR_SLOTS: readonly EquipmentSlot[] = [
@@ -109,10 +108,13 @@ export function statKeys(type: CombatType | null): StatKeys | null {
 export const bonusScore = (item: EquipmentPiece | null, keys: StatKeys): number =>
   item ? item.bonuses[keys.strength] * 1000 + item.offensive[keys.attack] : -1;
 
-/** Kent de rekenkern dit item bij naam (een effect naast de bonussen)? */
-const hasEngineEffect = (item: EquipmentPiece): boolean =>
-  ENGINE_ITEMS.has(item.name) ||
-  ENGINE_ITEMS.has(getCanonicalItem(item as unknown as WikiEquipmentPiece).name);
+/** Kent de rekenkern dit item (of zijn basisitem) bij naam (een effect naast de bonussen)? */
+function hasEngineEffect(item: EquipmentPiece): boolean {
+  if (ENGINE_ITEMS.has(item.name)) return true;
+  // De rekenkern rekent met het basisitem (getCanonicalItem), bijv. een gekleurde Slayer helmet.
+  const base = canonicalItemId(item.id);
+  return base !== item.id && ENGINE_ITEMS.has(registeredItem(base)?.name ?? '');
+}
 
 /**
  * Zonder eigen effect telt een item alleen via twee bonussen mee: de aanvalsbonus van de stijl en
@@ -137,12 +139,12 @@ export function withoutDominated(
   return items.filter((item) => hasEngineEffect(item) || !dominated(item));
 }
 
-const dpsOf = (player: Player, encounter: Encounter): number =>
-  calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
+/** DPS van een speler tegen het gevecht van het advies. */
+type DpsOf = (player: Player) => number;
 
 function slotUpgrades(
   player: Player,
-  encounter: Encounter,
+  dpsOf: DpsOf,
   usable: readonly EquipmentPiece[],
   keys: StatKeys,
   baseDps: number,
@@ -158,23 +160,22 @@ function slotUpgrades(
       const darts = usable.filter((item) => isDart(item) && dartFitsBlowpipe(weapon, item));
       for (const dart of darts) {
         if (dart.id === player.blowpipeDartId) continue;
-        const dps = dpsOf({ ...player, blowpipeDartId: dart.id }, encounter);
+        const dps = dpsOf({ ...player, blowpipeDartId: dart.id });
         options.push({ slot, item: dart, dps, gain: dps - baseDps });
       }
     } else {
       const inSlot = usable.filter((item) => item.slot === slot);
+      // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Heavy ballista (or)).
+      const weaponId = weapon ? canonicalItemId(weapon.id) : undefined;
       const pool =
         slot === 'ammo' && weaponUsesAmmo(weapon)
           ? inSlot.filter(
-              (item) => ammoApplicability(weapon?.id, item.id) === AmmoApplicability.INCLUDED,
+              (item) => ammoApplicability(weaponId, item.id) === AmmoApplicability.INCLUDED,
             )
           : withoutDominated(inSlot, keys);
       for (const item of pool) {
         if (item.id === player.equipment[slot]?.id) continue;
-        const dps = dpsOf(
-          { ...player, equipment: { ...player.equipment, [slot]: item } },
-          encounter,
-        );
+        const dps = dpsOf({ ...player, equipment: { ...player.equipment, [slot]: item } });
         options.push({ slot, item, dps, gain: dps - baseDps });
       }
     }
@@ -187,9 +188,12 @@ function slotUpgrades(
           a.item.id - b.item.id,
       )
       .slice(0, perSlot);
+    // De dart in de blowpipe staat niet per se tussen de items (bijv. niet in je bank).
     const current =
       slot === 'ammo' && isBlowpipe(weapon)
-        ? (usable.find((item) => item.id === player.blowpipeDartId) ?? null)
+        ? player.blowpipeDartId === null
+          ? null
+          : registeredItem(player.blowpipeDartId)
         : player.equipment[slot];
     if (options.length > 0) result.push({ slot, current, options });
   }
@@ -203,14 +207,14 @@ function skillsFor(type: CombatType | null): UpgradeSkill[] {
   return [];
 }
 
-function levelUpgrades(player: Player, encounter: Encounter, baseDps: number): LevelUpgrade[] {
+function levelUpgrades(player: Player, dpsOf: DpsOf, baseDps: number): LevelUpgrade[] {
   const result: LevelUpgrade[] = [];
   for (const skill of skillsFor(player.style.type)) {
     const from = player.skills[skill];
     const targets = [...new Set([from + 1, from + 5, 99])].filter((to) => to > from && to <= 99);
     for (const to of targets.sort((a, b) => a - b)) {
       const skills: Skills = { ...player.skills, [skill]: to };
-      const dps = dpsOf({ ...player, skills }, encounter);
+      const dps = dpsOf({ ...player, skills });
       if (dps - baseDps > EPSILON) result.push({ skill, from, to, dps, gain: dps - baseDps });
     }
   }
@@ -253,7 +257,7 @@ const POTION_CHOICES: Record<'melee' | 'ranged' | 'magic', [PotionId, number | n
 const styleGroup = (type: CombatType | null): 'melee' | 'ranged' | 'magic' | null =>
   type === 'ranged' || type === 'magic' ? type : type ? 'melee' : null;
 
-function boostUpgrades(player: Player, encounter: Encounter, baseDps: number): BoostUpgrade[] {
+function boostUpgrades(player: Player, dpsOf: DpsOf, baseDps: number): BoostUpgrade[] {
   const group = styleGroup(player.style.type);
   if (!group) return [];
   const result: BoostUpgrade[] = [];
@@ -261,7 +265,7 @@ function boostUpgrades(player: Player, encounter: Encounter, baseDps: number): B
   const kept = player.prayers.filter((id) => !prayerInfo(id).offensive);
   for (const set of PRAYER_SETS[group]) {
     if (set.every((id) => player.prayers.includes(id))) continue;
-    const dps = dpsOf({ ...player, prayers: [...kept, ...set] }, encounter);
+    const dps = dpsOf({ ...player, prayers: [...kept, ...set] });
     if (dps - baseDps <= EPSILON) continue;
     const requirements: Requirement[] = [];
     let unlock = false;
@@ -285,7 +289,7 @@ function boostUpgrades(player: Player, encounter: Encounter, baseDps: number): B
   for (const [potion, herblore] of POTION_CHOICES[group]) {
     if (player.potions.includes(potion)) continue;
     // De app kent één potion tegelijk, dus het advies vervangt de huidige.
-    const dps = dpsOf({ ...player, potions: [potion] }, encounter);
+    const dps = dpsOf({ ...player, potions: [potion] });
     if (dps - baseDps <= EPSILON) continue;
     result.push({
       kind: 'potion',
@@ -316,13 +320,16 @@ export function upgradeAdvice(
   options: UpgradeOptions = {},
 ): UpgradeAdvice {
   const { perSlot = 3 } = options;
-  const baseDps = dpsOf(player, encounter);
+  // Alle berekeningen tegen hetzelfde gevecht: monster en bonussen per uitrusting één keer opbouwen.
+  const prepared = prepareEncounter(encounter);
+  const dpsOf: DpsOf = (trial) => quickCalculate(trial, prepared).dps;
+  const baseDps = dpsOf(player);
   const keys = statKeys(player.style.type);
   const usable = candidates(items, {});
   return {
     baseDps,
-    slots: keys ? slotUpgrades(player, encounter, usable, keys, baseDps, perSlot) : [],
-    levels: levelUpgrades(player, encounter, baseDps),
-    boosts: boostUpgrades(player, encounter, baseDps),
+    slots: keys ? slotUpgrades(player, dpsOf, usable, keys, baseDps, perSlot) : [],
+    levels: levelUpgrades(player, dpsOf, baseDps),
+    boosts: boostUpgrades(player, dpsOf, baseDps),
   };
 }

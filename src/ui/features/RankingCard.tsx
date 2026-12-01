@@ -1,19 +1,27 @@
 import { useMemo, useState } from 'react';
 import {
+  combatStylesFor,
   hasInfiniteHp,
   missingRequirements,
   scaledMaxHp,
   type Encounter,
+  type EquipmentPiece,
   type Player,
   type RankingStyle,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { CAST_STANCES, knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
+import {
+  CAST_STANCES,
+  knownOtherLevels,
+  recipeLevels,
+  updateSetup,
+  useSetup,
+} from '../../state/setup';
 import { makeableItemIds, useOwnedItemIds } from '../../state/bank';
 import { useRanking } from '../../state/useRanking';
 import type { RankingRowData } from '../../workers/ranking.worker';
 import { formatClock, formatDps, formatNumber } from '../format';
-import { skillLabel } from '../labels';
+import { skillLabel, styleLabel } from '../labels';
 
 const PAGE = 40;
 
@@ -50,9 +58,11 @@ function visibleRows(
 export function RankingCard({ player, encounter }: { player: Player; encounter: Encounter }) {
   const data = useGameData();
   const setup = useSetup();
-  // De tab volgt de vechtstijl van je wapen; met een klik kies je zelf een andere.
+  // De tab volgt de vechtstijl van je wapen; met een klik kies je zelf een andere. Die keuze vervalt
+  // zodra je wapen een andere vechtstijl krijgt, zodat een oude keuze later niet terugkomt.
   const ownStyle = styleOf(player);
   const [chosen, setChosen] = useState<{ style: RankingStyle; for: RankingStyle } | null>(null);
+  if (chosen && chosen.for !== ownStyle) setChosen(null);
   const rankStyle = chosen && chosen.for === ownStyle ? chosen.style : ownStyle;
   const setRankStyle = (style: RankingStyle) => setChosen({ style, for: ownStyle });
   const [onlyWearable, setOnlyWearable] = useState(true);
@@ -61,7 +71,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
   const [onlyOwned, setOnlyOwned] = useState(false);
   const owned = useOwnedItemIds(data);
   const [orMakeable, setOrMakeable] = useState(false);
-  const levelsForRecipes = knownOtherLevels(setup);
+  const levelsForRecipes = recipeLevels(setup);
   const makeable = useMemo(
     () => (orMakeable ? makeableItemIds(data.recipes, player.skills, levelsForRecipes) : null),
     [orMakeable, data.recipes, player.skills, levelsForRecipes],
@@ -170,8 +180,9 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
       </div>
       {rankStyle === 'magic' && !player.spell && (
         <p className="info">
-          Alleen staves met een ingebouwde spell. Kies bij Speler een staff met "Spell"-stijl en een
-          spell om ook gewone staves mee te nemen.
+          Je hebt geen spell gekozen: gewone staves rekenen met de sterkste standaard-spell per
+          element voor je Magic-level. Kies bij Speler een staff met "Spell"-stijl en een spell om
+          met die spell te rekenen.
         </p>
       )}
       {ranking.status === 'error' && (
@@ -205,20 +216,34 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
           const w = data.itemsById.get(row.weaponId);
           const a = row.ammoId === null ? null : data.itemsById.get(row.ammoId);
           if (!w) return null;
-          const on =
-            w.id === weapon?.id &&
-            row.styleName === player.style.name &&
-            (rankStyle !== 'ranged' || row.ammoId === currentSecond);
+          // Je huidige wapen (met dezelfde ammo, dart of tar als de regel die heeft), ook als je
+          // een andere stijl gebruikt dan de beste waarmee de ranglijst rekent.
+          const on = w.id === weapon?.id && (row.ammoId === null || row.ammoId === currentSecond);
           const blowpipe = /blowpipe/i.test(w.name);
           const casts = CAST_STANCES.includes(row.stance as (typeof CAST_STANCES)[number]);
+          const styles = combatStylesFor(w);
+          const style = styles.find((s) => s.name === row.styleName && s.stance === row.stance);
+          const attack = casts
+            ? `${row.spellName ?? player.spell?.name ?? 'spell'} (autocast)`
+            : rankStyle === 'magic'
+              ? 'ingebouwde spell'
+              : `stijl ${style ? styleLabel(style, styles) : row.styleName}`;
+          // Melee en magic hebben meestal geen ammo; een salamander wel (tar), en die noemen we.
           const detail =
             rankStyle === 'ranged'
               ? (a?.name ?? 'geen ammo nodig')
-              : casts
-                ? `${row.spellName ?? player.spell?.name ?? 'spell'} (autocast)`
-                : rankStyle === 'magic'
-                  ? 'ingebouwde spell'
-                  : `stijl ${row.styleName}`;
+              : a
+                ? `${attack} · ${a.name}`
+                : attack;
+          // Met "Alleen wat ik heb": wat je zelf kunt maken ("… of zelf kan maken"), en wat je
+          // niet hebt en ook niet (op die manier) maakt, bijv. je huidige ammo als je bank geen
+          // ammo voor dit wapen heeft.
+          const unowned =
+            onlyOwned && owned
+              ? [w, a].filter((item): item is EquipmentPiece => !!item && !owned.has(item.id))
+              : [];
+          const toMake = unowned.filter((item) => makeable?.has(item.id));
+          const notInBank = unowned.filter((item) => !makeable?.has(item.id));
           return (
             <li key={`${row.weaponId}-${row.ammoId}-${row.styleName}`}>
               <button
@@ -244,15 +269,17 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
                 <span className="nm">
                   <b>{w.name}</b>
                   <small>{detail}</small>
-                  {onlyOwned && owned && [w, a].some((item) => item && !owned.has(item.id)) && (
+                  {toMake.length > 0 && (
                     <i className="make">
                       zelf te maken:{' '}
-                      {[w, a]
-                        .filter((item) => item && !owned.has(item.id))
-                        .flatMap((item) => data.recipes[String(item?.id)] ?? [])
+                      {toMake
+                        .flatMap((item) => data.recipes[String(item.id)] ?? [])
                         .map(([skill, level]) => `${level} ${skillLabel(skill)}`)
                         .join(', ')}
                     </i>
+                  )}
+                  {notInBank.length > 0 && (
+                    <i>niet in je bank: {notInBank.map((item) => item.name).join(', ')}</i>
                   )}
                   {missing.length > 0 && (
                     <i>

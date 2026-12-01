@@ -87,6 +87,18 @@ export interface WorkerResponse {
 
 let data: Promise<GameData> | null = null;
 
+/**
+ * De data, één keer geladen voor alle opdrachten. Mislukt het laden (bijv. even geen verbinding),
+ * dan probeert de volgende opdracht het opnieuw, in plaats van steeds dezelfde fout te geven.
+ */
+function gameData(): Promise<GameData> {
+  data ??= loadGameData().catch((error: unknown) => {
+    data = null;
+    throw error;
+  });
+  return data;
+}
+
 function rank(request: RankingRequest, game: GameData): RankingRowData[] {
   const { player, encounter, style, includeRestricted, ownedItemIds } = request;
   const excludeItemIds = includeRestricted
@@ -140,8 +152,7 @@ function optimize(request: OptimizeRequest, game: GameData): OptimizeResult {
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
   try {
-    data ??= loadGameData();
-    const game = await data;
+    const game = await gameData();
     let response: WorkerResponse;
     switch (request.kind) {
       case 'rank':

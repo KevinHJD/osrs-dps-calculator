@@ -1,12 +1,24 @@
 import { useState } from 'react';
-import type { Encounter, Player, RankingStyle } from '../../engine';
+import {
+  combatStylesFor,
+  type Encounter,
+  type OptimizeResult,
+  type Player,
+  type RankingStyle,
+} from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { expandOwned } from '../../data/bankImport';
 import { makeableItemIds, useBankStore, useOwnedItemIds } from '../../state/bank';
-import { knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
+import {
+  knownOtherLevels,
+  recipeLevels,
+  updateSetup,
+  useSetup,
+  type Setup,
+} from '../../state/setup';
 import { useOptimizer } from '../../state/useOptimizer';
 import { formatDps } from '../format';
-import { itemLabel, SLOT_LABELS } from '../labels';
+import { itemLabel, SLOT_LABELS, styleLabel } from '../labels';
 
 const STYLES: { id: RankingStyle; label: string }[] = [
   { id: 'ranged', label: 'Ranged' },
@@ -15,6 +27,27 @@ const STYLES: { id: RankingStyle; label: string }[] = [
 ];
 
 type Source = 'levels' | 'bank';
+
+const styleOf = (player: Player): RankingStyle =>
+  player.style.type === 'magic' ? 'magic' : player.style.type === 'ranged' ? 'ranged' : 'melee';
+
+/**
+ * Neemt alleen over wat het voorstel noemt: de gewijzigde slots, en de stijl, dart en spell als die
+ * anders zijn. De rest van je instelling blijft staan.
+ */
+function applyProposal(setup: Setup, proposal: OptimizeResult): Setup {
+  let equipment: Setup['equipment'] = { ...setup.equipment };
+  for (const { slot, to } of proposal.changes) equipment = { ...equipment, [slot]: to?.id };
+  const { styleChange, dartChange, spellChange } = proposal;
+  return {
+    ...setup,
+    // Lege slots laten we weg, zoals elders in de app.
+    equipment: Object.fromEntries(Object.entries(equipment).filter(([, id]) => id !== undefined)),
+    ...(styleChange ? { styleName: styleChange.to.name, stance: styleChange.to.stance } : {}),
+    ...(dartChange ? { dartId: dartChange.to } : {}),
+    ...(spellChange ? { spellName: spellChange.to.name } : {}),
+  };
+}
 
 /** Opent "Mijn bank" en springt ernaartoe, zodat je je bank kunt importeren. */
 function showBank() {
@@ -39,10 +72,38 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
   const [bankHint, setBankHint] = useState(false);
   const { state, run, reset } = useOptimizer();
   const [withMakeable, setWithMakeable] = useState(false);
-  const [source, setSource] = useState<Source>('levels');
-  const [style, setStyle] = useState<RankingStyle>(
-    player.style.type === 'magic' ? 'magic' : player.style.type === 'ranged' ? 'ranged' : 'melee',
-  );
+  const [style, setStyle] = useState<RankingStyle>(styleOf(player));
+  // Het voorstel hoort bij de speler en het monster van de zoekopdracht. Verander je daarna iets
+  // (ook tijdens het zoeken), dan past het niet meer en verdwijnt het.
+  const [searchedFor, setSearchedFor] = useState<{
+    player: Player;
+    encounter: Encounter;
+    style: RankingStyle;
+    source: Source;
+  } | null>(null);
+  const source = searchedFor?.source ?? 'levels';
+  const fresh = searchedFor?.player === player && searchedFor.encounter === encounter;
+  const proposal = fresh && state.status === 'done' ? state.result : null;
+  const failure = fresh && state.status === 'error' ? state.message : null;
+  const changed =
+    proposal !== null &&
+    (proposal.changes.length > 0 ||
+      proposal.styleChange !== null ||
+      proposal.dartChange !== null ||
+      proposal.spellChange !== null);
+  // Lager dan nu kan alleen door een andere vechtstijl, of doordat je nu iets draagt wat niet mee
+  // mag doen (het voorstel begint zonder die items).
+  const lower = !proposal
+    ? null
+    : proposal.dps >= proposal.baseDps
+      ? null
+      : searchedFor?.style !== styleOf(player)
+        ? 'Lager dan nu: je huidige wapen is voor een andere vechtstijl.'
+        : source === 'bank'
+          ? 'Lager dan nu: je draagt nu items die niet in je bank staan of die je niet kunt dragen.'
+          : 'Lager dan nu: je draagt nu items die je met je levels niet kunt dragen.';
+  const dartName = (id: number | null) =>
+    id === null ? 'geen' : (data.itemsById.get(id)?.name ?? `item ${id}`);
 
   const start = (from: Source) => {
     let ids = owned;
@@ -59,7 +120,7 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
       ids = expandOwned(bank.itemIds, data);
     }
     setBankHint(false);
-    setSource(from);
+    setSearchedFor({ player, encounter, style, source: from });
     void run({
       player,
       encounter,
@@ -71,7 +132,7 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
               ...new Set([
                 ...ids,
                 ...(withMakeable
-                  ? makeableItemIds(data.recipes, player.skills, knownOtherLevels(setup))
+                  ? makeableItemIds(data.recipes, player.skills, recipeLevels(setup))
                   : []),
               ]),
             ],
@@ -81,18 +142,8 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
   };
 
   const apply = () => {
-    if (state.status !== 'done') return;
-    const best = state.result.player;
-    updateSetup((s) => ({
-      ...s,
-      styleName: best.style.name,
-      stance: best.style.stance,
-      spellName: best.spell?.name ?? s.spellName,
-      dartId: best.blowpipeDartId,
-      equipment: Object.fromEntries(
-        Object.entries(best.equipment).flatMap(([slot, item]) => (item ? [[slot, item.id]] : [])),
-      ),
-    }));
+    if (!proposal || !changed) return;
+    updateSetup((s) => applyProposal(s, proposal));
     reset();
   };
 
@@ -143,40 +194,72 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
           Bij "Uit mijn bank" ook wat ik zelf kan maken
         </label>
       )}
-      {state.status === 'error' && <p className="info err">{state.message}</p>}
-      {state.status === 'done' && (
+      {failure && <p className="info err">{failure}</p>}
+      {proposal && (
         <div className="proposal">
-          {state.result.changes.length === 0 ? (
+          {proposal.noWeaponForStyle && (
             <p className="info">
-              Je huidige setup is al de beste {source === 'bank' ? 'uit je bank' : 'voor je levels'}{' '}
-              voor deze stijl.
+              {source === 'bank'
+                ? 'Je bank heeft geen wapen voor deze vechtstijl.'
+                : 'Er is geen wapen voor deze vechtstijl dat je met je levels kunt dragen.'}
             </p>
-          ) : (
+          )}
+          {changed ? (
             <>
               <p className="info">
-                DPS <b>{formatDps(state.result.baseDps)}</b> → <b>{formatDps(state.result.dps)}</b>{' '}
-                ({state.result.dps >= state.result.baseDps ? '+' : ''}
-                {formatDps(state.result.dps - state.result.baseDps)}).{' '}
+                DPS <b>{formatDps(proposal.baseDps)}</b> → <b>{formatDps(proposal.dps)}</b> (
+                {proposal.dps >= proposal.baseDps ? '+' : ''}
+                {formatDps(proposal.dps - proposal.baseDps)}).{' '}
                 {source === 'bank' ? 'Uit je bank' : 'Best in slot voor je levels'}; alleen DPS
                 telt, niet je defence. Items uit minigames, Leagues en Deadman doen niet mee.
-                {state.result.dps < state.result.baseDps &&
-                  (source === 'bank'
-                    ? ' Lager dan nu: je draagt nu items die niet in je bank staan of die je niet kunt dragen.'
-                    : ' Lager dan nu: je draagt nu items die je met je levels niet kunt dragen.')}
+                {lower && ` ${lower}`}
               </p>
               <ul>
-                {state.result.changes.map((change) => (
+                {proposal.changes.map((change) => (
                   <li key={change.slot}>
                     <b>{SLOT_LABELS[change.slot]}:</b>{' '}
                     {change.from ? itemLabel(change.from) : 'leeg'} →{' '}
                     {change.to ? itemLabel(change.to) : 'leeg'}
                   </li>
                 ))}
+                {proposal.styleChange && (
+                  <li>
+                    <b>Aanvalsstijl:</b>{' '}
+                    {styleLabel(
+                      proposal.styleChange.from,
+                      combatStylesFor(player.equipment.weapon),
+                    )}{' '}
+                    →{' '}
+                    {styleLabel(
+                      proposal.styleChange.to,
+                      combatStylesFor(proposal.player.equipment.weapon),
+                    )}
+                  </li>
+                )}
+                {proposal.spellChange && (
+                  <li>
+                    <b>Spell:</b> {proposal.spellChange.from?.name ?? 'geen'} →{' '}
+                    {proposal.spellChange.to.name}
+                  </li>
+                )}
+                {proposal.dartChange && (
+                  <li>
+                    <b>Dart:</b> {dartName(proposal.dartChange.from)} →{' '}
+                    {dartName(proposal.dartChange.to)}
+                  </li>
+                )}
               </ul>
             </>
+          ) : (
+            !proposal.noWeaponForStyle && (
+              <p className="info">
+                Je huidige setup is al de beste{' '}
+                {source === 'bank' ? 'uit je bank' : 'voor je levels'} voor deze stijl.
+              </p>
+            )
           )}
           <div className="inline">
-            {state.result.changes.length > 0 && (
+            {changed && (
               <button type="button" onClick={apply}>
                 Overnemen
               </button>

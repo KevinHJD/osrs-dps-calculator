@@ -7,10 +7,12 @@ const base = process.env.BASE_PATH ?? '/osrs-dps-calculator/';
 
 export default defineConfig({
   base,
+  // De overgenomen rekenkern leest process.env.NEXT_PUBLIC_HIT_DIST_SANITY_CHECK. In de build
+  // vervangt Vite process.env al door {}, in de dev-server niet: daar bestaat `process` niet en
+  // crasht elke berekening. Zo krijgt ook de dev-server (pagina en worker) een lege process.env.
+  // Vitest slaat deze define over; de tests lezen gewoon de process.env van Node.
+  define: { 'process.env': '{}' },
   plugins: [react()],
-  // De overgenomen rekenkern van de wiki leest process.env (een Next.js-instelling). In de build
-  // vervangt Vite dat al; zonder deze regel crasht de calculator in de ontwikkelserver.
-  define: { 'process.env.NEXT_PUBLIC_HIT_DIST_SANITY_CHECK': 'undefined' },
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     // De golden tests rekenen alle wapens en upgrades door; op een drukke machine duurt dat

@@ -18,7 +18,8 @@ export function xpPerDamage(style: CombatStyle): Partial<Record<XpSkill, number>
     case 'ranged':
       return style.stance === 'Longrange' ? { ranged: 2, def: 2, hp } : { ranged: 4, hp };
     case 'magic':
-      return style.stance === 'Defensive Autocast'
+      // Defensief casten, en Longrange bij powered staves, geeft ook Defence-XP (OSRS Wiki).
+      return style.stance === 'Defensive Autocast' || style.stance === 'Longrange'
         ? { magic: 4 / 3, def: 1, hp }
         : { magic: 2, hp };
     case 'stab':

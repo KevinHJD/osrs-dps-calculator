@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculate,
+  createDefaultPlayer,
   upgradeAdvice,
   type EquipmentPiece,
   type EquipmentSlot,
   type Player,
 } from '../../src/engine';
 import { candidates } from '../../src/engine/ranking';
+import { readGameData } from '../helpers/gameData';
 import { buildEncounter, buildPlayer, equipment } from './build';
 import { SCENARIOS, type GoldenScenario } from './scenarios';
 
@@ -31,7 +33,8 @@ function bruteForceBest(player: Player, s: GoldenScenario, slot: EquipmentSlot) 
   return best;
 }
 
-describe('upgrade-advies', () => {
+// Alles uitproberen ter controle is duizenden berekeningen: ruim de tijd, ook op een drukke machine.
+describe('upgrade-advies', { timeout: 30_000 }, () => {
   // Bewust een zwakke uitrusting, zodat er per slot iets te winnen is.
   const cases: [string, Partial<Record<EquipmentSlot, null>>, EquipmentSlot[]][] = [
     [
@@ -46,6 +49,11 @@ describe('upgrade-advies', () => {
     ],
     ['Sanguinesti staff', { neck: null, cape: null, ring: null }, ['neck', 'cape', 'ring']],
     ['Salve amulet(ei) + Rune crossbow', { neck: null, head: null }, ['neck', 'head']],
+    [
+      'Kodai wand + Ice Barrage (autocast)',
+      { head: null, body: null, legs: null },
+      ['head', 'body', 'legs'],
+    ],
   ];
 
   for (const [prefix, strip, slots] of cases) {
@@ -75,6 +83,30 @@ describe('upgrade-advies', () => {
     const advice = upgradeAdvice(player, buildEncounter(s), equipment);
     const neck = advice.slots.find((entry) => entry.slot === 'neck');
     expect(neck?.options[0]?.item.name).toMatch(/^Salve amulet/);
+  });
+
+  it('kent Virtus bij Ancient Magicks als beste, ondanks lagere bonussen', () => {
+    // De rekenkern herkent Virtus aan een stukje van de naam (includes('Virtus')).
+    const s = scenario('Kodai wand + Ice Barrage (autocast)');
+    const base = buildPlayer(s);
+    // Alleen het wapen, en niet op slayer task (zoals de app standaard; anders wint de Slayer
+    // helmet (i) op het hoofd).
+    const player: Player = {
+      ...base,
+      buffs: { ...base.buffs, onSlayerTask: false },
+      equipment: { ...createDefaultPlayer().equipment, weapon: base.equipment.weapon },
+    };
+    // Zoals in de app: zonder items uit minigames en Leagues (zoals V's helm).
+    const { restricted } = readGameData();
+    const items = equipment.filter((item) => !restricted[String(item.id)]);
+    const advice = upgradeAdvice(player, buildEncounter(s), items);
+    const best = (slot: EquipmentSlot) =>
+      advice.slots.find((entry) => entry.slot === slot)?.options[0]?.item.name;
+    expect([best('head'), best('body'), best('legs')]).toEqual([
+      'Virtus mask',
+      'Virtus robe top',
+      'Virtus robe bottom',
+    ]);
   });
 
   it('noemt hogere levels en de winst daarvan', () => {
@@ -109,11 +141,42 @@ describe('upgrade-advies', () => {
     expect(advice.boosts).toEqual([]);
   });
 
+  it('zoekt bij een variant van een wapen dezelfde ammo als bij het basisitem', () => {
+    const s = scenario('Abyssal whip (Lash)');
+    const javelin = equipment.find(
+      (i) => i.name === 'Bronze javelin' && i.version === 'Unpoisoned',
+    );
+    const ammoAdvice = (weaponName: string) => {
+      const weapon = equipment.find((i) => i.name === weaponName)!;
+      const player: Player = {
+        ...buildPlayer(s),
+        style: { name: 'Rapid', type: 'ranged', stance: 'Rapid' },
+        equipment: { ...buildPlayer(s).equipment, weapon, ammo: javelin ?? null },
+      };
+      const advice = upgradeAdvice(player, buildEncounter(s), equipment);
+      return advice.slots
+        .find((entry) => entry.slot === 'ammo')
+        ?.options.map((option) => [option.item.name, option.dps]);
+    };
+    const base = ammoAdvice('Heavy ballista');
+    expect(base).toHaveLength(3);
+    expect(ammoAdvice('Heavy ballista (or)')).toEqual(base);
+  });
+
   it('gebruikt bij een blowpipe de dart in plaats van het ammo-slot', () => {
     const s = scenario('Elite void + Toxic blowpipe + Amethyst dart');
     const advice = upgradeAdvice(buildPlayer(s), buildEncounter(s), equipment);
     const darts = advice.slots.find((entry) => entry.slot === 'ammo');
     expect(darts?.current?.name).toBe('Amethyst dart');
     expect(darts?.options[0]?.item.name).toMatch(/ dart$/);
+  });
+
+  it('noemt de dart in de blowpipe ook als die niet tussen de items staat (je bank)', () => {
+    const s = scenario('Elite void + Toxic blowpipe + Amethyst dart');
+    const bank = equipment.filter((item) => item.name === 'Dragon dart');
+    const advice = upgradeAdvice(buildPlayer(s), buildEncounter(s), bank);
+    const darts = advice.slots.find((entry) => entry.slot === 'ammo');
+    expect(darts?.current?.name).toBe('Amethyst dart');
+    expect(darts?.options.map((option) => option.item.name)).toEqual(['Dragon dart']);
   });
 });

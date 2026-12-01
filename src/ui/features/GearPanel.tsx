@@ -174,47 +174,51 @@ function EquipmentStats({ player, encounter }: { player: Player; encounter: Enco
   const totals = equipmentTotals(player, encounter);
   const styles = ['stab', 'slash', 'crush', 'magic', 'ranged'] as const;
   return (
-    <table className="stats">
-      <caption>Equipment Stats</caption>
-      <thead>
-        <tr>
-          <th />
-          {styles.map((s) => (
-            <th key={s} scope="col">
-              {s.charAt(0).toUpperCase() + s.slice(1)}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">Aanval</th>
-          {styles.map((s) => (
-            <td key={s}>{formatBonus(totals.offensive[s])}</td>
-          ))}
-        </tr>
-        <tr>
-          <th scope="row">Verdediging</th>
-          {styles.map((s) => (
-            <td key={s}>{formatBonus(totals.defensive[s])}</td>
-          ))}
-        </tr>
-      </tbody>
-      <tfoot>
-        <tr>
-          <td colSpan={6}>
-            Melee strength <b>{formatBonus(totals.bonuses.str)}</b> · Ranged strength{' '}
-            <b>{formatBonus(totals.bonuses.ranged_str)}</b> · Magic damage{' '}
-            <b>{formatNumber(totals.bonuses.magic_str / 10, 1)}%</b> · Prayer{' '}
-            <b>{formatBonus(totals.bonuses.prayer)}</b>
-            <br />
-            Aanvalssnelheid <b>{totals.attackSpeed} ticks</b> (
-            {formatNumber(totals.attackSpeed * 0.6, 1)} s) · Gewicht{' '}
-            <b>{formatNumber(totals.weight, 1)} kg</b>
-          </td>
-        </tr>
-      </tfoot>
-    </table>
+    // Op een smalle telefoon is de tabel breder dan het paneel: dan schuift alleen de tabel opzij,
+    // niet de hele pagina. Met tabIndex kun je hem ook met de pijltjestoetsen opzij schuiven.
+    <div className="tablewrap" role="region" aria-labelledby="equipment-stats" tabIndex={0}>
+      <table className="stats">
+        <caption id="equipment-stats">Equipment Stats</caption>
+        <thead>
+          <tr>
+            <th />
+            {styles.map((s) => (
+              <th key={s} scope="col">
+                {s.charAt(0).toUpperCase() + s.slice(1)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Aanval</th>
+            {styles.map((s) => (
+              <td key={s}>{formatBonus(totals.offensive[s])}</td>
+            ))}
+          </tr>
+          <tr>
+            <th scope="row">Verdediging</th>
+            {styles.map((s) => (
+              <td key={s}>{formatBonus(totals.defensive[s])}</td>
+            ))}
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colSpan={6}>
+              Melee strength <b>{formatBonus(totals.bonuses.str)}</b> · Ranged strength{' '}
+              <b>{formatBonus(totals.bonuses.ranged_str)}</b> · Magic damage{' '}
+              <b>{formatNumber(totals.bonuses.magic_str / 10, 1)}%</b> · Prayer{' '}
+              <b>{formatBonus(totals.bonuses.prayer)}</b>
+              <br />
+              Aanvalssnelheid <b>{totals.attackSpeed} ticks</b> (
+              {formatNumber(totals.attackSpeed * 0.6, 1)} s) · Gewicht{' '}
+              <b>{formatNumber(totals.weight, 1)} kg</b>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   );
 }
 

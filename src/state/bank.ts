@@ -22,6 +22,25 @@ interface BankStore {
 
 const now = () => new Date().toISOString();
 
+const BANK_MODES: readonly BankMode[] = ['runelite', 'manual', 'off'];
+
+/**
+ * Opgeslagen bank, gecontroleerd bij het laden: alleen geldige item-id's (zonder dubbele), een
+ * bekende manier van gebruiken en een datum als tekst. Een kapotte opslag laat de bankkaart anders
+ * crashen, en de knop om opnieuw te beginnen herstelt alleen de instelling.
+ */
+export function sanitizeBank(raw: unknown): Pick<BankStore, 'mode' | 'itemIds' | 'updatedAt'> {
+  const state = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const itemIds = Array.isArray(state.itemIds)
+    ? state.itemIds.filter((id): id is number => Number.isSafeInteger(id) && Number(id) >= 0)
+    : [];
+  return {
+    mode: BANK_MODES.find((mode) => mode === state.mode) ?? 'runelite',
+    itemIds: [...new Set(itemIds)],
+    updatedAt: typeof state.updatedAt === 'string' ? state.updatedAt : null,
+  };
+}
+
 export const useBankStore = create<BankStore>()(
   persist(
     (set) => ({
@@ -42,7 +61,13 @@ export const useBankStore = create<BankStore>()(
         }),
       clear: () => set({ itemIds: [], updatedAt: now() }),
     }),
-    { name: 'osrsdps.bank.v1', version: 1, storage: createJSONStorage(() => localStorage) },
+    {
+      name: 'osrsdps.bank.v1',
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      // Bij elke keer laden (ook als een ander tabblad de bank opslaat, zie sync.ts).
+      merge: (persisted, current) => ({ ...current, ...sanitizeBank(persisted) }),
+    },
   ),
 );
 
@@ -61,19 +86,22 @@ export function useOwnedItemIds(source: BankSource): Set<number> | null {
 
 /**
  * Items die je zelf kunt maken: er is een recept en je haalt alle maak-eisen. Een skill waarvan we
- * het level niet weten (bijv. Fletching zonder hiscores), telt als niet gehaald.
+ * het level niet weten (bijv. Fletching zonder hiscores), telt als niet gehaald. Met `otherLevels`
+ * null geef je geen levels op ("Niet opgeven"): dan telt elk recept, net als level 99 overal.
  */
 export function makeableItemIds(
   recipes: RequirementsTable,
   skills: Skills,
-  otherLevels: Readonly<Record<string, number>>,
+  otherLevels: Readonly<Record<string, number>> | null,
 ): Set<number> {
   const result = new Set<number>();
   for (const [id, requirements] of Object.entries(recipes)) {
-    const ok = requirements.every(([skill, level]) => {
-      const known = skill in skills ? skills[skill as keyof Skills] : otherLevels[skill];
-      return known !== undefined && known >= level;
-    });
+    const ok =
+      otherLevels === null ||
+      requirements.every(([skill, level]) => {
+        const known = skill in skills ? skills[skill as keyof Skills] : otherLevels[skill];
+        return known !== undefined && known >= level;
+      });
     if (ok) result.add(Number(id));
   }
   return result;

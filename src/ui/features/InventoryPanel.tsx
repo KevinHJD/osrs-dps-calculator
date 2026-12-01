@@ -8,7 +8,7 @@ import {
   useInventoryStore,
   wearFromInventory,
 } from '../../state/inventory';
-import { knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
+import { knownOtherLevels, updateSetup, useSetup, useSetupStore } from '../../state/setup';
 import { askWorker } from '../../state/worker';
 import { WikiImage } from '../components/ItemIcon';
 import { itemLabel, searchByName } from '../labels';
@@ -49,8 +49,11 @@ export function InventoryPanel({ player, encounter }: { player: Player; encounte
   };
 
   const add = (ids: number[], done: (added: number) => string) => {
-    const fresh = ids.filter((id) => !slots.includes(id));
-    const result = addToInventory(slots, fresh);
+    // De inventaris van nu, niet van het moment van tekenen: tijdens "Beste items erin" kun je
+    // intussen iets aantrekken of weggooien, en dat mag niet verloren gaan of dubbel komen.
+    const current = useInventoryStore.getState().slots;
+    const fresh = ids.filter((id) => !current.includes(id));
+    const result = addToInventory(current, fresh);
     setSlots(result.slots);
     setMessage(done(result.added));
   };
@@ -68,11 +71,18 @@ export function InventoryPanel({ player, encounter }: { player: Player; encounte
       'extra',
     );
     setBusy(false);
-    // Darts horen in de blowpipe, niet in een slot: die laten we hier weg.
+    if (response.error !== undefined) {
+      setMessage(`De beste items konden niet worden gezocht: ${response.error}`);
+      return;
+    }
+    // Darts horen in de blowpipe, niet in een slot: die laten we hier weg. Wat je intussen hebt
+    // aangetrokken, hoeft niet nog eens in je inventaris.
+    const worn = new Set(Object.values(useSetupStore.getState().setup?.equipment ?? {}));
     const ids = (response.upgrades?.slots ?? [])
       .map((entry) => entry.options[0]?.item)
       .filter((item) => item !== undefined && item.slot !== 'weapon')
-      .map((item) => item?.id ?? 0);
+      .map((item) => item?.id ?? 0)
+      .filter((id) => !worn.has(id));
     add(ids, (added) =>
       added > 0
         ? `${added} betere items in je inventaris gezet${owned ? ' (uit je bank)' : ''}. Klik erop om ze aan te trekken.`
