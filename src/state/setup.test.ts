@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculate } from '../engine';
+import { calculate, scaledMaxHp } from '../engine';
 import { readGameData } from '../../tests/helpers/gameData';
 import {
   createDefaultSetup,
@@ -55,6 +55,23 @@ describe('instelling van de calculator', () => {
     expect(
       calculate(resolvePlayer(zebak, data), resolveEncounter(zebak, data)).dps,
     ).toBeGreaterThan(0);
+  });
+});
+
+describe('Chambers of Xeric', () => {
+  it('rekent de HP van de Guardians met de Mining-levels van de hele party', () => {
+    const guardian: Setup = {
+      ...createDefaultSetup(data),
+      monster: { name: 'Guardian (Chambers of Xeric)', version: 'Normal' },
+    };
+    const hp = (partySize: number, change: Partial<Setup> = {}) =>
+      scaledMaxHp(resolveEncounter({ ...guardian, partySize, ...change }, data));
+    // 151 + 99 = 250 per speler als iedereen 99 Mining heeft.
+    expect([1, 2, 3, 5, 8].map((partySize) => hp(partySize))).toEqual([250, 500, 500, 750, 1250]);
+    const mining70 = { skills: { ...guardian.skills, mining: 70 } };
+    expect(hp(2, mining70)).toBe(2 * (151 + 70));
+    // Zonder levels rekent de app met 99.
+    expect(hp(2, { ...mining70, levelMode: 'none' })).toBe(500);
   });
 });
 

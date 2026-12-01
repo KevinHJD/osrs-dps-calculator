@@ -198,11 +198,19 @@ export function resolveEncounter(setup: Setup, data: GameData): Encounter {
   const monster = resolveMonster(setup, data);
   const encounter = createEncounter(monster);
   const phases = monsterPhases(monster);
+  // De HP van de Guardians in CoX hangt af van de Mining-levels van de hele party (151 + de som
+  // gedeeld door de partygrootte). We nemen aan dat iedereen jouw Mining-level heeft (99 als je
+  // geen levels opgeeft).
+  const mining = setup.levelMode === 'none' ? 99 : setup.skills.mining;
   return {
     ...encounter,
     partySize: setup.partySize,
     toa: { ...setup.toa },
-    cox: { ...encounter.cox, challengeMode: setup.coxChallengeMode },
+    cox: {
+      ...encounter.cox,
+      challengeMode: setup.coxChallengeMode,
+      partySumMiningLevel: setup.partySize * mining,
+    },
     phase: setup.phase !== null && phases.includes(setup.phase) ? setup.phase : (phases[0] ?? null),
   };
 }
