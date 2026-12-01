@@ -582,14 +582,20 @@ button.link {
 
 .hero h2 {
   margin: 0;
-  font-size: clamp(21px, 2.6vw, 28px);
-  line-height: 1.15;
+  font:
+    700 clamp(20px, 2.4vw, 26px) / 1.2 Inter,
+    system-ui,
+    sans-serif;
 }
 
 .vs {
-  margin: 2px 0 12px;
+  margin: 4px 0 14px;
   font-size: 15px;
   color: var(--ink-muted);
+}
+
+.vs b {
+  color: var(--ink);
 }
 
 .splat {
@@ -601,7 +607,7 @@ button.link {
 }
 
 .splat text {
-  font-family: var(--display);
+  font-family: Inter, system-ui, sans-serif;
 }
 
 .splat.pop {
@@ -622,8 +628,8 @@ button.link {
 
 .figs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr));
-  gap: 10px 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
   margin: 0;
 }
 
@@ -646,14 +652,9 @@ button.link {
   white-space: nowrap;
 }
 
-.figs .main {
-  grid-column: 1 / -1;
-}
-
-.figs .main dd {
-  font-family: var(--display);
-  font-size: clamp(34px, 5vw, 48px);
-  line-height: 1.05;
+.figs .primary dd {
+  font-size: clamp(28px, 3.4vw, 36px);
+  line-height: 1.1;
   color: var(--redd);
 }
 
@@ -901,6 +902,10 @@ button.link {
 
   .splat {
     max-width: 160px;
+  }
+
+  .figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .levels {
