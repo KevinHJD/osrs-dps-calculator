@@ -308,7 +308,7 @@ export function upgradeAdvice(
   options: UpgradeOptions = {},
 ): UpgradeAdvice {
   const { perSlot = 3 } = options;
-  // Alle berekeningen tegen hetzelfde gevecht: het monster één keer opbouwen.
+  // Alle berekeningen tegen hetzelfde gevecht: monster en bonussen per uitrusting één keer opbouwen.
   const prepared = prepareEncounter(encounter);
   const dpsOf: DpsOf = (trial) => quickCalculate(trial, prepared).dps;
   const baseDps = dpsOf(player);

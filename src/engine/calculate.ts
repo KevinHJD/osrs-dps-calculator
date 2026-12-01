@@ -5,6 +5,7 @@ import {
   sharedWikiMonster,
   toWikiMonster,
   toWikiPlayer,
+  type GearBonusCache,
 } from './adapter';
 import type {
   CalcResult,
@@ -70,8 +71,13 @@ class EngineCalc extends PlayerVsNPCCalc {
   }
 }
 
-const createCalc = (player: Player, monster: WikiMonster, steps: boolean): EngineCalc =>
-  new EngineCalc(toWikiPlayer(player, monster), monster, {
+const createCalc = (
+  player: Player,
+  monster: WikiMonster,
+  steps: boolean,
+  gear?: GearBonusCache,
+): EngineCalc =>
+  new EngineCalc(toWikiPlayer(player, monster, gear), monster, {
     loadoutName: 'loadout',
     detailedOutput: steps,
   });
@@ -89,17 +95,19 @@ export function calculate(
 
 /**
  * Een gevecht, klaargezet voor veel berekeningen (ranglijst, beste setup, upgrade-advies): het
- * monster voor de rekenkern één keer opgebouwd en gedeeld. Een berekening ermee geeft hetzelfde als
- * calculate.
+ * monster voor de rekenkern één keer opgebouwd en gedeeld, en de bonussen per uitrusting onthouden.
+ * Een berekening ermee geeft hetzelfde als calculate.
  */
 export interface PreparedEncounter {
   readonly encounter: Encounter;
   readonly monster: WikiMonster;
+  readonly gear: GearBonusCache;
 }
 
 export const prepareEncounter = (encounter: Encounter): PreparedEncounter => ({
   encounter,
   monster: sharedWikiMonster(encounter),
+  gear: new Map(),
 });
 
 /** Eén berekening waarvan eerst alleen de DPS bekend is (voor de ranglijst). */
@@ -115,7 +123,7 @@ export interface QuickResult {
  * alleen voor de beste nodig; de beste setup en het upgrade-advies alleen de DPS.
  */
 export function quickCalculate(player: Player, prepared: PreparedEncounter): QuickResult {
-  const calc = createCalc(player, prepared.monster, false);
+  const calc = createCalc(player, prepared.monster, false, prepared.gear);
   return {
     dps: calc.getDps(),
     result: () => resultOf(calc, player, prepared.encounter, false, false),

@@ -57,7 +57,7 @@ export function optimizeGear(
   style: RankingStyle,
 ): OptimizeResult {
   const usable = candidates(items, {});
-  // Alle berekeningen tegen hetzelfde gevecht: het monster één keer opbouwen.
+  // Alle berekeningen tegen hetzelfde gevecht: monster en bonussen per uitrusting één keer opbouwen.
   const prepared = prepareEncounter(encounter);
   const dpsOf = (player: Player): number => quickCalculate(player, prepared).dps;
   const bySlot = new Map<EquipmentSlot, EquipmentPiece[]>();
