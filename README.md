@@ -78,7 +78,10 @@ onderaan de pagina.
 `public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
 spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues) of die
 niet meer te krijgen zijn, op basis van de cache en van categorieën op de OSRS Wiki; de ranglijst en
-het upgrade-advies laten die standaard weg.
+het upgrade-advies laten die standaard weg. Items zonder eis in de cache vult het script aan uit een
+lijst die met de hand op de OSRS Wiki is nagekeken (`MANUAL_REQUIREMENTS`). De wiki heeft de eisen
+niet als gestructureerde data, dus nog niet elk item heeft zijn eis (zie Level-eisen in
+`docs/rekenregels.md`).
 
 ## Betrouwbaarheid
 

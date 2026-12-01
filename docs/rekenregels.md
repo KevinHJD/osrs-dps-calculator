@@ -214,8 +214,9 @@ overblijven: Agility (crystal armour, Bow of Faerdhinen), Slayer (leaf-bladed wa
 Brimstone) en Firemaking (Bruma torch). Een variant zonder eigen eisen (Barrows 0–100, Dragon claws
 (or), Lava battlestaff (or), Black d'hide body (g) …) krijgt de eisen van het basisitem.
 
-Niet elke eis staat in de cache. Geeft de cache een item geen eis, dan vult het script die aan uit
-een kleine lijst die op de itempagina's van de OSRS Wiki is nagekeken (`MANUAL_REQUIREMENTS`):
+Niet elke eis staat in de cache: bij veel, vooral oudere items ontbreekt hij. Geeft de cache een
+item geen eis, dan vult het script die aan uit een lijst die per item op de OSRS Wiki is nagekeken
+(`MANUAL_REQUIREMENTS`):
 
 - battlestaves, ook de elementaire en de combinatie-battlestaves (lava, mud, steam, smoke, dust,
   mist): 30 Attack en 30 Magic;
@@ -223,13 +224,28 @@ een kleine lijst die op de itempagina's van de OSRS Wiki is nagekeken (`MANUAL_R
 - ongeladen, lege en inactieve versies die je wel kunt dragen, met de eis van de geladen versie:
   Bryophyta's staff (uncharged), Scythe of Vitur (uncharged), Thammaron's sceptre en Accursed
   sceptre (u) en (au), Viggora's en Ursine chainmace (u), de lege tomes en de inactieve crystal
-  helm, body en legs.
+  helm, body en legs;
+- een selectie veelgebruikte items met hoge bonussen waarvoor de cache ook in de gewone versie geen
+  eis heeft: de ancient sceptres, Iban's staff, mystic gloves en boots, Crystal halberd en shield,
+  Dragon halberd en battleaxe, Sarachnis cudgel, de rune-wapens (longsword, warhammer, battleaxe,
+  halberd, mace, claws, dagger, spear), de vergiftigde versies van dragon dagger, dragon spear,
+  dragon hasta en abyssal dagger, de salamanders, de blessed d'hide bodies, granite body en boots,
+  de Slayer helmet en de steel- tot adamant full helm, en een paar Bounty Hunter-wapens (bh).
 
 Geeft de cache na een sync zelf een eis, dan wint de cache. De lege Camphor-, Ironwood- en
-Rosewood-blowpipe krijgen geen eis: die kun je niet dragen. Andere eisen die niet in de cache staan,
-controleert de app niet, bijvoorbeeld de 50 Attack en 50 Magic van Iban's staff en de 40 Magic en
-20 Defence van mystic gloves. Ook de Sanguinesti staff (uncharged) heeft geen eis: volgens de wiki
-kun je die niet dragen, al noemt dezelfde pagina wel de optie Wield.
+Rosewood-blowpipe krijgen geen eis: die kun je niet dragen. De Sanguinesti staff (uncharged) heeft
+ook geen eis: volgens de wiki kun je die niet dragen, al noemt dezelfde pagina wel de optie Wield.
+
+Een tweede automatische bron is er niet. De wiki heeft de eisen niet als gestructureerde data (geen
+veld in een Bucket of infobox, alleen tekst op de itempagina's), en osrsreboxed-db (eisen per item)
+is sinds 2024 niet bijgewerkt: waar het en de cache allebei een eis geven, is maar 84% gelijk.
+Daardoor hebben nog 3.417 van de 4.746 items buiten minigames en spelmodi geen eis. Veel daarvan
+hebben ook echt geen eis (de meeste ringen en amuletten, bronze- en iron-uitrusting, de Fire cape),
+maar de app controleert bijvoorbeeld niet: steel- tot adamant-wapens en -armour behalve de full
+helms (Mithril scimitar 20 Attack, Adamant platebody 30 Defence), de god-versies van rune armour
+(Saradomin platebody 40 Defence), granite helm en legs, de meeste Bounty Hunter-armour (bh) en
+gereedschap dat ook een wapen is (Dragon axe 60 Attack). Quest- en diary-eisen (Regicide voor de
+Dragon halberd …) controleert de app nooit.
 
 De eisen tellen mee bij "Hiervoor heb je nodig" in de uitkomst, "Alleen wat ik kan dragen" in de
 ranglijst en het upgrade-advies, en in de optimizer. Combat levels komen van de speler, levels
