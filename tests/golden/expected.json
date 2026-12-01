@@ -38,7 +38,7 @@
       "dps": 9.436606730426911
     },
     "Armadyl crossbow + Diamond dragon bolts (e), Corporeal Beast": {
-      "maxHit": 46,
+      "maxHit": 26,
       "maxHitWithEffects": 26,
       "accuracy": 0.40577632509509337,
       "dps": 1.8225917617764085
@@ -50,7 +50,7 @@
       "dps": 5.973699003368629
     },
     "Twisted bow, Zulrah (Serpentine): hits boven 50 opnieuw gerold": {
-      "maxHit": 79,
+      "maxHit": 50,
       "maxHitWithEffects": 50,
       "accuracy": 0.6706309136467332,
       "dps": 7.414663039006689
@@ -181,8 +181,50 @@
       "accuracy": 0.625634360688204,
       "dps": 2.9736941835180057
     },
+    "Abyssal whip (Lash), Piety + super combat, Abyssal demon": {
+      "maxHit": 53,
+      "maxHitWithEffects": 53,
+      "accuracy": 0.8097858557906984,
+      "dps": 8.947633838675001
+    },
+    "Osmumten's fang (Lunge), Piety + super combat, Abyssal demon": {
+      "maxHit": 51,
+      "maxHitWithEffects": 51,
+      "accuracy": 0.9605482099995817,
+      "dps": 9.445390731662558
+    },
+    "Osmumten's fang (Lunge), Zebak, ToA raid level 300": {
+      "maxHit": 53,
+      "maxHitWithEffects": 53,
+      "accuracy": 0.7284404733477235,
+      "dps": 7.527218224593144
+    },
+    "Sanguinesti staff, Augury, Abyssal demon": {
+      "maxHit": 43,
+      "maxHitWithEffects": 51,
+      "accuracy": 0.9813621320327469,
+      "dps": 9.453045082421498
+    },
+    "Tumeken's shadow, Akkha, ToA raid level 300": {
+      "maxHit": 57,
+      "maxHitWithEffects": 57,
+      "accuracy": 0.8129098231040081,
+      "dps": 7.727315215023157
+    },
+    "Kodai wand + Ice Barrage (autocast), Abyssal demon": {
+      "maxHit": 38,
+      "maxHitWithEffects": 38,
+      "accuracy": 0.9782888062225228,
+      "dps": 6.2041905488642035
+    },
+    "Slayer's staff + Magic Dart (autocast), op slayer task": {
+      "maxHit": 19,
+      "maxHitWithEffects": 19,
+      "accuracy": 0.9579402515723271,
+      "dps": 3.033477463312369
+    },
     "Twisted bow, Great Olm linkerklauw, CoX party van 3": {
-      "maxHit": 70,
+      "maxHit": 23,
       "maxHitWithEffects": 23,
       "accuracy": 0.5091762273079752,
       "dps": 1.9243514694033803

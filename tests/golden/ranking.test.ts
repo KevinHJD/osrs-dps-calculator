@@ -30,3 +30,35 @@ describe('ranglijst van ranged wapen- en ammo-combinaties', () => {
     expect(rows.some((r) => r.weapon.category === 'Thrown' && r.ammo === null)).toBe(true);
   });
 });
+
+describe('ranglijst voor melee en magic', async () => {
+  const { rankCombos } = await import('../../src/engine');
+  const { SCENARIOS } = await import('./scenarios');
+  const { spells } = await import('./build');
+  const scenario = SCENARIOS.find((s) => s.name.startsWith('Abyssal whip'))!;
+  const base = buildPlayer(scenario);
+  const encounter = buildEncounter(scenario);
+
+  it('melee: per wapen de beste stijl, gesorteerd op DPS', () => {
+    const rows = rankCombos(base, encounter, equipment, { style: 'melee' });
+    expect(rows.length).toBeGreaterThan(100);
+    expect(rows[0]!.result.dps).toBeGreaterThanOrEqual(rows[1]!.result.dps);
+    const whip = rows.find((r) => r.weapon.name === 'Abyssal whip')!;
+    expect(['stab', 'slash', 'crush']).toContain(whip.style.type);
+  });
+
+  it('magic: powered staves altijd, gewone staves alleen met een gekozen spell', () => {
+    const without = rankCombos(base, encounter, equipment, { style: 'magic' });
+    expect(without.some((r) => r.weapon.name === 'Sanguinesti staff')).toBe(true);
+    expect(without.some((r) => r.style.stance === 'Autocast')).toBe(false);
+    const withSpell = rankCombos(
+      { ...base, spell: spells.find((s) => s.name === 'Fire Surge')! },
+      encounter,
+      equipment,
+      {
+        style: 'magic',
+      },
+    );
+    expect(withSpell.some((r) => r.style.stance === 'Autocast')).toBe(true);
+  });
+});

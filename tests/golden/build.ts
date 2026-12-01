@@ -1,6 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { combatStylesFor, createDefaultPlayer, createEncounter } from '../../src/engine';
-import type { Encounter, EquipmentPiece, EquipmentSlot, Monster, Player } from '../../src/engine';
+import type {
+  Encounter,
+  EquipmentPiece,
+  EquipmentSlot,
+  Monster,
+  Player,
+  Spell,
+} from '../../src/engine';
 import type { GoldenScenario, Ref } from './scenarios';
 
 /* Bouwt onze Player en Encounter uit een scenario, via de publieke API van de rekenkern. */
@@ -10,6 +17,7 @@ const read = <T>(file: string): T =>
 
 export const equipment = read<EquipmentPiece[]>('equipment.json');
 export const monsters = read<Monster[]>('monsters.json');
+export const spells = read<Spell[]>('spells.json');
 
 export const splitRef = (ref: Ref): [string, string] =>
   typeof ref === 'string' ? [ref, ''] : [ref[0], ref[1]];
@@ -38,9 +46,13 @@ export function buildPlayer(scenario: GoldenScenario): Player {
   player.prayers = [...(scenario.prayers ?? [])];
   player.potions = [...(scenario.potions ?? [])];
   player.buffs = { ...player.buffs, ...scenario.buffs };
-  const style = combatStylesFor(player.equipment.weapon).find((s) => s.stance === scenario.stance);
+  const style = combatStylesFor(player.equipment.weapon).find(
+    (s) => s.stance === scenario.stance && (!scenario.styleName || s.name === scenario.styleName),
+  );
   if (!style) throw new Error(`Stijl ${scenario.stance} bestaat niet bij ${scenario.name}`);
   player.style = style;
+  player.spell = scenario.spell ? (spells.find((s) => s.name === scenario.spell) ?? null) : null;
+  if (scenario.spell && !player.spell) throw new Error(`Spell ${scenario.spell} niet gevonden`);
   return player;
 }
 
