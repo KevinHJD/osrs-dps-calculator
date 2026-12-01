@@ -144,7 +144,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
             checked={includeRestricted}
             onChange={(e) => setIncludeRestricted(e.target.checked)}
           />
-          Ook items die alleen in een minigame werken
+          Ook items uit minigames, Leagues en Deadman
         </label>
       </div>
       {rankStyle === 'magic' && !player.spell && (

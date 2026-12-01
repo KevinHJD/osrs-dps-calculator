@@ -30,4 +30,16 @@ describe('level-eisen uit de game-cache', () => {
     expect(Object.values(file.restricted)).toContain('The Gauntlet');
     expect(file.restricted['20997']).toBeUndefined(); // Twisted bow
   });
+
+  it('markeert items uit Leagues, Deadman Mode en verdwenen content (wiki-categorieën)', () => {
+    expect(file.restricted['33247']).toBe('Leagues'); // V's helm
+    expect(file.restricted['30371']).toBe('Leagues'); // Devil's element
+    expect(file.restricted['22616']).toBe('Deadman Mode'); // Vesta's chainbody (Deadman Mode)
+    expect(file.restricted['21433']).toBe('Niet meer verkrijgbaar'); // Wilderness champion amulet
+  });
+
+  it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {
+    expect(file.restricted['26482']).toBeUndefined(); // Abyssal whip (or)
+    expect(file.restricted['4151']).toBeUndefined(); // Abyssal whip
+  });
 });

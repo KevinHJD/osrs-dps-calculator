@@ -7,14 +7,14 @@ kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het s
 
 ## Status
 
-| Fase | Inhoud                                                     | Status  |
-| ---- | ---------------------------------------------------------- | ------- |
-| 1    | Projectopzet, CI, data-sync, datamodel en typen            | klaar   |
-| 2    | Rekenkern (ranged, melee, magic), met golden tests         | klaar   |
-| 3    | UI voor ranged: monster, speler, gear, uitkomst, ranglijst | klaar   |
-| 4    | Melee en magic, hiscores, gevecht-animatie                 | klaar   |
-| 5    | Mijn bank (klaar voor review), loadouts en deeplinks       | bezig   |
-| 6    | Speciale effecten, special attacks, kill-tijd, publicatie  | gepland |
+| Fase | Inhoud                                                     | Status |
+| ---- | ---------------------------------------------------------- | ------ |
+| 1    | Projectopzet, CI, data-sync, datamodel en typen            | klaar  |
+| 2    | Rekenkern (ranged, melee, magic), met golden tests         | klaar  |
+| 3    | UI voor ranged: monster, speler, gear, uitkomst, ranglijst | klaar  |
+| 4    | Melee en magic, hiscores, gevecht-animatie                 | klaar  |
+| 5    | Mijn bank, loadouts en deeplinks                           | klaar  |
+| 6    | Special attacks, kill-tijdgrafiek, upgrade-advies, delen   | klaar  |
 
 Het volledige plan, met mappenstructuur, datamodel en typen, staat in [docs/PLAN.md](docs/PLAN.md).
 
@@ -39,9 +39,19 @@ npm run dev
 | `npm run sync-recipes`      | maak-eisen uit de recepten van de OSRS Wiki        |
 | `npm run vendor-engine`     | rekenkern van de wiki-calculator opnieuw overnemen |
 | `npm run golden:generate`   | verwachte waarden van de golden tests vastleggen   |
+| `npm run engine-items`      | items die de rekenkern bij naam kent, vastleggen   |
+| `npm run e2e`               | browsertests (Playwright) op de gebouwde app       |
 
-GitHub Actions draait lint, typecheck, tests en build bij elke push en pull request, en publiceert
-`main` op GitHub Pages.
+GitHub Actions draait lint, typecheck, tests, build en de browsertests bij elke push en pull request,
+en publiceert `main` op GitHub Pages. Voor de browsertests lokaal: `npm run build`, dan
+`npx playwright install chromium` (eenmalig) en `npm run e2e`.
+
+## Delen
+
+De app staat op <https://kevinhjd.github.io/osrs-dps-calculator/>. "Kopieer voor Discord" in de
+uitkomst zet de setup, de uitkomst en een link naar precies deze instelling op je klembord; in
+Discord verschijnt de link als kaart met titel en plaatje (`public/og.png`, gemaakt uit
+`scripts/og-image.html`). Ieders bank, loadouts en instellingen blijven in de eigen browser.
 
 ## Rekenkern
 
@@ -66,8 +76,9 @@ onderaan de pagina.
 `npm run sync-requirements` haalt de level-eisen van items uit de game-cache (de openbare export
 [Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps)) en schrijft ze naar
 `public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
-spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues); de
-ranglijst laat die standaard weg.
+spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues) of die
+niet meer te krijgen zijn, op basis van de cache en van categorieën op de OSRS Wiki; de ranglijst en
+het upgrade-advies laten die standaard weg.
 
 ## Betrouwbaarheid
 

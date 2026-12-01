@@ -96,7 +96,7 @@ a {
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  grid-template-areas: 'ctl hero' 'ctl rank' 'ctl loadouts' 'ctl bank' 'ctl steps';
+  grid-template-areas: 'ctl hero' 'ctl ttk' 'ctl upg' 'ctl rank' 'ctl loadouts' 'ctl bank' 'ctl steps';
   gap: 18px 24px;
   align-items: start;
 }
@@ -112,6 +112,14 @@ a {
 }
 .steps {
   grid-area: steps;
+}
+
+.ttk {
+  grid-area: ttk;
+}
+
+.upg {
+  grid-area: upg;
 }
 .bank {
   grid-area: bank;
@@ -743,7 +751,7 @@ button.link {
 }
 
 .notes .good {
-  color: #1f6b1c;
+  color: #185a16;
   font-weight: 600;
 }
 
@@ -813,8 +821,17 @@ button.link {
   box-shadow: inset 0 0 0 2px var(--red);
 }
 
+/* Iets wat je (nog) niet kunt dragen: gedempt, maar goed leesbaar (contrast minstens 4,5:1). */
 .row.off {
-  opacity: 0.55;
+  color: var(--ink-muted);
+}
+
+.row.off .nm b {
+  font-weight: 500;
+}
+
+.row.off .fill {
+  background: repeating-linear-gradient(135deg, #b8705f 0 6px, #a35a49 6px 12px);
 }
 
 .nm b {
@@ -829,7 +846,7 @@ button.link {
 }
 
 .nm i.make {
-  color: #1f6b1c;
+  color: #185a16;
 }
 
 .nm i {
@@ -942,7 +959,7 @@ button.link {
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hero' 'ctl' 'rank' 'loadouts' 'bank' 'steps';
+    grid-template-areas: 'hero' 'ctl' 'ttk' 'upg' 'rank' 'loadouts' 'bank' 'steps';
   }
 
   .mini {
@@ -1395,4 +1412,440 @@ button.act:disabled {
 
 .compare .acts button.link {
   color: #8f1d10;
+}
+
+/* Special attack in de uitkomstkaart */
+.spec {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 2px solid var(--parch2);
+}
+
+.spechead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+
+.spec h3 {
+  margin: 0;
+  font:
+    700 17px/1.2 Inter,
+    system-ui,
+    sans-serif;
+}
+
+.specbar {
+  position: relative;
+  width: min(220px, 100%);
+  height: 20px;
+  background: #2a231a;
+  border: 2px solid var(--edge);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.specbar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#4fd14a, #23891f);
+}
+
+.specbar b {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.figs.small dd {
+  font-size: 18px;
+}
+
+.spec .info {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* Verdeling van de kill-tijd */
+.ttk {
+  padding: 16px 18px;
+}
+
+.ttk h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.ttk-sum {
+  margin: 0 0 8px;
+}
+
+.ttk-wait {
+  min-height: 210px;
+}
+
+.chartbox {
+  position: relative;
+}
+
+.chartbox svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.chartbox svg:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.ttk-chart.stale {
+  opacity: 0.55;
+}
+
+.chartbox .grid {
+  stroke: var(--parch2);
+  stroke-width: 1;
+}
+
+.chartbox .axis {
+  fill: var(--ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartbox .area {
+  fill: rgba(192, 40, 28, 0.1);
+}
+
+.chartbox .line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chartbox .dot {
+  fill: var(--red);
+  stroke: var(--parch);
+  stroke-width: 2;
+}
+
+.chartbox .label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chartbox .cross {
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+}
+
+.chartbox .tip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -6px);
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  background: var(--ink);
+  color: var(--parch);
+  border-radius: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chartbox .tip b {
+  font-size: 16px;
+  color: #fff;
+}
+
+.ttk-table {
+  margin-top: 8px;
+}
+
+.ttk-table summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ttk-table table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ttk-table th,
+.ttk-table td {
+  padding: 3px 14px 3px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.ttk .info {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* Upgrade-advies */
+.upg {
+  padding: 16px 18px;
+}
+
+.upg h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.upg h3 {
+  margin: 14px 0 4px;
+  font:
+    700 15px/1.3 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink-muted);
+}
+
+.upg .chk {
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 32px;
+}
+
+.upg-body.stale {
+  opacity: 0.55;
+}
+
+.upg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.upg-list li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.upg-list li > .nm:first-child {
+  grid-column: 1 / 3;
+}
+
+.upg .gain {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #185a16;
+}
+
+.upg .alt {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.upg-levels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.upg-levels li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.upg-levels b {
+  font-variant-numeric: tabular-nums;
+}
+
+.upg .info {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .upg-list li {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+
+  .upg-list li button {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+}
+
+/* Delen (Discord) */
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.share .info {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.sharetext {
+  width: 100%;
+  font:
+    13px/1.4 ui-monospace,
+    monospace;
+  color: var(--ink);
+  background: #f3e7c4;
+  border: 2px solid var(--parch2);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+/* Keuze voor de opmaak (Weergave in de kop) */
+.layoutswitch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.layoutswitch button,
+.tabbar button {
+  min-height: 36px;
+  padding: 0 12px;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--inset);
+  border: 2px solid var(--edge);
+  box-shadow: inset 0 0 0 1px var(--hl);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.layoutswitch button[aria-pressed='true'],
+.tabbar button[aria-pressed='true'] {
+  color: var(--yellow);
+  background: #6b4a1c;
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+
+.tabbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.dock {
+  grid-area: dock;
+  display: grid;
+  gap: 14px;
+}
+
+/* De kaarten hebben elk een eigen plek in het raster; binnen de onderste balk niet. */
+.dock > * {
+  grid-area: auto;
+}
+
+.dock .tabbar {
+  margin: 0;
+  padding: 6px;
+  background: var(--stone);
+  border: 3px solid var(--edge);
+  border-radius: 6px;
+}
+
+@media (min-width: 901px) {
+  /* Horizontaal: monster, speler en gear naast elkaar, de uitkomsten in drie kolommen eronder. */
+  [data-layout='horizontaal'] .wrap {
+    max-width: 1560px;
+  }
+
+  [data-layout='horizontaal'] .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      'ctl ctl ctl'
+      'hero hero ttk'
+      'rank rank upg'
+      'loadouts bank steps';
+  }
+
+  /* Zonder kill-tijdkaart (bijv. bij oneindig HP) krijgt de uitkomst de hele breedte. */
+  [data-layout='horizontaal'] .grid:not(:has(> .ttk)) {
+    grid-template-areas:
+      'ctl ctl ctl'
+      'hero hero hero'
+      'rank rank upg'
+      'loadouts bank steps';
+  }
+
+  [data-layout='horizontaal'] .ctl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 28px;
+    align-items: start;
+  }
+
+  [data-layout='horizontaal'] .ctl > fieldset {
+    margin: 0;
+  }
+
+  /* Verticaal: één kolom, de uitkomst bovenaan. */
+  [data-layout='verticaal'] .wrap {
+    max-width: 860px;
+  }
+
+  [data-layout='verticaal'] .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hero' 'ctl' 'ttk' 'upg' 'rank' 'loadouts' 'bank' 'steps';
+  }
+
+  /* Spelclient: groot beeld links, een zijpaneel met tabbladen rechts, onderin de rest. */
+  [data-layout='client'] .wrap {
+    max-width: 1440px;
+  }
+
+  [data-layout='client'] .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 410px);
+    grid-template-areas: 'hero ctl' 'dock ctl';
+  }
+
+  [data-layout='client'] .ctl {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  [data-layout='client'] .grid {
+    grid-template-areas: 'hero' 'ctl' 'dock';
+  }
 }

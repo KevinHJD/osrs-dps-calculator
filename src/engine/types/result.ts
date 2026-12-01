@@ -12,6 +12,35 @@ export interface CalcStep {
 
 export type XpSkill = 'atk' | 'str' | 'def' | 'ranged' | 'magic' | 'hp';
 
+/** De special attack van het wapen, zoals de wiki-calculator die uitrekent. */
+export type SpecialAttack =
+  /** Het wapen heeft een special attack, maar de wiki-calculator rekent die (nog) niet uit. */
+  | { support: 'unsupported' }
+  | {
+      /** 'partial': de wiki rekent een deel van het effect uit (bijv. zonder de vervolgbuff). */
+      support: 'full' | 'partial';
+      /** Kosten in special attack-energie (%); null als dat van de situatie afhangt. */
+      cost: number | null;
+      /** Hoogste schade van één special attack (inclusief schade over tijd). */
+      maxHit: number;
+      /** Kans om te raken met de special attack, 0–1. */
+      accuracy: number;
+      /** Gemiddelde schade per special attack, missers meegeteld. */
+      expectedHit: number;
+      /** DPS als je onbeperkt energie zou hebben. */
+      dps: number;
+      /** DPS van alleen de special attack, met het opladen van de energie meegerekend. */
+      dpsOverRegen: number;
+      /** Aanvalssnelheid van de special attack in ticks. */
+      attackSpeed: number;
+    };
+
+/** Kans dat het monster precies na zoveel ticks dood is (één punt van de verdeling). */
+export interface KillTimePoint {
+  ticks: number;
+  probability: number;
+}
+
 export interface CalcResult {
   /** Gewone max hit, zonder speciale effecten (zoals de max hit in het Equipment Stats-scherm). */
   maxHit: number;
@@ -31,6 +60,8 @@ export interface CalcResult {
   xpPerHour: Partial<Record<XpSkill, number>>;
   /** Alle tussenstappen; leeg als ze niet zijn opgevraagd. */
   steps: CalcStep[];
+  /** Special attack van het wapen; null als het wapen er geen heeft of als die niet is opgevraagd. */
+  special: SpecialAttack | null;
 }
 
 /** Eén regel van de ranglijst met wapen- en ammo-combinaties. */
