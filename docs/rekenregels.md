@@ -178,6 +178,13 @@ in de data.
   De verwachte waarden komen uit de referentieroute van de wiki (hun eigen testhulpmiddelen);
   de tests controleren dat onze publieke API met onze eigen typen exact hetzelfde uitrekent.
 - **Unit tests** per formule (`src/engine/formulas.test.ts`) en voor de koppeling.
+- **Alle monsters** (`tests/golden/all-monsters.test.ts`): elk van de 2.927 monsters (elke versie)
+  met een wisselende setup (melee, ranged, magic, met o.a. scythe, fang, dragon hunter crossbow,
+  salve amulet, slayer helm op taak, Tumeken's shadow, Ice Barrage; ToA op raid level 300, CoX met
+  drie spelers, de eerste fase waar die bestaat). Max hit, accuracy en DPS zijn exact gelijk aan de
+  referentieroute van de wiki. Deze test vond één verschil: Jhallan staat twee keer in de data met
+  dezelfde naam, id en versie maar andere stats; de app rekent nu met dezelfde (de eerste) die hij
+  toont.
 - **Upgrade-advies** (`tests/golden/upgrades.test.ts`): het overslaan van items verandert het beste
   item per slot niet (vergeleken met alles uitproberen).
 - **Browsertests** (`tests/e2e/`, `npm run e2e`): de gebouwde app in Chromium op desktop en
