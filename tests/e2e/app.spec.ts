@@ -38,6 +38,19 @@ test('rekent opnieuw na een ander monster, met de kill-tijdgrafiek', async ({ pa
   await expect(page.locator('.ttk-sum')).toContainText('De helft van je kills');
 });
 
+test('de ranglijst zegt welk sterker wapen verborgen is en welk level je mist', async ({
+  page,
+}) => {
+  // Startwaarde 66 Ranged: sterkere crossbows en de twisted bow vragen meer.
+  await open(page);
+  await chooseMonster(page, 'Vorkath');
+  const first = page.locator('.hiddenbetter li').first();
+  await expect(first).toContainText(/vereist \d+ Ranged/, { timeout: 20_000 });
+  const name = ((await first.textContent()) ?? '').split(':')[0] ?? '';
+  await page.getByRole('button', { name: 'Toon ook wat ik nog niet kan dragen' }).click();
+  await expect(page.locator('.rank ol li .nm b', { hasText: name }).first()).toBeVisible();
+});
+
 test('de ranglijst zet een ander wapen in de setup', async ({ page }) => {
   await open(page);
   const rows = page.locator('.rank ol li button.row');
