@@ -1,0 +1,96 @@
+import { calculate, weaponUsesAmmo } from './calculate';
+import { candidates, rankCombos, type RankingStyle } from './ranking';
+import type { Encounter, EquipmentPiece, EquipmentSlot, Player } from './types';
+
+/** Slots die de optimizer per stuk langsloopt (wapen en ammo komen uit de ranglijst). */
+const GEAR_SLOTS: readonly EquipmentSlot[] = [
+  'head',
+  'cape',
+  'neck',
+  'body',
+  'legs',
+  'hands',
+  'feet',
+  'ring',
+  'shield',
+  'ammo',
+];
+const MAX_ROUNDS = 4;
+
+export interface OptimizeResult {
+  /** De speler met de beste gevonden uitrusting en aanvalsstijl. */
+  player: Player;
+  baseDps: number;
+  dps: number;
+  changes: { slot: EquipmentSlot; from: EquipmentPiece | null; to: EquipmentPiece | null }[];
+}
+
+const dpsOf = (player: Player, encounter: Encounter): number =>
+  calculate(player, encounter, { killTime: false, steps: false }).dps;
+
+/**
+ * Zoekt de uitrusting met de hoogste DPS uit de opgegeven items (bijv. je bank), voor één vechtstijl.
+ * Eerst het beste wapen met ammo en stijl, daarna per slot het beste item, en dat herhaald tot er
+ * niets meer verbetert. Alleen DPS telt; defence en prayer-bonus niet.
+ */
+export function optimizeGear(
+  base: Player,
+  encounter: Encounter,
+  items: readonly EquipmentPiece[],
+  style: RankingStyle,
+): OptimizeResult {
+  const usable = candidates(items, {});
+  const bySlot = new Map<EquipmentSlot, EquipmentPiece[]>();
+  for (const item of usable) bySlot.set(item.slot, [...(bySlot.get(item.slot) ?? []), item]);
+
+  let player: Player = { ...base, equipment: { ...base.equipment } };
+  let dps = dpsOf(player, encounter);
+  const baseDps = dps;
+
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    let improved = false;
+
+    const [bestWeapon] = rankCombos(player, encounter, usable, { style });
+    if (bestWeapon && bestWeapon.result.dps > dps + 1e-9) {
+      const blowpipe = /blowpipe/i.test(bestWeapon.weapon.name);
+      player = {
+        ...player,
+        style: bestWeapon.style,
+        blowpipeDartId: blowpipe ? (bestWeapon.ammo?.id ?? null) : player.blowpipeDartId,
+        equipment: {
+          ...player.equipment,
+          weapon: bestWeapon.weapon,
+          ...(bestWeapon.weapon.isTwoHanded ? { shield: null } : {}),
+          ...(!blowpipe && bestWeapon.ammo ? { ammo: bestWeapon.ammo } : {}),
+        },
+      };
+      dps = dpsOf(player, encounter);
+      improved = true;
+    }
+
+    for (const slot of GEAR_SLOTS) {
+      if (slot === 'shield' && player.equipment.weapon?.isTwoHanded) continue;
+      if (slot === 'ammo' && weaponUsesAmmo(player.equipment.weapon)) continue;
+      let bestItem = player.equipment[slot];
+      for (const item of [null, ...(bySlot.get(slot) ?? [])]) {
+        if (item?.id === player.equipment[slot]?.id) continue;
+        const trial = { ...player, equipment: { ...player.equipment, [slot]: item } };
+        const trialDps = dpsOf(trial, encounter);
+        if (trialDps > dps + 1e-9) {
+          dps = trialDps;
+          bestItem = item;
+        }
+      }
+      if (bestItem !== player.equipment[slot]) {
+        player = { ...player, equipment: { ...player.equipment, [slot]: bestItem } };
+        improved = true;
+      }
+    }
+    if (!improved) break;
+  }
+
+  const changes = (Object.keys(player.equipment) as EquipmentSlot[])
+    .filter((slot) => player.equipment[slot]?.id !== base.equipment[slot]?.id)
+    .map((slot) => ({ slot, from: base.equipment[slot], to: player.equipment[slot] }));
+  return { player, baseDps, dps, changes };
+}

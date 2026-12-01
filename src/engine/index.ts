@@ -20,6 +20,7 @@ export {
   monsterPhases,
   raidOf,
   scaledStats,
+  weaponUsesAmmo,
   type CalculateOptions,
   type EquipmentTotals,
   type Raid,
@@ -36,6 +37,7 @@ export {
   createSkills,
   NO_DEFENCE_REDUCTIONS,
 } from './defaults';
+export { optimizeGear, type OptimizeResult } from './optimizer';
 export { rankCombos, rankRangedCombos, type RankingStyle, type RankOptions } from './ranking';
 export { monsterXpModifier, xpPerDamage, xpPerHour } from './xp';
 export * from './formulas';
