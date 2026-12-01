@@ -91,3 +91,7 @@ export function searchByName<T>(
   }
   return scored.sort((a, b) => a[1] - b[1]).map(([item]) => item);
 }
+
+/** Waarom een item in de gewone game niet bruikbaar is: "alleen in Leagues", "niet meer te krijgen". */
+export const restrictedLabel = (label: string): string =>
+  label === 'Niet meer verkrijgbaar' ? 'niet meer te krijgen' : `alleen in ${label}`;

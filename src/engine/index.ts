@@ -40,5 +40,15 @@ export {
 } from './defaults';
 export { optimizeGear, type OptimizeResult } from './optimizer';
 export { rankCombos, rankRangedCombos, type RankingStyle, type RankOptions } from './ranking';
+export {
+  upgradeAdvice,
+  type BoostUpgrade,
+  type ItemUpgrade,
+  type LevelUpgrade,
+  type SlotUpgrades,
+  type UpgradeAdvice,
+  type UpgradeOptions,
+  type UpgradeSkill,
+} from './upgrades';
 export { monsterXpModifier, xpPerDamage, xpPerHour } from './xp';
 export * from './formulas';
