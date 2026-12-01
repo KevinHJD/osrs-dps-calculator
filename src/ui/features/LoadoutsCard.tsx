@@ -6,6 +6,7 @@ import { useLoadoutStore, withLoadout } from '../../state/loadouts';
 import { resolvePlayer, updateSetup, useSetup } from '../../state/setup';
 import { formatClock, formatDps, formatInteger, formatPercent } from '../format';
 import { itemLabel } from '../labels';
+import { xpSummary } from '../xp';
 
 /** Loadouts opslaan, laden en naast elkaar vergelijken, plus de instelling delen via een link. */
 export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
@@ -109,13 +110,7 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
                 <td>{formatDps(row.result.dps)}</td>
                 <td>
                   {infinite
-                    ? formatInteger(
-                        Math.round(
-                          Object.entries(row.result.xpPerHour)
-                            .filter(([skill]) => skill !== 'hp')
-                            .reduce((sum, [, value]) => sum + (value ?? 0), 0),
-                        ),
-                      )
+                    ? formatInteger(Math.round(xpSummary(row.result.xpPerHour).total))
                     : formatClock(row.result.killTime)}
                 </td>
                 <td className="acts">

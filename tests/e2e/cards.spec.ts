@@ -107,4 +107,23 @@ test.describe('uitkomst', () => {
     });
     await expect(notes(page)).toContainText('Dit monster is immuun voor deze aanval');
   });
+
+  test('XP per uur telt alle skills, overal hetzelfde getal', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('');
+    await page
+      .getByRole('group', { name: 'Aanvalsstijl' })
+      .getByRole('button', { name: 'Longrange' })
+      .click();
+    await expect(page.locator('.hero .vs')).toContainText('stijl Longrange');
+    const box = page.locator('.figs > div', { hasText: 'Ranged- en Defence-XP per uur' });
+    await expect(box).toBeVisible();
+    const xp = (await box.locator('dd').textContent()) ?? '';
+    expect(xp).toMatch(/^\d{1,3}(\.\d{3})+$/);
+
+    await page.getByRole('button', { name: 'Kopieer voor Discord' }).click();
+    await expect(page.locator('.share [role=status]')).toContainText('Gekopieerd');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`${xp} XP/uur`);
+    await expect(page.locator('.mini')).toContainText(`XP/u ${xp}`);
+  });
 });

@@ -19,15 +19,7 @@ import { SpecialAttackBox } from './SpecialAttackBox';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
 import { damageNotes, type Note } from '../issues';
 import { skillLabel } from '../labels';
-
-const XP_LABELS: Record<string, string> = {
-  ranged: 'Ranged',
-  magic: 'Magic',
-  atk: 'Attack',
-  str: 'Strength',
-  def: 'Defence',
-  hp: 'Hitpoints',
-};
+import { xpLabel, xpSummary } from '../xp';
 
 /** Het level waarmee wordt aangevallen, bijv. "Ranged 66 + 10 = 76". */
 function attackLevelText(player: Player): string | null {
@@ -67,11 +59,9 @@ export function ResultCard({
       ? ammo
       : null;
   const infinite = hasInfiniteHp(encounter.monster);
-  const [xpSkill, xpValue] = Object.entries(result.xpPerHour).find(([skill]) => skill !== 'hp') ?? [
-    '',
-    0,
-  ];
-  const hpXp = result.xpPerHour.hp ?? 0;
+  // Alle skills die XP krijgen samen (bij longrange Ranged én Defence), net als elders in de app.
+  const xp = xpSummary(result.xpPerHour);
+  const xpText = xpLabel(xp.skills);
   const xpModifier = monsterXpModifier(encounter.monster);
   const missing = missingRequirements(
     combinedRequirements([weapon?.id, second?.id], data.requirements),
@@ -130,8 +120,8 @@ export function ResultCard({
           </div>
           {infinite ? (
             <div>
-              <dt>{XP_LABELS[xpSkill] ?? ''}-XP per uur</dt>
-              <dd>{formatInteger(Math.round(xpValue))}</dd>
+              <dt>{xpText}</dt>
+              <dd>{formatInteger(Math.round(xp.total))}</dd>
             </div>
           ) : (
             <div>
@@ -152,12 +142,12 @@ export function ResultCard({
           {infinite ? (
             <div>
               <dt>Hitpoints-XP per uur</dt>
-              <dd>{formatInteger(Math.round(hpXp))}</dd>
+              <dd>{formatInteger(Math.round(xp.hp))}</dd>
             </div>
           ) : (
             <div>
-              <dt>{XP_LABELS[xpSkill] ?? ''}-XP per uur</dt>
-              <dd>{formatInteger(Math.round(xpValue))}</dd>
+              <dt>{xpText}</dt>
+              <dd>{formatInteger(Math.round(xp.total))}</dd>
             </div>
           )}
         </dl>
