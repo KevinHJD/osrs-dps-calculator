@@ -2,6 +2,7 @@ name: Controle wiki-calculator
 
 # Controleert elke week of onze rekenkern en data nog dezelfde versie hebben als de
 # OSRS Wiki DPS-calculator. Zo niet, dan faalt deze workflow en stuurt GitHub een melding.
+# Lukt het ophalen van de versie van de wiki niet, dan faalt hij met een eigen melding.
 on:
   schedule:
     - cron: '17 6 * * 1'
@@ -18,12 +19,24 @@ jobs:
       - uses: actions/checkout@v7
       - name: Vergelijk de vastgepinde commit met de wiki-calculator
         run: |
+          set -euo pipefail
           engine=$(node -p "require('./src/engine/wiki/VERSION.json').commit")
           data=$(node -p "require('./public/data/meta.json').upstream.commit")
-          upstream=$(git ls-remote https://github.com/weirdgloop/osrs-dps-calc.git refs/heads/main | cut -f1)
+          # Mislukt het ophalen (netwerk, GitHub, branch weg), dan is dat geen nieuwe versie: apart melden.
+          upstream=$(git ls-remote --exit-code https://github.com/weirdgloop/osrs-dps-calc.git refs/heads/main | cut -f1) || upstream=''
           echo "Rekenkern: $engine"
           echo "Data: $data"
-          echo "Wiki-calculator: $upstream"
+          echo "Wiki-calculator: ${upstream:-onbekend}"
+          if ! [[ $upstream =~ ^[0-9a-f]{40}$ ]]; then
+            {
+              echo "## Controle mislukt"
+              echo ""
+              echo "De laatste commit van de wiki-calculator (weirdgloop/osrs-dps-calc, branch main) kon niet"
+              echo "worden opgehaald. Dit zegt niets over een nieuwe versie; start de workflow later opnieuw."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Kon de laatste commit van de wiki-calculator niet ophalen (git ls-remote). Dit is geen nieuwe versie; probeer het later opnieuw."
+            exit 1
+          fi
           if [ "$engine" != "$upstream" ] || [ "$data" != "$upstream" ]; then
             {
               echo "## De wiki-calculator is bijgewerkt"
