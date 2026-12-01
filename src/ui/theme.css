@@ -1016,7 +1016,7 @@ button.link {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  height: 112px;
+  height: 146px;
   padding: 0 12% 6px;
   overflow: hidden;
   border-radius: 4px;
@@ -1025,8 +1025,8 @@ button.link {
 }
 
 .fighter {
-  width: 64px;
-  height: 96px;
+  width: 96px;
+  height: 130px;
   flex: none;
   transform-origin: 50% 90%;
 }
@@ -1070,8 +1070,8 @@ button.link {
 
 .shot {
   position: absolute;
-  left: calc(12% + 58px);
-  bottom: 52px;
+  left: calc(12% + 90px);
+  bottom: 88px;
   opacity: 0;
   animation: fly 0.45s ease-in 0.3s both;
 }
