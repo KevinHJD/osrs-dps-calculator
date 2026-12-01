@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toWikiPotion, toWikiPrayer } from './adapter';
+import { canonicalEquipment, canonicalItemId, toWikiPotion, toWikiPrayer } from './adapter';
 import {
   combatStylesFor,
   createDefaultPlayer,
@@ -12,6 +12,10 @@ import {
   xpPerDamage,
   xpPerHour,
 } from './index';
+import { getCanonicalEquipment } from './wiki/lib/Equipment';
+import { equipmentData } from './wiki/shims/data';
+import { createEquipment } from './wiki/shims/PlayerStore';
+import type { PlayerEquipment } from './wiki/types/Player';
 
 describe('koppeling met de rekenkern', () => {
   it('kent elke prayer en potion aan een waarde van de wiki-calculator toe', () => {
@@ -39,6 +43,27 @@ describe('koppeling met de rekenkern', () => {
     expect(combatStylesFor(null).map((s) => s.name)).toContain('Punch');
     expect(monsterPhases({ id: 12596 })).toContain('Out of Melee Range');
     expect(monsterPhases({ id: 415 })).toEqual([]);
+  });
+
+  it('zoekt de basisitems van de uitrusting op zoals de wiki (getCanonicalEquipment)', () => {
+    // Elk item los in zijn slot: dezelfde uitkomst, en zonder variant hetzelfde object terug.
+    for (const item of equipmentData) {
+      const equipment: PlayerEquipment = { ...createEquipment(), [item.slot]: item };
+      const wiki = getCanonicalEquipment(equipment);
+      const ours = canonicalEquipment(equipment);
+      expect(ours, item.name).toEqual(wiki);
+      expect(ours === equipment, item.name).toBe(wiki === equipment);
+    }
+    // Een volledige uitrusting met in elk slot een variant (met itemVars, zoals een blowpipe).
+    const full = createEquipment();
+    for (const slot of Object.keys(full) as (keyof PlayerEquipment)[]) {
+      const variant = equipmentData.find(
+        (item) => item.slot === slot && canonicalItemId(item.id) !== item.id,
+      );
+      if (variant) full[slot] = { ...variant, itemVars: { blowpipeDartId: 11230 } };
+    }
+    expect(Object.values(full).filter(Boolean).length).toBeGreaterThan(5);
+    expect(canonicalEquipment(full)).toEqual(getCanonicalEquipment(full));
   });
 });
 

@@ -1,4 +1,10 @@
-import { canonicalItemId, scaledMonster, toWikiMonster, toWikiPlayer } from './adapter';
+import {
+  canonicalEquipment,
+  canonicalItemId,
+  scaledMonster,
+  toWikiMonster,
+  toWikiPlayer,
+} from './adapter';
 import type {
   CalcResult,
   CombatStyle,
@@ -50,9 +56,21 @@ function specialAttack(calc: PlayerVsNPCCalc): SpecialAttack | null {
   };
 }
 
+/**
+ * De rekenkern van de wiki met één snellere stap. Bij het aanmaken vervangt BaseCalc elk item door
+ * zijn basisitem (canonicalizeEquipment); de wiki zoekt daarvoor bij elk item alle varianten door, en
+ * dat was het grootste deel van de rekentijd van de ranglijst. canonicalEquipment geeft precies
+ * hetzelfde resultaat via een opzoektabel. Verder rekent alles zoals in de wiki.
+ */
+class EngineCalc extends PlayerVsNPCCalc {
+  protected override canonicalizeEquipment(): void {
+    this.player = { ...this.player, equipment: canonicalEquipment(this.player.equipment) };
+  }
+}
+
 const createCalc = (player: Player, encounter: Encounter, steps: boolean): PlayerVsNPCCalc => {
   const monster = toWikiMonster(encounter);
-  return new PlayerVsNPCCalc(toWikiPlayer(player, monster), monster, {
+  return new EngineCalc(toWikiPlayer(player, monster), monster, {
     loadoutName: 'loadout',
     detailedOutput: steps,
   });

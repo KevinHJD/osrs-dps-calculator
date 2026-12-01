@@ -15,6 +15,7 @@ import {
   calculateAttackSpeed,
   calculateEquipmentBonusesFromGear,
   equipmentAliases,
+  getCanonicalItem,
 } from './wiki/lib/Equipment';
 import { getMonsters, INITIAL_MONSTER_INPUTS } from './wiki/lib/Monsters';
 import { scaleMonster } from './wiki/lib/MonsterScaling';
@@ -79,6 +80,24 @@ export function canonicalItemId(id: number): number {
     }
   }
   return canonicalIds.get(id) ?? id;
+}
+
+/**
+ * Hetzelfde als getCanonicalEquipment van de wiki: elk item vervangen door zijn basisitem. De wiki
+ * zoekt daarvoor bij elk item alle varianten door (getCanonicalItemId, zo'n 40 µs per item); dit
+ * gebruikt de opzoektabel van canonicalItemId en roept getCanonicalItem van de wiki alleen aan voor
+ * een variant. Voor een item dat geen variant is, geeft getCanonicalItem het item zelf terug en
+ * verandert er dus niets.
+ */
+export function canonicalEquipment(equipment: WikiPlayerEquipment): WikiPlayerEquipment {
+  let canonicalized = equipment;
+  for (const slot of Object.keys(equipment) as (keyof WikiPlayerEquipment)[]) {
+    const piece = equipment[slot];
+    if (!piece || canonicalItemId(piece.id) === piece.id) continue;
+    const canonical = getCanonicalItem(piece);
+    if (canonical.id !== piece.id) canonicalized = { ...canonicalized, [slot]: canonical };
+  }
+  return canonicalized;
 }
 
 export const toWikiPrayer = (id: PrayerId): Prayer =>
