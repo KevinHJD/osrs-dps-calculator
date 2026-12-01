@@ -4,10 +4,9 @@ import { z } from 'zod';
  * Levels ophalen uit de officiële OSRS-hiscores. Jagex staat geen verzoeken uit een browser toe
  * (CORS), daarom gaat het verzoek, net als in de wiki-calculator, via de proxy van de OSRS Wiki.
  *
- * De hiscores tonen per skill alleen de beste 2 miljoen spelers. Een ironman valt op de gewone
- * hiscores bij veel skills daarbuiten, maar staat wel in de (veel kleinere) ironman-hiscores; daar
- * staan ook hardcore en ultimate ironmen in. We vragen daarom beide tabellen op en nemen per skill
- * de tabel waarin je wel gerankt bent. Group Ironmen staan in de gewone hiscores.
+ * We vragen de gewone en de ironman-hiscores op (daar staan ook hardcore en ultimate ironmen in)
+ * en nemen per skill de regel met een level en XP. Zo werkt het ook als één tabel een fout geeft
+ * of een skill zonder XP teruggeeft. Group Ironmen staan in de gewone hiscores.
  */
 
 const HISCORE_TABLES = ['hiscore_oldschool', 'hiscore_oldschool_ironman'] as const;
@@ -74,8 +73,8 @@ const tableSchema = z.object({
 type HiscoreTable = z.infer<typeof tableSchema>;
 
 /**
- * Voegt de gewone en de ironman-hiscores samen: per skill de regel waarin je gerankt bent (in
- * beide tabellen zijn level en XP gelijk, alleen de rank verschilt).
+ * Voegt de gewone en de ironman-hiscores samen: per skill de regel met een level en XP (in beide
+ * tabellen zijn die gelijk, alleen de rank verschilt).
  */
 export function mergeHiscoreTables(tables: readonly unknown[]): HiscoreTable {
   const best = new Map<string, HiscoreTable['skills'][number]>();
@@ -85,7 +84,7 @@ export function mergeHiscoreTables(tables: readonly unknown[]): HiscoreTable {
     if (!parsed.success) continue;
     for (const skill of parsed.data.skills) {
       const current = best.get(skill.name);
-      if (!current || (current.rank < 1 && skill.rank > 0)) best.set(skill.name, skill);
+      if (!current || (!hasLevel(current) && hasLevel(skill))) best.set(skill.name, skill);
     }
   }
   return { skills: [...best.values()] };
