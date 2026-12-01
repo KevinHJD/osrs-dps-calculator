@@ -3,6 +3,11 @@
 Nederlandstalige DPS-calculator voor Old School RuneScape. Bereken max hit, accuracy, DPS,
 kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het spel.
 
+Daarnaast, als apart onderdeel: de **trainingsplanner**. Kies een skill en een doel-level; de
+planner zet quests, lampen, achievement diaries en Tears of Guthix op een rij (in de volgorde van de
+optimale questgids) en vult de rest aan met trainingsmethodes: snelst, goedkoopst, slimst voor een
+ironman of het meest AFK. Zie [docs/trainingsplanner.md](docs/trainingsplanner.md).
+
 **Live:** https://kevinhjd.github.io/osrs-dps-calculator/
 
 ## Status
@@ -37,6 +42,7 @@ npm run dev
 | `npm run sync-data`         | data bijwerken vanuit de wiki-DPS-calculator       |
 | `npm run sync-requirements` | level-eisen en minigame-items uit de game-cache    |
 | `npm run sync-recipes`      | maak-eisen uit de recepten van de OSRS Wiki        |
+| `npm run sync-quests`       | questdata voor de trainingsplanner van de wiki     |
 | `npm run vendor-engine`     | rekenkern van de wiki-calculator opnieuw overnemen |
 | `npm run golden:generate`   | verwachte waarden van de golden tests vastleggen   |
 
@@ -68,6 +74,16 @@ onderaan de pagina.
 `public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
 spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues); de
 ranglijst laat die standaard weg.
+
+## Trainingsplanner
+
+De planner staat in `src/planner/` en laadt pas als je het tabblad opent (`#planner`). Hij gebruikt:
+
+- `public/data/quests.json` (`npm run sync-quests`): vaste quest-XP, lampen en tomes, de eisen per
+  quest en de optimale questgidsen voor ironmen en normale accounts, van de OSRS Wiki;
+- `src/planner/methods/*.json`: 304 trainingsmethodes voor alle 24 skills (inclusief Sailing),
+  samengesteld uit de trainingsgidsen en de Ironman Guide van de wiki. De bronnen en onzekerheden
+  staan in [docs/trainingsplanner-onderzoek.md](docs/trainingsplanner-onderzoek.md).
 
 ## Betrouwbaarheid
 
