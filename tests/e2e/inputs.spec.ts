@@ -299,3 +299,27 @@ test.describe('monster zoeken', () => {
     await expect(list).toHaveAccessibleName('Gevonden monsters');
   });
 });
+
+test('de versiekeuze toont elke versie één keer', async ({ page }) => {
+  await open(page);
+  const version = page.getByRole('combobox', { name: 'Versie' });
+  const labels = () => version.locator('option').allTextContents();
+
+  await chooseMonster(page, 'Zulrah');
+  expect(await labels()).toEqual(['Magma', 'Serpentine', 'Tanzanite']);
+  await version.selectOption('Tanzanite');
+  await expect(page.locator('.mhead small')).toHaveText(' (Tanzanite)');
+
+  // Zes regels in de data, maar twee versies.
+  await chooseMonster(page, "Outlaw (Mudfoot's Big Adventure)");
+  expect(await labels()).toEqual(['Before confrontation', 'During confrontation']);
+
+  // Twee of vijf keer dezelfde versie: dan valt er niets te kiezen.
+  for (const name of ['Jhallan', 'Fortress Guard']) {
+    await chooseMonster(page, name);
+    await expect(version).toHaveCount(0);
+  }
+  const search = page.getByRole('combobox', { name: 'Zoek een monster' });
+  await search.fill('Fortress Guard');
+  await expect(page.getByRole('option', { name: 'Fortress Guard' })).toHaveText('Fortress Guard');
+});

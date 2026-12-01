@@ -38,6 +38,19 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
     [data],
   );
   const results = useMemo(() => searchByName(names, query, (n) => n).slice(0, 30), [names, query]);
+  // Elke versie één keer: sommige monsters staan meer dan eens met dezelfde versie in de data
+  // (Jhallan, Fortress Guard …). De instelling bewaart alleen naam en versie, dus de app rekent dan
+  // altijd met de eerste; nog een optie "Standaard" zou niets doen.
+  const versionsByName = useMemo(
+    () =>
+      new Map(
+        [...data.monstersByName].map(([name, list]) => [
+          name,
+          [...new Set(list.map((m) => m.version))],
+        ]),
+      ),
+    [data],
+  );
   const shown = open && query !== '' && results.length > 0;
   const activeName = shown ? results[active] : undefined;
 
@@ -48,7 +61,7 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
   }, [shown, active]);
 
   const monster = encounter.monster;
-  const versions = data.monstersByName.get(monster.name) ?? [monster];
+  const versions = versionsByName.get(monster.name) ?? [monster.version];
   const stats = scaledStats(encounter);
   const scaled = stats.skills.hp !== monster.skills.hp || stats.skills.def !== monster.skills.def;
   const phases = monsterPhases(monster);
@@ -140,8 +153,8 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
                 onClick={() => choose(name)}
               >
                 {name}
-                {(data.monstersByName.get(name)?.length ?? 0) > 1 && (
-                  <small> · {data.monstersByName.get(name)?.length} versies</small>
+                {(versionsByName.get(name)?.length ?? 0) > 1 && (
+                  <small> · {versionsByName.get(name)?.length} versies</small>
                 )}
               </li>
             ))}
@@ -188,9 +201,9 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
                 }))
               }
             >
-              {versions.map((v) => (
-                <option key={`${v.id}-${v.version}`} value={v.version}>
-                  {v.version || 'Standaard'}
+              {versions.map((version) => (
+                <option key={version} value={version}>
+                  {version || 'Standaard'}
                 </option>
               ))}
             </select>
