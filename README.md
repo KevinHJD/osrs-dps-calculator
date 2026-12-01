@@ -9,8 +9,8 @@ kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het s
 
 | Fase | Inhoud                                                     | Status    |
 | ---- | ---------------------------------------------------------- | --------- |
-| 1    | Projectopzet, CI, data-sync, datamodel en typen            | in review |
-| 2    | Rekenlogica voor ranged, met golden tests                  | gepland   |
+| 1    | Projectopzet, CI, data-sync, datamodel en typen            | klaar     |
+| 2    | Rekenkern (ranged, melee, magic), met golden tests         | in review |
 | 3    | UI voor ranged: monster, speler, gear, uitkomst, ranglijst | gepland   |
 | 4    | Melee en magic                                             | gepland   |
 | 5    | Mijn bank, loadouts, vergelijken en deeplinks              | gepland   |
@@ -27,17 +27,26 @@ npm ci
 npm run dev
 ```
 
-| Commando            | Wat het doet                                  |
-| ------------------- | --------------------------------------------- |
-| `npm run dev`       | ontwikkelserver                               |
-| `npm run build`     | productiebuild in `dist/`                     |
-| `npm run lint`      | ESLint en Prettier-controle                   |
-| `npm run typecheck` | TypeScript-controle van app, scripts en tests |
-| `npm test`          | alle tests (Vitest)                           |
-| `npm run sync-data` | data bijwerken vanuit de wiki-DPS-calculator  |
+| Commando                  | Wat het doet                                       |
+| ------------------------- | -------------------------------------------------- |
+| `npm run dev`             | ontwikkelserver                                    |
+| `npm run build`           | productiebuild in `dist/`                          |
+| `npm run lint`            | ESLint en Prettier-controle                        |
+| `npm run typecheck`       | TypeScript-controle van app, scripts en tests      |
+| `npm test`                | alle tests (Vitest)                                |
+| `npm run sync-data`       | data bijwerken vanuit de wiki-DPS-calculator       |
+| `npm run vendor-engine`   | rekenkern van de wiki-calculator opnieuw overnemen |
+| `npm run golden:generate` | verwachte waarden van de golden tests vastleggen   |
 
 GitHub Actions draait lint, typecheck, tests en build bij elke push en pull request, en publiceert
 `main` op GitHub Pages.
+
+## Rekenkern
+
+De berekening is de letterlijk overgenomen rekenkern van de OSRS Wiki DPS-calculator, in
+`src/engine/wiki/`. Daaromheen staat onze eigen, getypeerde API (`src/engine/index.ts`). Zie
+[docs/rekenregels.md](docs/rekenregels.md) voor de formules, de afrondingsvolgorde en de aansluiting
+met de startwaarden.
 
 ## Data bijwerken
 
@@ -54,9 +63,9 @@ onderaan de pagina.
 
 ## Bronnen en licenties
 
-- **Code:** GPL-3.0, zie [LICENSE](LICENSE). De rekenlogica is een port van
-  [weirdgloop/osrs-dps-calc](https://github.com/weirdgloop/osrs-dps-calc) (GPL-3.0), vastgepind op
-  commit `69eb3b4`.
+- **Code:** GPL-3.0, zie [LICENSE](LICENSE). De rekenkern in `src/engine/wiki/` is letterlijk
+  overgenomen uit [weirdgloop/osrs-dps-calc](https://github.com/weirdgloop/osrs-dps-calc) (GPL-3.0),
+  vastgepind op commit `69eb3b4`.
 - **Data en afbeeldingen:** [Old School RuneScape Wiki](https://oldschool.runescape.wiki/),
   [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). Alleen voor
   niet-commercieel gebruik, met bronvermelding.

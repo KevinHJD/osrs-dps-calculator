@@ -355,3 +355,11 @@ export function rankCombos(
 2. De Claude GitHub-app toegang geven tot die repository, via https://claude.ai/connect-github of GitHub → Settings → Applications → Claude → Configure → Repository access.
 3. `ranged-calculator.html` aanleveren: in de chat uploaden of in de nieuwe repository zetten onder `reference/`.
 4. Na fase 1: Settings → Pages → Source: **GitHub Actions**.
+
+## 10. Wijzigingen tijdens de bouw
+
+- **Fase 2 (1 december 2026):** de rekenkern van de wiki-calculator is letterlijk overgenomen
+  (`npm run vendor-engine`) in plaats van met de hand geport. Dat mag onder GPL-3.0 en geeft exact
+  dezelfde uitkomsten als de wiki, ook voor melee, magic en speciale effecten. Fase 4 en 6 worden
+  daardoor vooral UI-werk. De typen `Player`, `Encounter` en `CalcResult` zijn afgestemd op de
+  invoer van de rekenkern (alle buffs, raid-instellingen, fases, `maxHitWithEffects`).
