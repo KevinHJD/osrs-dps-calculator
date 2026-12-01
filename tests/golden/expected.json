@@ -5,229 +5,751 @@
       "maxHit": 19,
       "maxHitWithEffects": 60,
       "accuracy": 0.9718346933403528,
-      "dps": 4.2094913047293145
+      "dps": 4.2094913047293145,
+      "special": null,
+      "killTime": null,
+      "killTimeDistribution": {
+        "points": 0,
+        "total": 0,
+        "meanTicks": 0,
+        "medianTicks": 0
+      }
     },
     "Hunters' sunlight crossbow + Sunlight antler bolts, 66 Ranged, Gemstone Crab": {
       "maxHit": 14,
       "maxHitWithEffects": 14,
       "accuracy": 0.969668336010583,
-      "dps": 3.8068460598934
+      "dps": 3.8068460598934,
+      "special": null,
+      "killTime": null,
+      "killTimeDistribution": {
+        "points": 0,
+        "total": 0,
+        "meanTicks": 0,
+        "medianTicks": 0
+      }
     },
     "Rosewood blowpipe + Adamant dart, 66 Ranged, Gemstone Crab": {
       "maxHit": 10,
       "maxHitWithEffects": 10,
       "accuracy": 0.9495679497250589,
-      "dps": 4.028470089742674
+      "dps": 4.028470089742674,
+      "special": {
+        "support": "full",
+        "cost": 25,
+        "maxHit": 20,
+        "accuracy": 0.9495679497250589,
+        "expectedHit": 9.668328215382417,
+        "dps": 8.056940179485348,
+        "dpsOverRegen": 0.12891104287176558
+      },
+      "killTime": null,
+      "killTimeDistribution": {
+        "points": 0,
+        "total": 0,
+        "meanTicks": 0,
+        "medianTicks": 0
+      }
     },
     "Twisted bow, max ranged, Rigour + ranging, Abyssal demon": {
       "maxHit": 19,
       "maxHitWithEffects": 19,
       "accuracy": 0.6041230366492147,
-      "dps": 1.9231250000000004
+      "dps": 1.9231250000000004,
+      "special": null,
+      "killTime": 81.10163741764698,
+      "killTimeDistribution": {
+        "points": 48,
+        "total": 0.9999227076763478,
+        "meanTicks": 131.15748026529613,
+        "medianTicks": 131
+      }
     },
     "Twisted bow, max ranged, Vorkath": {
       "maxHit": 60,
       "maxHitWithEffects": 60,
       "accuracy": 0.7695310705920176,
-      "dps": 7.699515793737619
+      "dps": 7.699515793737619,
+      "special": null,
+      "killTime": 99.96160100737846,
+      "killTimeDistribution": {
+        "points": 44,
+        "total": 0.9999222496171762,
+        "meanTicks": 162.59293598274417,
+        "medianTicks": 161
+      }
     },
     "Dragon hunter crossbow + Ruby dragon bolts (e), Vorkath": {
       "maxHit": 57,
       "maxHitWithEffects": 100,
       "accuracy": 0.8150830062830505,
-      "dps": 9.436606730426911
+      "dps": 9.436606730426911,
+      "special": null,
+      "killTime": 82.21666459933039,
+      "killTimeDistribution": {
+        "points": 40,
+        "total": 0.9999104273219562,
+        "meanTicks": 143.99065115555968,
+        "medianTicks": 141
+      }
     },
     "Armadyl crossbow + Diamond dragon bolts (e), Corporeal Beast": {
       "maxHit": 26,
       "maxHitWithEffects": 26,
       "accuracy": 0.40577632509509337,
-      "dps": 1.8225917617764085
+      "dps": 1.8225917617764085,
+      "special": {
+        "support": "unsupported"
+      },
+      "killTime": 1101.4152145053208,
+      "killTimeDistribution": {
+        "points": 398,
+        "total": 0.9999004918158444,
+        "meanTicks": 1831.6347756239118,
+        "medianTicks": 1826
+      }
     },
     "Toxic blowpipe + Dragon dart, Zulrah (Serpentine)": {
       "maxHit": 31,
       "maxHitWithEffects": 31,
       "accuracy": 0.46154937973713345,
-      "dps": 5.973699003368629
+      "dps": 5.973699003368629,
+      "special": {
+        "support": "full",
+        "cost": 50,
+        "maxHit": 46,
+        "accuracy": 0.7291695496409736,
+        "expectedHit": 16.78641388747943,
+        "dps": 13.988678239566193,
+        "dpsOverRegen": 0.11190942591652954
+      },
+      "killTime": 85.37086970536517,
+      "killTimeDistribution": {
+        "points": 108,
+        "total": 0.9999140112547377,
+        "meanTicks": 141.27488484593167,
+        "medianTicks": 139
+      }
     },
     "Twisted bow, Zulrah (Serpentine): hits boven 50 opnieuw gerold": {
       "maxHit": 50,
       "maxHitWithEffects": 50,
       "accuracy": 0.6706309136467332,
-      "dps": 7.414663039006689
+      "dps": 7.414663039006689,
+      "special": null,
+      "killTime": 70.12228549299167,
+      "killTimeDistribution": {
+        "points": 36,
+        "total": 0.9999245679607283,
+        "meanTicks": 112.8614239100998,
+        "medianTicks": 111
+      }
     },
     "Bow of Faerdhinen (c) + crystal armour, Corrupted Hunllef": {
       "maxHit": 41,
       "maxHitWithEffects": 41,
       "accuracy": 0.7892690199871051,
-      "dps": 6.749502928857981
+      "dps": 6.749502928857981,
+      "special": null,
+      "killTime": 150.13222101093132,
+      "killTimeDistribution": {
+        "points": 67,
+        "total": 0.9999093292684654,
+        "meanTicks": 247.20906390940434,
+        "medianTicks": 245
+      }
     },
     "Zaryte crossbow + Ruby dragon bolts (e), Vardorvis": {
       "maxHit": 46,
       "maxHitWithEffects": 110,
       "accuracy": 0.152082741218797,
-      "dps": 3.5100212289561825
+      "dps": 3.5100212289561825,
+      "special": {
+        "support": "full",
+        "cost": 75,
+        "maxHit": 110,
+        "accuracy": 0.304165482437594,
+        "expectedHit": 38.50996166563842,
+        "dps": 12.836653888546142,
+        "dpsOverRegen": 0.1711553851806152
+      },
+      "killTime": 211.4569611052571,
+      "killTimeDistribution": {
+        "points": 184,
+        "total": 0.999904081136888,
+        "meanTicks": 437.15766516399407,
+        "medianTicks": 426
+      }
     },
     "Armadyl crossbow + Onyx dragon bolts (e), Vorkath (immuun: undead)": {
       "maxHit": 34,
       "maxHitWithEffects": 34,
       "accuracy": 0.6863161842845533,
-      "dps": 3.895661388891371
+      "dps": 3.895661388891371,
+      "special": {
+        "support": "unsupported"
+      },
+      "killTime": 195.34078238784525,
+      "killTimeDistribution": {
+        "points": 78,
+        "total": 0.999923781834159,
+        "meanTicks": 321.55346332896585,
+        "medianTicks": 321
+      }
     },
     "Armadyl crossbow + Onyx dragon bolts (e), Abyssal demon": {
       "maxHit": 34,
       "maxHitWithEffects": 40,
       "accuracy": 0.8109332999937489,
-      "dps": 4.700998046853588
+      "dps": 4.700998046853588,
+      "special": {
+        "support": "unsupported"
+      },
+      "killTime": 34.30346458922348,
+      "killTimeDistribution": {
+        "points": 22,
+        "total": 0.999906203858638,
+        "meanTicks": 53.16523778870053,
+        "medianTicks": 51
+      }
     },
     "Rune crossbow + Pearl bolts (e), Fire giant (fiery)": {
       "maxHit": 14,
       "maxHitWithEffects": 18,
       "accuracy": 0.8027969699492217,
-      "dps": 1.9778554269911301
+      "dps": 1.9778554269911301,
+      "special": null,
+      "killTime": 58.35653748761249,
+      "killTimeDistribution": {
+        "points": 30,
+        "total": 0.9999093374317803,
+        "meanTicks": 93.25250733585918,
+        "medianTicks": 91
+      }
     },
     "Rune crossbow + Dragonstone bolts (e), Fire giant (immuun: fiery)": {
       "maxHit": 22,
       "maxHitWithEffects": 22,
       "accuracy": 0.8027969699492217,
-      "dps": 2.955223628508729
+      "dps": 2.955223628508729,
+      "special": null,
+      "killTime": 39.91993440910887,
+      "killTimeDistribution": {
+        "points": 23,
+        "total": 0.9999103781876835,
+        "meanTicks": 62.525804615739794,
+        "medianTicks": 61
+      }
     },
     "Rune crossbow + Opal bolts (e), zonder Kandarin diary": {
       "maxHit": 10,
       "maxHitWithEffects": 17,
       "accuracy": 0.4964867322476647,
-      "dps": 0.9584373536138434
+      "dps": 0.9584373536138434,
+      "special": null,
+      "killTime": 159.90344920972169,
+      "killTimeDistribution": {
+        "points": 87,
+        "total": 0.999906319671453,
+        "meanTicks": 262.4843994105335,
+        "medianTicks": 261
+      }
     },
     "Rune crossbow + Diamond bolts (e), met Kandarin diary, accurate": {
       "maxHit": 21,
       "maxHitWithEffects": 24,
       "accuracy": 0.5151102204408817,
-      "dps": 1.710817655513046
+      "dps": 1.710817655513046,
+      "special": null,
+      "killTime": 91.68345276766964,
+      "killTimeDistribution": {
+        "points": 48,
+        "total": 0.999901514073513,
+        "meanTicks": 147.7871162069345,
+        "medianTicks": 145
+      }
     },
     "Magic shortbow (i) + Amethyst arrow, Eagle Eye + super ranging, longrange": {
       "maxHit": 22,
       "maxHitWithEffects": 22,
       "accuracy": 0.6343247491234434,
-      "dps": 2.918813157198454
+      "dps": 2.918813157198454,
+      "special": {
+        "support": "full",
+        "cost": 50,
+        "maxHit": 40,
+        "accuracy": 0.7440226820701621,
+        "expectedHit": 14.95131294445754,
+        "dps": 6.229713726857308,
+        "dpsOverRegen": 0.09967541962971693
+      },
+      "killTime": 53.77954326092755,
+      "killTimeDistribution": {
+        "points": 41,
+        "total": 0.9999213640511021,
+        "meanTicks": 86.62401168010229,
+        "medianTicks": 85
+      }
     },
     "Elite void + Toxic blowpipe + Amethyst dart": {
       "maxHit": 21,
       "maxHitWithEffects": 21,
       "accuracy": 0.4545755145903943,
-      "dps": 3.9947545221580114
+      "dps": 3.9947545221580114,
+      "special": {
+        "support": "full",
+        "cost": 50,
+        "maxHit": 31,
+        "accuracy": 0.7250079556303133,
+        "expectedHit": 11.260279810883304,
+        "dps": 9.383566509069421,
+        "dpsOverRegen": 0.07506853207255537
+      },
+      "killTime": 39.21090308200575,
+      "killTimeDistribution": {
+        "points": 65,
+        "total": 0.9999146745771016,
+        "meanTicks": 64.34413365983269,
+        "medianTicks": 63
+      }
     },
     "Slayer helmet (i) op taak + Rune crossbow + Diamond bolts (e)": {
       "maxHit": 25,
       "maxHitWithEffects": 28,
       "accuracy": 0.59635659949286,
-      "dps": 2.732891339314275
+      "dps": 2.732891339314275,
+      "special": null,
+      "killTime": 57.874309617892536,
+      "killTimeDistribution": {
+        "points": 37,
+        "total": 0.9999112212354181,
+        "meanTicks": 92.44598286152917,
+        "medianTicks": 91
+      }
     },
     "Salve amulet(ei) + Rune crossbow, Ankou (undead)": {
       "maxHit": 26,
       "maxHitWithEffects": 29,
       "accuracy": 0.8559880044331443,
-      "dps": 3.8435545929483395
+      "dps": 3.8435545929483395,
+      "special": null,
+      "killTime": 17.80415561877321,
+      "killTimeDistribution": {
+        "points": 14,
+        "total": 0.9999561852949452,
+        "meanTicks": 25.67106332423714,
+        "medianTicks": 26
+      }
     },
     "Black chinchompa, medium fuse": {
       "maxHit": 16,
       "maxHitWithEffects": 16,
       "accuracy": 0.60743721201895,
-      "dps": 2.7195718315881092
+      "dps": 2.7195718315881092,
+      "special": null,
+      "killTime": 56.980845968851426,
+      "killTimeDistribution": {
+        "points": 52,
+        "total": 0.9999140141487805,
+        "meanTicks": 92.95974153535607,
+        "medianTicks": 91
+      }
     },
     "Dark bow + Dragon arrow": {
       "maxHit": 24,
       "maxHitWithEffects": 48,
       "accuracy": 0.807717982135478,
-      "dps": 4.052051877046314
+      "dps": 4.052051877046314,
+      "special": {
+        "support": "full",
+        "cost": 55,
+        "maxHit": 72,
+        "accuracy": 0.807717982135478,
+        "expectedHit": 38.616103499793375,
+        "dps": 8.045021562456954,
+        "dpsOverRegen": 0.23403699090783867
+      },
+      "killTime": 40.10404978565422,
+      "killTimeDistribution": {
+        "points": 13,
+        "total": 0.9999141736959845,
+        "meanTicks": 59.83394363511388,
+        "medianTicks": 57
+      }
     },
     "Twisted bow, Zebak, ToA raid level 300, path level 2, smelling salts": {
       "maxHit": 81,
       "maxHitWithEffects": 81,
       "accuracy": 0.7344915983354696,
-      "dps": 9.918622315733456
+      "dps": 9.918622315733456,
+      "special": null,
+      "killTime": 147.86918915617704,
+      "killTimeDistribution": {
+        "points": 61,
+        "total": 0.999933752437899,
+        "meanTicks": 242.4382374185865,
+        "medianTicks": 241
+      }
     },
     "Rune crossbow + Ruby bolts (e), Akkha, ToA raid level 150": {
       "maxHit": 23,
       "maxHitWithEffects": 100,
       "accuracy": 0.3837354173745611,
-      "dps": 3.5788786071154406
+      "dps": 3.5788786071154406,
+      "special": null,
+      "killTime": 188.11600808723836,
+      "killTimeDistribution": {
+        "points": 151,
+        "total": 0.9999141185408054,
+        "meanTicks": 422.6288219724538,
+        "medianTicks": 416
+      }
     },
     "Twisted bow, Branda the Fire Queen, buiten melee range (×6 accuracy)": {
       "maxHit": 35,
       "maxHitWithEffects": 35,
       "accuracy": 0.7407430467782005,
-      "dps": 4.327859838120782
+      "dps": 4.327859838120782,
+      "special": null,
+      "killTime": 141.25119465286673,
+      "killTimeDistribution": {
+        "points": 58,
+        "total": 0.999929939349074,
+        "meanTicks": 231.40793934151506,
+        "medianTicks": 231
+      }
     },
     "Twisted bow, Branda the Fire Queen, binnen melee range": {
       "maxHit": 35,
       "maxHitWithEffects": 35,
       "accuracy": 0.16071664445164932,
-      "dps": 0.939001876379544
+      "dps": 0.939001876379544,
+      "special": null,
+      "killTime": 651.0267847192534,
+      "killTimeDistribution": {
+        "points": 380,
+        "total": 0.9999008198921105,
+        "meanTicks": 1080.9480056713112,
+        "medianTicks": 1071
+      }
     },
     "Bow of Faerdhinen (c) + Deadeye": {
       "maxHit": 36,
       "maxHitWithEffects": 36,
       "accuracy": 0.8508224617129893,
-      "dps": 6.39074979687572
+      "dps": 6.39074979687572,
+      "special": null,
+      "killTime": 25.294113309441173,
+      "killTimeDistribution": {
+        "points": 19,
+        "total": 0.9999298056164134,
+        "meanTicks": 39.152888612893555,
+        "medianTicks": 37
+      }
     },
     "Scorching bow + Dragon arrow, Abyssal demon (demon)": {
       "maxHit": 39,
       "maxHitWithEffects": 39,
       "accuracy": 0.8653683507678611,
-      "dps": 7.040132103642702
+      "dps": 7.040132103642702,
+      "special": {
+        "support": "full",
+        "cost": 25,
+        "maxHit": 44,
+        "accuracy": 0.8653683507678611,
+        "expectedHit": 21.896317048742485,
+        "dps": 9.123465436976035,
+        "dpsOverRegen": 0.29195089398323315
+      },
+      "killTime": 23.103426367067378,
+      "killTimeDistribution": {
+        "points": 18,
+        "total": 0.9999067212385975,
+        "meanTicks": 35.50086333606947,
+        "medianTicks": 33
+      }
     },
     "Eclipse atlatl + Atlatl dart": {
       "maxHit": 17,
       "maxHitWithEffects": 17,
       "accuracy": 0.625634360688204,
-      "dps": 2.9736941835180057
+      "dps": 2.9736941835180057,
+      "special": {
+        "support": "unsupported"
+      },
+      "killTime": 52.22416688918903,
+      "killTimeDistribution": {
+        "points": 49,
+        "total": 0.9999313875529853,
+        "meanTicks": 85.0339387028213,
+        "medianTicks": 85
+      }
     },
     "Abyssal whip (Lash), Piety + super combat, Abyssal demon": {
       "maxHit": 53,
       "maxHitWithEffects": 53,
       "accuracy": 0.8097858557906984,
-      "dps": 8.947633838675001
+      "dps": 8.947633838675001,
+      "special": {
+        "support": "full",
+        "cost": 50,
+        "maxHit": 53,
+        "accuracy": 0.847827727604337,
+        "expectedHit": 22.48313529498908,
+        "dps": 9.367973039578784,
+        "dpsOverRegen": 0.14988756863326055
+      },
+      "killTime": 18.702447546636833,
+      "killTimeDistribution": {
+        "points": 18,
+        "total": 0.999940973478539,
+        "meanTicks": 28.167469187239092,
+        "medianTicks": 25
+      }
     },
     "Osmumten's fang (Lunge), Piety + super combat, Abyssal demon": {
       "maxHit": 51,
       "maxHitWithEffects": 51,
       "accuracy": 0.9605482099995817,
-      "dps": 9.445390731662558
+      "dps": 9.445390731662558,
+      "special": {
+        "support": "full",
+        "cost": 25,
+        "maxHit": 59,
+        "accuracy": 0.9824655386898966,
+        "expectedHit": 32.91259554611153,
+        "dps": 10.970865182037178,
+        "dpsOverRegen": 0.43883460728148715
+      },
+      "killTime": 17.679344273691058,
+      "killTimeDistribution": {
+        "points": 10,
+        "total": 0.9999793858985169,
+        "meanTicks": 25.464826467417193,
+        "medianTicks": 26
+      }
     },
     "Osmumten's fang (Lunge), Zebak, ToA raid level 300": {
       "maxHit": 53,
       "maxHitWithEffects": 53,
       "accuracy": 0.7284404733477235,
-      "dps": 7.527218224593144
+      "dps": 7.527218224593144,
+      "special": {
+        "support": "full",
+        "cost": 25,
+        "maxHit": 62,
+        "accuracy": 0.8788734016240711,
+        "expectedHit": 31.20000575765453,
+        "dps": 10.400001919218179,
+        "dpsOverRegen": 0.41600007676872713
+      },
+      "killTime": 172.40372092143883,
+      "killTimeDistribution": {
+        "points": 59,
+        "total": 0.9999065014975868,
+        "meanTicks": 283.3264143291678,
+        "medianTicks": 281
+      }
     },
     "Sanguinesti staff, Augury, Abyssal demon": {
       "maxHit": 43,
       "maxHitWithEffects": 51,
       "accuracy": 0.9813621320327469,
-      "dps": 9.453045082421498
+      "dps": 9.453045082421498,
+      "special": null,
+      "killTime": 17.428017509089816,
+      "killTimeDistribution": {
+        "points": 13,
+        "total": 0.9999443443932792,
+        "meanTicks": 26.044687502729396,
+        "medianTicks": 25
+      }
     },
     "Tumeken's shadow, Akkha, ToA raid level 300": {
       "maxHit": 57,
       "maxHitWithEffects": 57,
       "accuracy": 0.8129098231040081,
-      "dps": 7.727315215023157
+      "dps": 7.727315215023157,
+      "special": null,
+      "killTime": 116.29593926072387,
+      "killTimeDistribution": {
+        "points": 46,
+        "total": 0.9999142048484833,
+        "meanTicks": 189.81603752163878,
+        "medianTicks": 186
+      }
     },
     "Kodai wand + Ice Barrage (autocast), Abyssal demon": {
       "maxHit": 38,
       "maxHitWithEffects": 38,
       "accuracy": 0.9782888062225228,
-      "dps": 6.2041905488642035
+      "dps": 6.2041905488642035,
+      "special": null,
+      "killTime": 26.162332836757262,
+      "killTimeDistribution": {
+        "points": 15,
+        "total": 0.9999670327815952,
+        "meanTicks": 39.60213656039846,
+        "medianTicks": 41
+      }
     },
     "Slayer's staff + Magic Dart (autocast), op slayer task": {
       "maxHit": 19,
       "maxHitWithEffects": 19,
       "accuracy": 0.9579402515723271,
-      "dps": 3.033477463312369
+      "dps": 3.033477463312369,
+      "special": null,
+      "killTime": 51.42612793656449,
+      "killTimeDistribution": {
+        "points": 23,
+        "total": 0.9999482275662424,
+        "meanTicks": 81.70647142633459,
+        "medianTicks": 81
+      }
     },
     "Twisted bow, Great Olm linkerklauw, CoX party van 3": {
       "maxHit": 23,
       "maxHitWithEffects": 23,
       "accuracy": 0.5091762273079752,
-      "dps": 1.9243514694033803
+      "dps": 1.9243514694033803,
+      "special": null,
+      "killTime": 627.3430766796779,
+      "killTimeDistribution": {
+        "points": 235,
+        "total": 0.9999086429230563,
+        "meanTicks": 1041.5333796420327,
+        "medianTicks": 1036
+      }
+    },
+    "Dragon claws (Slash), Piety + super combat, Abyssal demon": {
+      "maxHit": 46,
+      "maxHitWithEffects": 46,
+      "accuracy": 0.743065879454615,
+      "dps": 7.127635474910403,
+      "special": {
+        "support": "full",
+        "cost": 50,
+        "maxHit": 90,
+        "accuracy": 0.743065879454615,
+        "expectedHit": 64.00835016731611,
+        "dps": 26.67014590304838,
+        "dpsOverRegen": 0.42672233444877405
+      },
+      "killTime": 23.146420859887666,
+      "killTimeDistribution": {
+        "points": 21,
+        "total": 0.9999042907380297,
+        "meanTicks": 35.57114252853645,
+        "medianTicks": 33
+      }
+    },
+    "Dragon warhammer (Pound), General Graardor": {
+      "maxHit": 54,
+      "maxHitWithEffects": 54,
+      "accuracy": 0.42680572617644846,
+      "dps": 3.2031985307990025,
+      "special": {
+        "support": "full",
+        "cost": 50,
+        "maxHit": 81,
+        "accuracy": 0.42680572617644846,
+        "expectedHit": 17.290836858026363,
+        "dps": 4.803010238340656,
+        "dpsOverRegen": 0.11527224572017575
+      },
+      "killTime": 85.11954204151722,
+      "killTimeDistribution": {
+        "points": 56,
+        "total": 0.9999066568503708,
+        "meanTicks": 136.84342107090316,
+        "medianTicks": 133
+      }
+    },
+    "Scythe of Vitur (Chop), Vorkath: drie hits tegen een groot monster": {
+      "maxHit": 50,
+      "maxHitWithEffects": 87,
+      "accuracy": 0.43895507990718774,
+      "dps": 6.384600533793334,
+      "special": null,
+      "killTime": 120.22767201899796,
+      "killTimeDistribution": {
+        "points": 58,
+        "total": 0.9999192484132025,
+        "meanTicks": 196.3679677404615,
+        "medianTicks": 196
+      }
+    },
+    "Soulreaper axe (Hack) met 5 stacks, Abyssal demon": {
+      "maxHit": 76,
+      "maxHitWithEffects": 76,
+      "accuracy": 0.8272503998172265,
+      "dps": 10.482086234913515,
+      "special": {
+        "support": "full",
+        "cost": null,
+        "maxHit": 80,
+        "accuracy": 0.8920303435966086,
+        "expectedHit": 43.70948683623383,
+        "dps": 14.569828945411277,
+        "dpsOverRegen": 2.9139657890822552
+      },
+      "killTime": 16.71459857841646,
+      "killTimeDistribution": {
+        "points": 15,
+        "total": 0.999942950509171,
+        "meanTicks": 23.85424649143411,
+        "medianTicks": 21
+      }
+    },
+    "Keris partisan of breaching (Lunge), Kalphite Queen": {
+      "maxHit": 59,
+      "maxHitWithEffects": 177,
+      "accuracy": 0.5297290081431051,
+      "dps": 6.7702742964760345,
+      "special": null,
+      "killTime": 40.850053147618446,
+      "killTimeDistribution": {
+        "points": 43,
+        "total": 0.9999180841354687,
+        "meanTicks": 65.07362224993628,
+        "medianTicks": 61
+      }
+    },
+    "Voidwaker (Slash), special attack doet magic-schade": {
+      "maxHit": 53,
+      "maxHitWithEffects": 53,
+      "accuracy": 0.8066856284554664,
+      "dps": 8.913378240341267,
+      "special": {
+        "support": "full",
+        "cost": 50,
+        "maxHit": 79,
+        "accuracy": 1,
+        "expectedHit": 52.5,
+        "dps": 21.875,
+        "dpsOverRegen": 0.35
+      },
+      "killTime": 18.774324170038245,
+      "killTimeDistribution": {
+        "points": 18,
+        "total": 0.9999342374723519,
+        "meanTicks": 28.28689479997728,
+        "medianTicks": 29
+      }
+    },
+    "Kodai wand + Ice Barrage + Brimstone ring (accuracy zoals de wiki toont)": {
+      "maxHit": 38,
+      "maxHitWithEffects": 38,
+      "accuracy": 0.9799062720677922,
+      "dps": 6.214448323711981,
+      "special": null,
+      "killTime": 26.119148421061336,
+      "killTimeDistribution": {
+        "points": 15,
+        "total": 0.9999695431862411,
+        "meanTicks": 39.530294440328326,
+        "medianTicks": 41
+      }
     }
   }
 }

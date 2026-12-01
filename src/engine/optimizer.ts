@@ -26,7 +26,7 @@ export interface OptimizeResult {
 }
 
 const dpsOf = (player: Player, encounter: Encounter): number =>
-  calculate(player, encounter, { killTime: false, steps: false }).dps;
+  calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
 
 /**
  * Zoekt de uitrusting met de hoogste DPS uit de opgegeven items (bijv. je bank), voor één vechtstijl.

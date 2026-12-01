@@ -1,5 +1,14 @@
 import { scaledMonster, toWikiMonster, toWikiPlayer } from './adapter';
-import type { CalcResult, CombatStyle, Encounter, EquipmentPiece, Monster, Player } from './types';
+import type {
+  CalcResult,
+  CombatStyle,
+  Encounter,
+  EquipmentPiece,
+  KillTimePoint,
+  Monster,
+  Player,
+  SpecialAttack,
+} from './types';
 import { EquipmentCategory } from './wiki/enums/EquipmentCategory';
 import {
   INFINITE_HEALTH_MONSTERS,
@@ -11,7 +20,7 @@ import {
 } from './wiki/lib/constants';
 import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
 import PlayerVsNPCCalc from './wiki/lib/PlayerVsNPCCalc';
-import { getCombatStylesForCategory } from './wiki/shims/utils';
+import { FeatureStatus, getCombatStylesForCategory } from './wiki/shims/utils';
 import { monsterXpModifier, xpPerHour } from './xp';
 
 export interface CalculateOptions {
@@ -19,7 +28,35 @@ export interface CalculateOptions {
   killTime?: boolean;
   /** Alle tussenstappen bewaren voor de toelichting. Standaard: ja. */
   steps?: boolean;
+  /** De special attack van het wapen ook uitrekenen. Standaard: ja. */
+  special?: boolean;
 }
+
+/** De special attack zoals de wiki-calculator die toont (dezelfde velden als upstream). */
+function specialAttack(calc: PlayerVsNPCCalc): SpecialAttack | null {
+  const support = calc.isSpecSupported();
+  if (support === FeatureStatus.UNIMPLEMENTED) return { support: 'unsupported' };
+  const spec = calc.getSpecCalc();
+  if (!spec) return null;
+  return {
+    support: support === FeatureStatus.PARTIALLY_IMPLEMENTED ? 'partial' : 'full',
+    cost: calc.getSpecCost() ?? null,
+    maxHit: spec.getMax(),
+    accuracy: spec.getDisplayHitChance(),
+    expectedHit: spec.getExpectedDamage(),
+    dps: spec.getDps(),
+    dpsOverRegen: spec.getSpecDps(),
+    attackSpeed: spec.getAttackSpeed(),
+  };
+}
+
+const createCalc = (player: Player, encounter: Encounter, steps: boolean): PlayerVsNPCCalc => {
+  const monster = toWikiMonster(encounter);
+  return new PlayerVsNPCCalc(toWikiPlayer(player, monster), monster, {
+    loadoutName: 'loadout',
+    detailedOutput: steps,
+  });
+};
 
 /** Berekent max hit, accuracy, DPS, kill-tijd en XP per uur met de rekenkern van de wiki. */
 export function calculate(
@@ -27,19 +64,16 @@ export function calculate(
   encounter: Encounter,
   options: CalculateOptions = {},
 ): CalcResult {
-  const { killTime = true, steps = true } = options;
-  const monster = toWikiMonster(encounter);
-  const calc = new PlayerVsNPCCalc(toWikiPlayer(player, monster), monster, {
-    loadoutName: 'loadout',
-    detailedOutput: steps,
-  });
+  const { killTime = true, steps = true, special = true } = options;
+  const calc = createCalc(player, encounter, steps);
   const dps = calc.getDps();
   const infinite = INFINITE_HEALTH_MONSTERS.includes(encounter.monster.id);
   return {
     // Gewone max hit: de basis, tenzij het monster de schade begrenst (bijv. Zulrah of de Olm-klauwen).
     maxHit: Math.min(calc.getMinAndMax()[1], calc.getDistribution().getMax()),
     maxHitWithEffects: calc.getDistribution().getMax(),
-    accuracy: calc.getHitChance(),
+    // Zoals de wiki toont: inclusief bijv. het effect van de Brimstone ring.
+    accuracy: calc.getDisplayHitChance(),
     attackRoll: calc.getMaxAttackRoll(),
     defenceRoll: calc.getNPCDefenceRoll(),
     attackSpeed: calc.getAttackSpeed(),
@@ -52,7 +86,20 @@ export function calculate(
       value: detail.displayValue,
       highlight: detail.highlight,
     })),
+    special: special ? specialAttack(calc) : null,
   };
+}
+
+/**
+ * Verdeling van de kill-tijd: per aantal ticks de kans dat het monster dan dood is (de eerste
+ * aanval valt op tick 1, zoals in de grafiek van de wiki). Leeg bij oneindig HP of zonder schade.
+ */
+export function killTimeDistribution(player: Player, encounter: Encounter): KillTimePoint[] {
+  if (INFINITE_HEALTH_MONSTERS.includes(encounter.monster.id)) return [];
+  const distribution = createCalc(player, encounter, false).getTtkDistribution();
+  return [...distribution.entries()]
+    .map(([ticks, probability]) => ({ ticks, probability }))
+    .sort((a, b) => a.ticks - b.ticks);
 }
 
 /** Aanvalsstijlen van een wapen (zonder wapen: de stijlen van Unarmed). */

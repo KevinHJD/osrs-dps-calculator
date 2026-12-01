@@ -17,6 +17,7 @@ export {
   equipmentTotals,
   hasInfiniteHp,
   hasToaPathLevel,
+  killTimeDistribution,
   monsterPhases,
   raidOf,
   scaledStats,
