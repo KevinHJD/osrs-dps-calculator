@@ -21,6 +21,7 @@ export function readGameData(): GameData {
     requirements: requirements.items,
     restricted: requirements.restricted,
     aliases: read('equipment_aliases.json') as Record<string, number>,
+    recipes: requirementsFileSchema.parse(read('recipes.json')).items,
     itemsById: new Map(equipment.map((item) => [item.id, item])),
     monstersByName,
   };
