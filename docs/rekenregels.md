@@ -226,8 +226,9 @@ en de basis-XP van spells zitten nog niet in de data.
 - **Unit tests** per formule (`src/engine/formulas.test.ts`) en voor de koppeling.
 - **Upgrade-advies** (`tests/golden/upgrades.test.ts`): het overslaan van items verandert het beste
   item per slot niet (vergeleken met alles uitproberen).
-- **Browsertests** (`tests/e2e/`, `npm run e2e`): de gebouwde app in Chromium op desktop, telefoon
-  en een smalle telefoon (360 px), inclusief een axe-controle op toegankelijkheid. Naast de
+- **Browsertests** (`tests/e2e/`, `npm run e2e`): de gebouwde app in Chromium op desktop en
+  telefoon, inclusief een axe-controle op toegankelijkheid; op een smalle telefoon (360 px) alleen de
+  tests waarbij de breedte uitmaakt (opmaak, meelopende balk, toegankelijkheid). Naast de
   hoofdroutes (`app.spec.ts`) zijn er tests voor links en opslag (`links.spec.ts`), invoervelden en
   zoeken (`inputs.spec.ts`) en de kaarten met uitkomst, bank, optimizer en ranglijst
   (`cards.spec.ts`).
