@@ -22,8 +22,8 @@ import {
   type Setup,
 } from '../../src/state/setup';
 import { readGameData } from '../helpers/gameData';
-import { buildEncounter, buildPlayer, equipment } from './build';
-import { WEBSITE_ANCHORS } from './scenarios';
+import { buildEncounter, buildPlayer, equipment, spells } from './build';
+import { SCENARIOS, WEBSITE_ANCHORS } from './scenarios';
 
 describe('ranglijst van ranged wapen- en ammo-combinaties', () => {
   const anchor = WEBSITE_ANCHORS[0]!;
@@ -134,10 +134,9 @@ describe('varianten van ranged wapens (ornament, kleur, Barrows)', () => {
   });
 });
 
-describe('ranglijst voor melee en magic', async () => {
-  const { rankCombos } = await import('../../src/engine');
-  const { SCENARIOS } = await import('./scenarios');
-  const { spells } = await import('./build');
+// Een volledige melee- of magic-ranglijst is duizenden berekeningen: ruim de tijd, ook op een drukke
+// machine.
+describe('ranglijst voor melee en magic', { timeout: 30_000 }, () => {
   const scenario = SCENARIOS.find((s) => s.name.startsWith('Abyssal whip'))!;
   const base = buildPlayer(scenario);
   const encounter = buildEncounter(scenario);

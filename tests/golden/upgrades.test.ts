@@ -31,7 +31,8 @@ function bruteForceBest(player: Player, s: GoldenScenario, slot: EquipmentSlot) 
   return best;
 }
 
-describe('upgrade-advies', () => {
+// Alles uitproberen ter controle is duizenden berekeningen: ruim de tijd, ook op een drukke machine.
+describe('upgrade-advies', { timeout: 30_000 }, () => {
   // Bewust een zwakke uitrusting, zodat er per slot iets te winnen is.
   const cases: [string, Partial<Record<EquipmentSlot, null>>, EquipmentSlot[]][] = [
     [
