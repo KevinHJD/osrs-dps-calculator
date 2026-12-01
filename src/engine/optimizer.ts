@@ -1,6 +1,13 @@
 import { calculate, weaponUsesAmmo } from './calculate';
 import { candidates, rankCombos, type RankingStyle } from './ranking';
-import type { CombatStyle, Encounter, EquipmentPiece, EquipmentSlot, Player } from './types';
+import type {
+  CombatStyle,
+  CombatType,
+  Encounter,
+  EquipmentPiece,
+  EquipmentSlot,
+  Player,
+} from './types';
 
 /** Slots die de optimizer per stuk langsloopt (wapen en ammo komen uit de ranglijst). */
 const GEAR_SLOTS: readonly EquipmentSlot[] = [
@@ -34,10 +41,17 @@ export interface OptimizeResult {
 const dpsOf = (player: Player, encounter: Encounter): number =>
   calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
 
+/** Vechtstijl bij een aanvalstype: ranged, magic, en anders melee. */
+const styleGroup = (type: CombatType | null): RankingStyle =>
+  type === 'ranged' || type === 'magic' ? type : 'melee';
+
 /**
  * Zoekt de uitrusting met de hoogste DPS uit de opgegeven items (bijv. je bank), voor één vechtstijl.
  * Eerst het beste wapen met ammo en stijl, daarna per slot het beste item, en dat herhaald tot er
- * niets meer verbetert. Alleen DPS telt; defence en prayer-bonus niet.
+ * niets meer verbetert. Alleen DPS telt; defence en prayer-bonus niet. Hoort het huidige wapen bij
+ * een andere vechtstijl, dan komt er altijd het beste wapen van de gevraagde stijl in, ook als dat
+ * (met de huidige prayers en potions) minder DPS geeft. Zit daar geen wapen voor in de items, dan
+ * verandert er niets en is `noWeaponForStyle` waar.
  */
 export function optimizeGear(
   base: Player,
@@ -52,12 +66,25 @@ export function optimizeGear(
   let player: Player = { ...base, equipment: { ...base.equipment } };
   let dps = dpsOf(player, encounter);
   const baseDps = dps;
+  let otherStyle = styleGroup(base.style.type) !== style;
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     let improved = false;
 
     const [bestWeapon] = rankCombos(player, encounter, usable, { style });
-    if (bestWeapon && bestWeapon.result.dps > dps + 1e-9) {
+    if (!bestWeapon && otherStyle) {
+      return {
+        player,
+        baseDps,
+        dps,
+        changes: [],
+        styleChange: null,
+        dartChange: null,
+        noWeaponForStyle: true,
+      };
+    }
+    if (bestWeapon && (otherStyle || bestWeapon.result.dps > dps + 1e-9)) {
+      otherStyle = false;
       const blowpipe = /blowpipe/i.test(bestWeapon.weapon.name);
       player = {
         ...player,

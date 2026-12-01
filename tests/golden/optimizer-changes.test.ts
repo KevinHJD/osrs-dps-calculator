@@ -42,6 +42,37 @@ describe('optimizer: stijl en dart als wijziging', () => {
     expect(result.dartChange).toBeNull();
   });
 
+  it('kiest het beste wapen van de gevraagde vechtstijl, ook als je huidige wapen meer DPS geeft', () => {
+    const setup = createDefaultSetup(data); // Rune crossbow + Ruby bolts (e), Rapid
+    const dagger = byName('Bronze dagger');
+    const result = optimizeGear(
+      resolvePlayer(setup, data),
+      resolveEncounter(setup, data),
+      [dagger],
+      'melee',
+    );
+    expect(result.player.equipment.weapon?.name).toBe('Bronze dagger');
+    expect(['stab', 'slash', 'crush']).toContain(result.player.style.type);
+    expect(result.styleChange?.to).toEqual(result.player.style);
+    expect(result.changes.map((change) => change.slot)).toContain('weapon');
+    expect(result.dps).toBeLessThan(result.baseDps);
+    expect(result.noWeaponForStyle).toBeUndefined();
+  });
+
+  it('meldt het als er geen wapen voor de vechtstijl is, en verandert dan niets', () => {
+    const setup = createDefaultSetup(data);
+    const player = resolvePlayer(setup, data);
+    const items = [byName('Abyssal whip'), byName('Rune crossbow'), byName('Ancestral hat')];
+    const result = optimizeGear(player, resolveEncounter(setup, data), items, 'magic');
+    expect(result.noWeaponForStyle).toBe(true);
+    expect(result.changes).toEqual([]);
+    expect(result.styleChange).toBeNull();
+    expect(result.dartChange).toBeNull();
+    expect(result.dps).toBe(result.baseDps);
+    expect(result.player.equipment).toEqual(player.equipment);
+    expect(result.player.style).toEqual(player.style);
+  });
+
   it('noemt een betere dart in de blowpipe', () => {
     const pipe = byName('Toxic blowpipe');
     const dragon = byName('Dragon dart');

@@ -104,9 +104,12 @@ opladen. Alles is optioneel: levels kun je zelf invullen, uit de hiscores halen 
 ## Beste setup uit je bank
 
 De optimizer (`optimizeGear`) zoekt voor één vechtstijl de uitrusting met de hoogste DPS uit je bank
-(en, als je dat aanvinkt, uit wat je zelf kunt maken). Eerst het beste wapen met ammo en stijl uit de
-ranglijst, daarna per slot het beste item, en dat herhaald tot er niets meer verbetert. Alleen items
-waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bonus niet.
+(en, als je dat aanvinkt, uit wat je zelf kunt maken). Eerst het beste wapen met ammo en stijl uit
+de ranglijst, daarna per slot het beste item, en dat herhaald tot er niets meer verbetert. Alleen
+items waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bonus niet. Heb
+je een wapen van een andere vechtstijl vast, dan komt er altijd het beste wapen van de gekozen stijl
+in, ook als dat met je huidige prayers en potions minder DPS geeft. Staat er in je bank geen wapen
+voor die stijl, dan verandert er niets en meldt de optimizer dat (`noWeaponForStyle`).
 
 ## Maak-eisen
 
