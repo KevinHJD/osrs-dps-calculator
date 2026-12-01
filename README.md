@@ -36,6 +36,7 @@ npm run dev
 | `npm test`                  | alle tests (Vitest)                                |
 | `npm run sync-data`         | data bijwerken vanuit de wiki-DPS-calculator       |
 | `npm run sync-requirements` | level-eisen en minigame-items uit de game-cache    |
+| `npm run sync-recipes`      | maak-eisen uit de recepten van de OSRS Wiki        |
 | `npm run vendor-engine`     | rekenkern van de wiki-calculator opnieuw overnemen |
 | `npm run golden:generate`   | verwachte waarden van de golden tests vastleggen   |
 
@@ -67,6 +68,12 @@ onderaan de pagina.
 `public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
 spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues); de
 ranglijst laat die standaard weg.
+
+## Betrouwbaarheid
+
+De rekenkern en de data staan op dezelfde commit als de OSRS Wiki DPS-calculator. De workflow
+**Controle wiki-calculator** kijkt elke maandag of de wiki is bijgewerkt en faalt (met instructies)
+als dat zo is. Bij elke wijziging draaien de tests van de wiki zelf mee, plus onze golden tests.
 
 ## Bronnen en licenties
 

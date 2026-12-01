@@ -378,3 +378,8 @@ export function rankCombos(
   invullen, uit de hiscores of niet opgeven; de bank importeren, afvinken of niet gebruiken.
   Volgende stappen: beste setup uit je bank, maak-eisen (recepten van de wiki), loadouts en
   deeplinks.
+- **Fase 5, deel 2 (1 december 2026):** beste setup uit je bank (optimizer in de worker), maak-eisen
+  uit de recepten van de OSRS Wiki (`npm run sync-recipes`, met filter "… of zelf kan maken"),
+  loadouts opslaan en vergelijken, deeplinks, en een wekelijkse controle of rekenkern en data nog
+  gelijk zijn aan de wiki-calculator. Voor de wiki-toegang heeft het project een eigen cloudomgeving
+  (`osrs-dps-calculator`) met oldschool.runescape.wiki als toegestane host.

@@ -94,6 +94,27 @@ JSON-bestand dat de app zelf exporteert. Herkennen gaat eerst op item-id (ook va
 opladen. Alles is optioneel: levels kun je zelf invullen, uit de hiscores halen of niet opgeven
 (dan rekent de app met 99), en de bank kun je importeren, zelf afvinken of niet gebruiken.
 
+## Beste setup uit je bank
+
+De optimizer (`optimizeGear`) zoekt voor één vechtstijl de uitrusting met de hoogste DPS uit je bank
+(en, als je dat aanvinkt, uit wat je zelf kunt maken). Eerst het beste wapen met ammo en stijl uit de
+ranglijst, daarna per slot het beste item, en dat herhaald tot er niets meer verbetert. Alleen items
+waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bonus niet.
+
+## Maak-eisen
+
+`npm run sync-recipes` haalt de recepten van de OSRS Wiki op (de gestructureerde tabel `recipe`) en
+bewaart per uitrustingsitem de makkelijkste manier om het te maken, bijvoorbeeld 78 Fletching voor de
+Toxic blowpipe en 49 Magic voor Ruby bolts (e). Recepten zonder skill-eis (vergiftigen, opladen) tellen
+niet mee. Een item telt als "zelf te maken" als je alle levels haalt; een skill waarvan het level
+onbekend is (zonder hiscores), telt als niet gehaald.
+
+## Loadouts en deeplinks
+
+Loadouts bewaren de speler-kant van een instelling (levels, gear, stijl, potion, prayer, spell) in de
+browser en worden vergeleken tegen het monster dat je nu hebt gekozen. Een deeplink zet de hele
+instelling gecomprimeerd in het #-deel van de URL; er gaat niets naar een server.
+
 ## Level-eisen
 
 De level-eisen komen uit de game-cache (`npm run sync-requirements`): per item maximaal zeven eisen
