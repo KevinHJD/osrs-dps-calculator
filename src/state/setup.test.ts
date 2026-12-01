@@ -51,3 +51,53 @@ describe('instelling van de calculator', () => {
     ).toBeGreaterThan(0);
   });
 });
+
+describe('fase 4: opgeslagen instellingen en stijlen', async () => {
+  const { migrateSetup, pickStyle } = await import('./setup');
+  const { combatStylesFor } = await import('../engine');
+
+  it('vult een instelling uit fase 3 aan met naam, overige levels, spell en effecten', () => {
+    const old = { ...createDefaultSetup(data) } as Partial<ReturnType<typeof createDefaultSetup>>;
+    delete old.username;
+    delete old.otherLevels;
+    delete old.spellName;
+    old.buffs = {
+      onSlayerTask: true,
+      kandarinDiary: false,
+      inWilderness: false,
+      chinchompaDistance: 4,
+    } as never;
+    const { setup } = migrateSetup({ setup: old }, 1);
+    expect(setup?.username).toBe('');
+    expect(setup?.otherLevels).toEqual({});
+    expect(setup?.spellName).toBeNull();
+    expect(setup?.buffs).toMatchObject({
+      onSlayerTask: true,
+      kandarinDiary: false,
+      chargeSpell: false,
+      soulreaperStacks: 5,
+    });
+  });
+
+  it('onderscheidt de twee "Spell"-stijlen van een staff op stance', () => {
+    const staff = findItemByName(data, "Slayer's staff")!;
+    const styles = combatStylesFor(staff);
+    expect(pickStyle(styles, 'Spell', 'Autocast')?.stance).toBe('Autocast');
+    expect(pickStyle(styles, 'Spell', 'Defensive Autocast')?.stance).toBe('Defensive Autocast');
+  });
+
+  it('neemt de gekozen spell alleen mee bij een spell-stijl', () => {
+    const staff = findItemByName(data, "Slayer's staff")!;
+    const setup = {
+      ...createDefaultSetup(data),
+      equipment: { weapon: staff.id },
+      spellName: 'Magic Dart',
+    };
+    expect(
+      resolvePlayer({ ...setup, styleName: 'Spell', stance: 'Autocast' }, data).spell?.name,
+    ).toBe('Magic Dart');
+    expect(
+      resolvePlayer({ ...setup, styleName: 'Bash', stance: 'Accurate' }, data).spell,
+    ).toBeNull();
+  });
+});
