@@ -160,6 +160,16 @@ test('hiscores: ook levels zonder rank (buiten de top 2 miljoen) worden ingevuld
   await expect(level('Attack')).toHaveValue('80');
 });
 
+test('"Uit mijn bank" zonder bank opent Mijn bank om te importeren', async ({ page }) => {
+  await open(page);
+  const bank = page.locator('#mijn-bank');
+  await expect(bank).not.toHaveAttribute('open', '');
+  await page.getByRole('button', { name: 'Uit mijn bank' }).click();
+  await expect(bank).toHaveAttribute('open', '');
+  await expect(page.locator('.optim [role="status"]')).toContainText('Importeer eerst je bank');
+  await expect(page.locator('#bank-text')).toBeFocused();
+});
+
 test('bank en loadouts staan dicht zolang je ze niet gebruikt', async ({ page }) => {
   await open(page);
   await expect(page.locator('details.bank')).not.toHaveAttribute('open', '');

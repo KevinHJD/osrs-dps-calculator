@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import {
+  dartFitsBlowpipe,
   EQUIPMENT_SLOTS,
   equipmentTotals,
+  isBlowpipe,
   type Encounter,
   type EquipmentPiece,
   type EquipmentSlot,
@@ -44,8 +46,6 @@ const PRESETS: { label: string; items: Partial<Record<EquipmentSlot, string>> }[
     },
   },
 ];
-
-const isBlowpipe = (item: EquipmentPiece | null) => item !== null && /blowpipe/i.test(item.name);
 
 /** Zet een item in een slot, met de regels van de game (tweehandig wapen = geen schild). */
 function equip(
@@ -277,11 +277,13 @@ export function GearPanel({ player, encounter }: { player: Player; encounter: En
             value={player.blowpipeDartId ?? ''}
             onChange={(e) => updateSetup((s) => ({ ...s, dartId: Number(e.target.value) }))}
           >
-            {darts.map((dart) => (
-              <option key={dart.id} value={dart.id}>
-                {dart.name} (+{dart.bonuses.ranged_str})
-              </option>
-            ))}
+            {darts
+              .filter((dart) => dartFitsBlowpipe(weapon, dart))
+              .map((dart) => (
+                <option key={dart.id} value={dart.id}>
+                  {dart.name} (+{dart.bonuses.ranged_str})
+                </option>
+              ))}
           </select>
         </label>
       )}

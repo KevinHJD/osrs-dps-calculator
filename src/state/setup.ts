@@ -6,6 +6,7 @@ import {
   createEncounter,
   createSkills,
   EQUIPMENT_SLOTS,
+  fittingDartId,
   monsterPhases,
   type CombatStyle,
   type EquipmentPiece,
@@ -166,7 +167,8 @@ export function resolvePlayer(setup: Setup, data: GameData): Player {
     player.equipment[slot] = id === undefined ? null : (data.itemsById.get(id) ?? null);
   }
   if (player.equipment.weapon?.isTwoHanded) player.equipment.shield = null;
-  player.blowpipeDartId = setup.dartId;
+  // Past de gekozen dart niet in deze blowpipe, dan de sterkste die wel past.
+  player.blowpipeDartId = fittingDartId(player.equipment.weapon, setup.dartId, data.equipment);
   player.buffs = { ...player.buffs, ...setup.buffs };
   player.style =
     pickStyle(combatStylesFor(player.equipment.weapon), setup.styleName, setup.stance) ??
