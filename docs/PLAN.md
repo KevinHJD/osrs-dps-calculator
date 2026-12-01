@@ -394,14 +394,16 @@ export function rankCombos(
   controle meldt wel wanneer de wiki is bijgewerkt.
 - **Na fase 6 (1 december 2026):** de weergave "In het spel" (eerst "Spelclient") heeft een
   inventaris van 28 vakjes: klik op een item om het aan te trekken (wat je droeg, gaat terug naar dat
-  vakje; tweehandig wapen en schild volgen de regels van de game) en klik bij Uitrusting op gedragen
-  gear om het uit te doen. Items zoek je erbij of zet je erin met "Beste items erin" (het
-  upgrade-advies, uit je bank als die er is). Alles in onze eigen tekenstijl; alleen de
-  item-plaatjes komen van de wiki. De weergaves verschillen nu ook in een smaller venster (601–900
-  pixels); daaronder is alles één kolom, met een tip bij de keuze.
+  vakje; tweehandig wapen en schild volgen de regels van de game). Gedragen gear uitdoen door er bij
+  Uitrusting op te klikken kon tot "Eén opmaak" (zie hieronder). Items zoek je erbij of zet je erin
+  met "Beste items erin" (het upgrade-advies, uit je bank als die er is). Alles in onze eigen
+  tekenstijl; alleen de item-plaatjes komen van de wiki. De weergaves verschillen nu ook in een
+  smaller venster (601–900 pixels); daaronder is alles één kolom, met een tip bij de keuze.
 - **Eén opmaak (1 december 2026):** op verzoek gekozen voor de overzichtelijkste opmaak met zo min
   mogelijk klikken: Standaard (links de invoer, rechts de uitkomst; op de telefoon één kolom). De
   keuzeknop, Horizontaal, Verticaal en de tabbladen van "In het spel" zijn weg; de inventaris staat
-  dichtgeklapt bij Uitrusting. Minder klikken: de ranglijst volgt de vechtstijl van je wapen,
-  "Alleen wat ik kan dragen" staat standaard aan, en Mijn bank en Loadouts zijn dichtgeklapt zolang
-  je ze niet gebruikt. De uitkomstbalk loopt bij scrollen mee.
+  dichtgeklapt bij Uitrusting. Gear uitdoen naar de inventaris is ook weg: een klik op een gedragen
+  item bij Uitrusting opent de itemkiezer, en "Leegmaken" doet het uit (het gaat niet naar de
+  inventaris). Minder klikken: de ranglijst volgt de vechtstijl van je wapen, "Alleen wat ik kan
+  dragen" staat standaard aan, en Mijn bank en Loadouts zijn dichtgeklapt zolang je ze niet
+  gebruikt. De uitkomstbalk loopt bij scrollen mee.
