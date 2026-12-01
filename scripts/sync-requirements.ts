@@ -7,8 +7,9 @@
  * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo). Bij
  * gemaakte items staat in dezelfde params soms het level om ze te maken; dat laat het script weg
  * (zie MAKE_LEVEL_SKILLS). Geeft de cache een item geen eis, dan vult het script die aan uit een
- * kleine lijst die met de hand op de OSRS Wiki is nagekeken (MANUAL_REQUIREMENTS: battlestaves,
- * mystic staves en ongeladen varianten).
+ * lijst die met de hand op de OSRS Wiki is nagekeken (MANUAL_REQUIREMENTS: battlestaves, mystic
+ * staves, ongeladen varianten en een selectie veelgebruikte items); de wiki heeft deze eisen niet
+ * als gestructureerde data.
  * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
  * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
  * bestaat (categorieën op de OSRS Wiki).
@@ -262,13 +263,42 @@ const CRYSTAL_ARMOUR: Requirements = [
   ['def', 70],
   ['agility', 50],
 ];
+const ENHANCED_ANCIENT_SCEPTRE: Requirements = [
+  ['magic', 75],
+  ['str', 60],
+  ['atk', 50],
+];
+const IBANS_STAFF: Requirements = [
+  ['magic', 50],
+  ['atk', 50],
+];
+const MYSTIC_ARMOUR: Requirements = [
+  ['magic', 40],
+  ['def', 20],
+];
+const BLESSED_DHIDE_BODY: Requirements = [
+  ['ranged', 70],
+  ['def', 40],
+];
+const GRANITE_ARMOUR: Requirements = [
+  ['def', 50],
+  ['str', 50],
+];
+/** Salamanders: hetzelfde level in Attack, Ranged en Magic. */
+const salamander = (level: number): Requirements => [
+  ['atk', level],
+  ['ranged', level],
+  ['magic', level],
+];
 
 /**
  * Draag-eisen die niet in de cache staan, met de hand aangevuld. Bron: de pagina van elk item op de
  * OSRS Wiki (https://oldschool.runescape.wiki/w/<naam>; de eis staat in de eerste alinea, bijv.
  * "requiring 30 Attack and 30 Magic to wield"), nagekeken op 1 december 2026. Alleen voor items
  * waaraan de cache geen eis geeft (withManualRequirements); geeft de cache er na een sync wel een,
- * dan wint de cache en meldt het script dat de regel hier weg kan.
+ * dan wint de cache en meldt het script dat de regel hier weg kan. De wiki heeft deze eisen niet
+ * als gestructureerde data (geen veld in een Bucket of infobox), dus een tweede automatische bron
+ * is er niet; alleen skill-eisen, geen quest- of diary-eisen.
  *
  * Ornament- en kleurvarianten (Lava battlestaff (or), Mystic steam staff (or), Holy Scythe of Vitur
  * (uncharged), Crystal body (Hefin) (inactive) …) staan er niet in: die krijgen in de app via
@@ -322,6 +352,95 @@ export const MANUAL_REQUIREMENTS: Readonly<Record<number, Requirements>> = {
   23973: CRYSTAL_ARMOUR, // Crystal helm (inactive) (23971)
   23977: CRYSTAL_ARMOUR, // Crystal body (inactive) (23975)
   23981: CRYSTAL_ARMOUR, // Crystal legs (inactive) (23979)
+  // Items waarvoor de cache ook in de gewone versie geen eis heeft. Een selectie: veelgebruikte
+  // items met de hoogste bonussen; wat nog ontbreekt staat in docs/rekenregels.md (Level-eisen).
+  // Magic.
+  27624: [
+    ['magic', 70],
+    ['str', 60],
+    ['atk', 50],
+  ], // Ancient sceptre
+  28260: ENHANCED_ANCIENT_SCEPTRE, // Blood ancient sceptre
+  28262: ENHANCED_ANCIENT_SCEPTRE, // Ice ancient sceptre
+  28264: ENHANCED_ANCIENT_SCEPTRE, // Smoke ancient sceptre
+  28266: ENHANCED_ANCIENT_SCEPTRE, // Shadow ancient sceptre
+  1409: IBANS_STAFF, // Iban's staff
+  12658: IBANS_STAFF, // Iban's staff (u)
+  4095: MYSTIC_ARMOUR, // Mystic gloves
+  4097: MYSTIC_ARMOUR, // Mystic boots
+  // Melee.
+  23987: [
+    ['atk', 70],
+    ['str', 35],
+    ['agility', 50],
+  ], // Crystal halberd (active)
+  3204: [
+    ['atk', 60],
+    ['str', 30],
+  ], // Dragon halberd
+  1377: [['atk', 60]], // Dragon battleaxe
+  23528: [['atk', 65]], // Sarachnis cudgel
+  1303: [['atk', 40]], // Rune longsword
+  1347: [['str', 40]], // Rune warhammer (Strength, geen Attack)
+  1373: [['atk', 40]], // Rune battleaxe
+  3202: [
+    ['atk', 40],
+    ['str', 20],
+  ], // Rune halberd
+  1432: [['atk', 40]], // Rune mace
+  3101: [['atk', 40]], // Rune claws
+  1213: [['atk', 40]], // Rune dagger
+  1229: [['atk', 40]], // Rune dagger (p)
+  5678: [['atk', 40]], // Rune dagger (p+)
+  5696: [['atk', 40]], // Rune dagger (p++)
+  1247: [['atk', 40]], // Rune spear
+  1261: [['atk', 40]], // Rune spear (p)
+  5714: [['atk', 40]], // Rune spear (p+)
+  5728: [['atk', 40]], // Rune spear (p++)
+  3175: [['atk', 40]], // Rune spear (kp)
+  // Vergiftigde versies; de onvergiftigde versie heeft de eis wel in de cache.
+  1231: [['atk', 60]], // Dragon dagger (p)
+  5680: [['atk', 60]], // Dragon dagger (p+)
+  1263: [['atk', 60]], // Dragon spear (p)
+  5716: [['atk', 60]], // Dragon spear (p+)
+  5730: [['atk', 60]], // Dragon spear (p++)
+  3176: [['atk', 60]], // Dragon spear (kp)
+  22743: [['atk', 60]], // Dragon hasta (kp)
+  13267: [['atk', 70]], // Abyssal dagger (p)
+  13269: [['atk', 70]], // Abyssal dagger (p+)
+  13271: [['atk', 70]], // Abyssal dagger (p++)
+  27863: [['atk', 70]], // Abyssal dagger (bh)(p)
+  27865: [['atk', 70]], // Abyssal dagger (bh)(p+)
+  27867: [['atk', 70]], // Abyssal dagger (bh)(p++)
+  // Bounty Hunter (bh), geactiveerd (alleen te gebruiken in PvP-gebieden zoals Daimon's Crater).
+  27920: [
+    ['magic', 75],
+    ['atk', 30],
+  ], // Zuriel's staff (bh)
+  27900: [['atk', 75]], // Vesta's spear (bh)
+  27904: [['atk', 75]], // Vesta's longsword (bh)
+  27908: [['str', 75]], // Statius's warhammer (bh)
+  // Salamanders.
+  10149: salamander(30), // Swamp lizard
+  10146: salamander(50), // Orange salamander
+  10147: salamander(60), // Red salamander
+  10148: salamander(70), // Black salamander
+  28834: salamander(80), // Tecu salamander
+  // Armour.
+  23991: CRYSTAL_ARMOUR, // Crystal shield (active): 70 Defence en 50 Agility
+  23993: CRYSTAL_ARMOUR, // Crystal shield (inactive)
+  12508: BLESSED_DHIDE_BODY, // Armadyl d'hide body (de Ancient d'hide body staat in de cache)
+  12500: BLESSED_DHIDE_BODY, // Bandos d'hide body
+  10378: BLESSED_DHIDE_BODY, // Guthix d'hide body
+  10386: BLESSED_DHIDE_BODY, // Saradomin d'hide body
+  10370: BLESSED_DHIDE_BODY, // Zamorak d'hide body
+  10564: GRANITE_ARMOUR, // Granite body
+  21643: GRANITE_ARMOUR, // Granite boots
+  11864: [['def', 10]], // Slayer helmet (de kleuren via het basisitem)
+  1157: [['def', 5]], // Steel full helm
+  1165: [['def', 10]], // Black full helm
+  1159: [['def', 20]], // Mithril full helm
+  1161: [['def', 30]], // Adamant full helm
 };
 
 /** De eisen uit de cache, of als de cache het item geen eis geeft die uit MANUAL_REQUIREMENTS. */

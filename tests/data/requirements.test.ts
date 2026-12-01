@@ -156,6 +156,97 @@ describe('eisen die de cache mist, met de hand aangevuld (MANUAL_REQUIREMENTS)',
     ]);
   });
 
+  it('veelgebruikte items die de cache ook in de gewone versie zonder eis laat', () => {
+    const req = (id: number) => combinedRequirements([id], file.items);
+    expect(of(27624)).toEqual([
+      ['magic', 70],
+      ['str', 60],
+      ['atk', 50],
+    ]); // Ancient sceptre
+    expect(of(28260)).toEqual([
+      ['magic', 75],
+      ['str', 60],
+      ['atk', 50],
+    ]); // Blood ancient sceptre
+    expect(req(28473)).toEqual(req(28260)); // Blood ancient sceptre (l), via het basisitem
+    expect(of(3204)).toEqual([
+      ['atk', 60],
+      ['str', 30],
+    ]); // Dragon halberd
+    expect(req(28049)).toEqual(req(3204)); // Dragon halberd (cr)
+    expect(of(23987)).toEqual([
+      ['atk', 70],
+      ['str', 35],
+      ['agility', 50],
+    ]); // Crystal halberd
+    expect(of(23528)).toEqual([['atk', 65]]); // Sarachnis cudgel
+    expect(of(1347)).toEqual([['str', 40]]); // Rune warhammer: Strength, geen Attack
+    expect(of(1303)).toEqual([['atk', 40]]); // Rune longsword
+    expect(of(10148)).toEqual([
+      ['atk', 70],
+      ['ranged', 70],
+      ['magic', 70],
+    ]); // Black salamander
+    expect(of(27920)).toEqual([
+      ['magic', 75],
+      ['atk', 30],
+    ]); // Zuriel's staff (bh)
+    expect(of(1409)).toEqual([
+      ['magic', 50],
+      ['atk', 50],
+    ]); // Iban's staff
+    expect(of(1161)).toEqual([['def', 30]]); // Adamant full helm
+    expect(req(2613)).toEqual([{ skill: 'def', level: 30 }]); // Adamant full helm (g)
+    expect(of(11864)).toEqual([['def', 10]]); // Slayer helmet
+    expect(req(21264)).toEqual([{ skill: 'def', level: 10 }]); // Purple slayer helmet
+    expect(of(4095)).toEqual([
+      ['magic', 40],
+      ['def', 20],
+    ]); // Mystic gloves, net als de Mystic hat uit de cache
+    expect(of(4089)).toEqual(of(4095)); // Mystic hat
+    expect(req(4105)).toEqual(req(4095)); // Mystic gloves (dark)
+  });
+
+  it('vergiftigde en verwante versies: dezelfde eis als de versie uit de cache', () => {
+    const pairs: [manual: number, fromCache: number][] = [
+      [1231, 1215], // Dragon dagger (p)
+      [5680, 1215], // Dragon dagger (p+)
+      [1263, 1249], // Dragon spear (p)
+      [3176, 1249], // Dragon spear (kp)
+      [22743, 22731], // Dragon hasta (kp)
+      [13267, 13265], // Abyssal dagger (p)
+      [13271, 13265], // Abyssal dagger (p++)
+      [27863, 27861], // Abyssal dagger (bh)(p)
+      [23991, 24127], // Crystal shield (active) = Crystal shield (new)
+      [23993, 24127], // Crystal shield (inactive)
+      [12508, 12492], // Armadyl d'hide body = Ancient d'hide body
+      [10370, 12492], // Zamorak d'hide body
+    ];
+    for (const [manual, fromCache] of pairs) {
+      expect(MANUAL_REQUIREMENTS[fromCache]).toBeUndefined();
+      expect(of(fromCache)).toBeDefined();
+      expect([manual, of(manual)]).toEqual([manual, of(fromCache)]);
+    }
+  });
+
+  it('items zonder draag-eis in de game blijven zonder eis', () => {
+    for (const id of [
+      6570, // Fire cape
+      1712, // Amulet of glory(4)
+      1725, // Amulet of strength
+      6737, // Berserker ring
+      2572, // Ring of wealth
+      1155, // Bronze full helm
+      1153, // Iron full helm
+      1387, // Staff of fire
+      3105, // Climbing boots
+      1061, // Leather boots
+    ]) {
+      expect(MANUAL_REQUIREMENTS[id]).toBeUndefined();
+      expect([id, combinedRequirements([id], file.items)]).toEqual([id, []]);
+    }
+  });
+
   it('geen eis voor de lege Camphor-, Ironwood- en Rosewood-blowpipe: die kun je niet dragen', () => {
     for (const id of [31577, 31581, 31585]) {
       expect(MANUAL_REQUIREMENTS[id]).toBeUndefined();
