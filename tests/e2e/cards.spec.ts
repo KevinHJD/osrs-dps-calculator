@@ -512,3 +512,33 @@ test.describe('ranglijst', () => {
     await expect(row.locator('.nm')).not.toContainText('niet in je bank');
   });
 });
+
+test.describe('verdeling van de kill-tijd', () => {
+  const corp = {
+    monster: { name: 'Corporeal Beast', version: '' },
+    equipment: { ammo: ID.runiteBolts },
+  };
+
+  test('verzint geen tijden voorbij de grens van de rekenkern', async ({ page }) => {
+    await openWith(page, corp);
+    const summary = page.locator('.ttk-sum');
+    await expect(summary).toContainText('Verder dan 49:58 (1.000 aanvallen)', { timeout: 20_000 });
+    await expect(summary).toContainText('vrijwel geen kill klaar');
+    await expect(summary).not.toContainText('De helft');
+    await expect(page.getByRole('slider', { name: /Kans dat het monster dood is/ })).toHaveCount(0);
+  });
+
+  test('toont alleen de delen die binnen de grens vallen', async ({ page }) => {
+    await openWith(page, { ...corp, skills: { ranged: 85 } });
+    const summary = page.locator('.ttk-sum');
+    await expect(summary).toContainText(/tot dan is \d+,\d{2}% van je kills klaar/, {
+      timeout: 20_000,
+    });
+    await expect(summary).toContainText('De helft van je kills duurt hooguit');
+    await expect(summary).not.toContainText('9 van de 10');
+    const chart = page.getByRole('slider', { name: /Kans dat het monster dood is/ });
+    await expect(chart.locator('text.label')).toHaveText([/^50% binnen /]);
+    await page.locator('.ttk-table summary').click();
+    await expect(page.locator('.ttk-table tbody th')).toHaveText(['10%', '25%', '50%']);
+  });
+});

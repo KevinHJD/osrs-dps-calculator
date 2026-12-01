@@ -16,6 +16,11 @@ const HEIGHT = 210;
 const MARGIN = { top: 14, right: 18, bottom: 32, left: 46 };
 /** Stappen voor de tijd-as in seconden: altijd ronde tijden. */
 const STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200];
+/**
+ * De rekenkern stopt als er minder dan 0,01% kans over is, of na 1.000 aanvallen. Komt de
+ * verdeling niet tot deze kans, dan is ze bij 1.000 aanvallen afgekapt.
+ */
+const COMPLETE = 1 - 1e-4;
 
 interface Point {
   ticks: number;
@@ -42,9 +47,12 @@ function cumulate(points: readonly KillTimePoint[]): Point[] {
   return out;
 }
 
-/** Eerste punt waarop de kans om klaar te zijn minstens `fraction` is. */
+/**
+ * Eerste punt waarop de kans om klaar te zijn minstens `fraction` is; undefined als de verdeling
+ * die kans niet haalt (afgekapt na 1.000 aanvallen). Dan is die tijd onbekend: langer dan het eind.
+ */
 const percentile = (points: readonly Point[], fraction: number): Point | undefined =>
-  points.find((point) => point.cumulative >= fraction - 1e-12) ?? points.at(-1);
+  points.find((point) => point.cumulative >= fraction - 1e-12);
 
 /** Ronde streepjes op de tijd-as, ongeveer `count` stuks. */
 function timeTicks(maxSeconds: number, count: number): number[] {
@@ -81,6 +89,17 @@ function KillTimeContent({ player, encounter }: { player: Player; encounter: Enc
   const p90 = percentile(points, 0.9);
   const p10 = percentile(points, 0.1);
   const firstHit = points[0]?.ticks === 1 ? points[0].probability : 0;
+  // Het laatste punt als de rekenkern daar stopte terwijl nog niet alle kills klaar waren.
+  const last = points.at(-1);
+  const cutOff = last && last.cumulative < COMPLETE ? last : undefined;
+  const rows = PERCENTILES.flatMap((fraction) => {
+    const point = percentile(points, fraction);
+    return point ? [{ fraction, point }] : [];
+  });
+  const marks = [
+    { fraction: 0.5, point: median },
+    { fraction: 0.9, point: p90 },
+  ].filter((mark): mark is Mark => mark.point !== undefined);
 
   return (
     <section className="card ttk" aria-label="Verdeling van de kill-tijd">
@@ -91,50 +110,73 @@ function KillTimeContent({ player, encounter }: { player: Player; encounter: Enc
       {points.length === 0 && state.status === 'busy' && (
         <p className="info busy ttk-wait">Bezig met rekenen…</p>
       )}
-      {median && p90 && p10 && (
+      {points.length > 0 && (
         <>
           <p className="ttk-sum">
-            De helft van je kills duurt hooguit <b>{formatClock(median.seconds)}</b>; 9 van de 10
-            zijn binnen <b>{formatClock(p90.seconds)}</b> klaar en de snelste 10% binnen{' '}
-            <b>{formatClock(p10.seconds)}</b>.
+            {median && p90 && p10 ? (
+              <>
+                De helft van je kills duurt hooguit <b>{formatClock(median.seconds)}</b>; 9 van de
+                10 zijn binnen <b>{formatClock(p90.seconds)}</b> klaar en de snelste 10% binnen{' '}
+                <b>{formatClock(p10.seconds)}</b>.
+              </>
+            ) : median && p10 ? (
+              <>
+                De helft van je kills duurt hooguit <b>{formatClock(median.seconds)}</b> en de
+                snelste 10% is binnen <b>{formatClock(p10.seconds)}</b> klaar.
+              </>
+            ) : (
+              p10 && (
+                <>
+                  De snelste 10% van je kills is binnen <b>{formatClock(p10.seconds)}</b> klaar.
+                </>
+              )
+            )}
+            {cutOff && (
+              <>
+                {' '}
+                Verder dan <b>{formatClock(cutOff.seconds)}</b> (1.000 aanvallen) rekent de
+                wiki-rekenkern niet; tot dan is{' '}
+                {cutOff.cumulative >= 0.00005 ? (
+                  <>
+                    <b>{formatPercent(cutOff.cumulative)}</b> van je kills klaar.
+                  </>
+                ) : (
+                  'vrijwel geen kill klaar.'
+                )}
+              </>
+            )}
             {firstHit >= 0.005 &&
               ` Kans op een kill met je eerste aanval: ${formatPercent(firstHit)}.`}
           </p>
-          <div className={state.status === 'busy' ? 'ttk-chart stale' : 'ttk-chart'}>
-            <Chart
-              points={points}
-              marks={[
-                { fraction: 0.5, point: median },
-                { fraction: 0.9, point: p90 },
-              ]}
-            />
-          </div>
-          <details className="ttk-table">
-            <summary>Als tabel</summary>
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Deel van de kills</th>
-                  <th scope="col">Klaar binnen</th>
-                  <th scope="col">Ticks</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PERCENTILES.map((fraction) => {
-                  const point = percentile(points, fraction);
-                  return (
-                    point && (
+          {/* Komt minder dan 10% van de kills binnen de berekende tijd, dan valt er niets te tonen. */}
+          {p10 && (
+            <>
+              <div className={state.status === 'busy' ? 'ttk-chart stale' : 'ttk-chart'}>
+                <Chart points={points} marks={marks} />
+              </div>
+              <details className="ttk-table">
+                <summary>Als tabel</summary>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Deel van de kills</th>
+                      <th scope="col">Klaar binnen</th>
+                      <th scope="col">Ticks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map(({ fraction, point }) => (
                       <tr key={fraction}>
                         <th scope="row">{percentLabel(fraction)}</th>
                         <td>{formatClock(point.seconds)}</td>
                         <td>{formatInteger(point.ticks)}</td>
                       </tr>
-                    )
-                  );
-                })}
-              </tbody>
-            </table>
-          </details>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            </>
+          )}
           <p className="info">
             Gerekend vanaf je eerste aanval, met overkill en alle effecten van de wiki-rekenkern.
             Ticks van 0,6 seconde.

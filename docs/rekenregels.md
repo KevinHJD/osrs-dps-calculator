@@ -160,7 +160,13 @@ aanvalssnelheid. De grafiek gebruikt `getTtkDistribution`: per tick de kans dat 
 dood is, met de eerste aanval op tick 1 (zoals de grafiek van de wiki). Zonder effecten die van de
 HP van het monster afhangen, is het gemiddelde van de verdeling daarom (aanvalssnelheid − 1) ticks
 lager dan de kill-tijd. Bij zulke effecten (ruby bolts (e), Vardorvis …) rekent de verdeling per
-HP-waarde opnieuw en is ze nauwkeuriger. De berekening stopt als er minder dan 0,01% kans over is.
+HP-waarde opnieuw en is ze nauwkeuriger. De berekening stopt als er minder dan 0,01% kans over is,
+of na 1.000 aanvallen (`TTK_DIST_MAX_ITER_ROUNDS`). Bij een lange kill is de verdeling daar
+afgekapt: met een Rune crossbow en Runite bolts tegen de Corporeal Beast duurt een kill gemiddeld
+1:15:08, maar de verdeling stopt bij 49:58, en dan is vrijwel geen kill klaar. De app noemt alleen
+de delen die binnen die grens vallen (de snelste 10%, de helft, 9 van de 10 …) en zegt tot welke
+tijd de rekenkern rekent en welk deel van de kills dan klaar is. Komt minder dan 10% van de kills
+binnen de grens, dan vervallen de grafiek en de tabel.
 
 ## Upgrade-advies
 
