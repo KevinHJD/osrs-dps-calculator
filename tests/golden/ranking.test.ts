@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rankCombos, rankRangedCombos } from '../../src/engine';
+import { defaultSpells } from '../../src/engine/ranking';
 import { buildEncounter, buildPlayer, equipment } from './build';
 import { SCENARIOS, WEBSITE_ANCHORS } from './scenarios';
 
@@ -47,19 +48,42 @@ describe('ranglijst voor melee en magic', async () => {
     expect(['stab', 'slash', 'crush']).toContain(whip.style.type);
   });
 
-  it('magic: powered staves altijd, gewone staves alleen met een gekozen spell', () => {
+  it('magic: powered staves altijd, gewone staves zonder gekozen spell met de sterkste standaard-spells', () => {
     const without = rankCombos(base, encounter, equipment, { style: 'magic' });
     expect(without.some((r) => r.weapon.name === 'Sanguinesti staff')).toBe(true);
-    expect(without.some((r) => r.style.stance === 'Autocast')).toBe(false);
-    const withSpell = rankCombos(
-      { ...base, spell: spells.find((s) => s.name === 'Fire Surge')! },
-      encounter,
-      equipment,
-      {
-        style: 'magic',
-      },
-    );
-    expect(withSpell.some((r) => r.style.stance === 'Autocast')).toBe(true);
+    const autocast = without.filter((r) => r.style.stance === 'Autocast');
+    expect(autocast.length).toBeGreaterThan(0);
+    // Met 99 Magic: per element de surge-spell.
+    const defaults = defaultSpells(base.skills.magic).map((s) => s.name);
+    expect([...defaults].sort()).toEqual([
+      'Earth Surge',
+      'Fire Surge',
+      'Water Surge',
+      'Wind Surge',
+    ]);
+    for (const row of autocast) expect(defaults).toContain(row.spell?.name);
+    // Powered staves hebben een ingebouwde spell, dus geen gekozen spell in de regel.
+    expect(without.find((r) => r.weapon.name === 'Sanguinesti staff')!.spell).toBeNull();
+  });
+
+  it('magic: met een gekozen spell rekent autocast alleen met die spell', () => {
+    const fireSurge = spells.find((s) => s.name === 'Fire Surge')!;
+    const withSpell = rankCombos({ ...base, spell: fireSurge }, encounter, equipment, {
+      style: 'magic',
+    });
+    const autocast = withSpell.filter((r) => r.style.stance === 'Autocast');
+    expect(autocast.length).toBeGreaterThan(0);
+    for (const row of autocast) expect(row.spell?.name).toBe('Fire Surge');
+  });
+
+  it('magic: standaard-spells passen bij het Magic-level', () => {
+    expect(defaultSpells(1).map((s) => s.name)).toEqual(['Wind Strike']);
+    expect([...defaultSpells(60).map((s) => s.name)].sort()).toEqual([
+      'Earth Blast',
+      'Fire Blast',
+      'Water Blast',
+      'Wind Blast',
+    ]);
   });
 });
 

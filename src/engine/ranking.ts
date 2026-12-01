@@ -6,9 +6,11 @@ import type {
   EquipmentPiece,
   Player,
   RankingRow,
+  Spell,
   WeaponCategory,
 } from './types';
 import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki/lib/Equipment';
+import { spellsData } from './wiki/shims/data';
 
 export type RankingStyle = 'ranged' | 'melee' | 'magic';
 
@@ -88,8 +90,39 @@ function withWeapon(base: Player, weapon: EquipmentPiece, style: CombatStyle): P
   };
 }
 
-/** Ranged: elk wapen met alle ammo die het kan gebruiken (blowpipes met alle darts). */
-function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
+/** De stijl met de hoogste DPS (bij gelijke DPS de eerste, zoals in het combat-tabblad). */
+function bestStyle(
+  styles: readonly CombatStyle[],
+  playerFor: (style: CombatStyle) => Player,
+  encounter: Encounter,
+): CombatStyle | null {
+  let best: CombatStyle | null = null;
+  let bestDps = -1;
+  for (const style of styles) {
+    let dps: number;
+    try {
+      dps = calculate(playerFor(style), encounter, {
+        killTime: false,
+        steps: false,
+        special: false,
+      }).dps;
+    } catch {
+      dps = 0;
+    }
+    if (best === null || dps > bestDps + 1e-9) {
+      best = style;
+      bestDps = dps;
+    }
+  }
+  return best;
+}
+
+/**
+ * Ranged: elk wapen met alle ammo die het kan gebruiken (blowpipes met alle darts), in de beste
+ * ranged-stijl van dat wapen. Die stijl bepalen we één keer per wapen met de sterkste munitie; de
+ * keuze tussen bijv. Rapid en Accurate hangt niet af van welke pijl je gebruikt.
+ */
+function rangedAttempts(base: Player, usable: EquipmentPiece[], encounter: Encounter): Attempt[] {
   const ammo = usable.filter((item) => item.slot === 'ammo');
   const darts = usable.filter(
     (item) => item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name),
@@ -99,8 +132,7 @@ function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
     if (weapon.slot !== 'weapon' || !RANGED_CATEGORIES.includes(weapon.category as WeaponCategory))
       continue;
     const styles = combatStylesFor(weapon).filter((s) => s.type === 'ranged');
-    const style = styles.find((s) => s.stance === base.style.stance) ?? styles[0];
-    if (!style) continue;
+    if (styles.length === 0) continue;
     const blowpipe = isBlowpipe(weapon);
     const validAmmo = ammo.filter(
       (item) => ammoApplicability(weapon.id, item.id) === AmmoApplicability.INCLUDED,
@@ -110,6 +142,22 @@ function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
       : validAmmo.length > 0
         ? validAmmo
         : [null];
+    const probe = choices.reduce<EquipmentPiece | null>(
+      (best, item) =>
+        item && (!best || item.bonuses.ranged_str > best.bonuses.ranged_str) ? item : best,
+      choices[0] ?? null,
+    );
+    const style = bestStyle(
+      styles,
+      (candidate) => {
+        const player = withWeapon(base, weapon, candidate);
+        if (!blowpipe && probe) player.equipment = { ...player.equipment, ammo: probe };
+        player.blowpipeDartId = blowpipe ? (probe?.id ?? null) : base.blowpipeDartId;
+        return player;
+      },
+      encounter,
+    );
+    if (!style) continue;
     for (const option of choices) {
       const player = withWeapon(base, weapon, style);
       if (!blowpipe && option) player.equipment = { ...player.equipment, ammo: option };
@@ -134,21 +182,66 @@ function meleeAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
   return attempts;
 }
 
+/** Standaard elementaire spells met hun Magic-level (OSRS Wiki). */
+const ELEMENTAL_SPELLS: readonly (readonly [name: string, level: number])[] = [
+  ['Wind Strike', 1],
+  ['Water Strike', 5],
+  ['Earth Strike', 9],
+  ['Fire Strike', 13],
+  ['Wind Bolt', 17],
+  ['Water Bolt', 23],
+  ['Earth Bolt', 29],
+  ['Fire Bolt', 35],
+  ['Wind Blast', 41],
+  ['Water Blast', 47],
+  ['Earth Blast', 53],
+  ['Fire Blast', 59],
+  ['Wind Wave', 62],
+  ['Water Wave', 65],
+  ['Earth Wave', 70],
+  ['Fire Wave', 75],
+  ['Wind Surge', 81],
+  ['Water Surge', 85],
+  ['Earth Surge', 90],
+  ['Fire Surge', 95],
+];
+
+/**
+ * Zonder gekozen spell: per element de sterkste standaard-spell die je met je Magic-level kunt
+ * casten (een monster kan zwak zijn tegen één element).
+ */
+export function defaultSpells(magicLevel: number): Spell[] {
+  const best = new Map<string, string>();
+  for (const [name, level] of ELEMENTAL_SPELLS) {
+    if (level <= magicLevel) best.set(name.split(' ')[0] ?? name, name);
+  }
+  const names = new Set(best.values());
+  return (spellsData as unknown as Spell[]).filter((spell) => names.has(spell.name));
+}
+
 /**
  * Magic: powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
- * de speler heeft gekozen (zonder gekozen spell alleen de powered staves).
+ * de speler heeft gekozen; zonder gekozen spell met de sterkste standaard-spell per element.
  */
 function magicAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
+  const spells = base.spell ? [base.spell] : defaultSpells(base.skills.magic);
   const attempts: Attempt[] = [];
   for (const weapon of usable) {
     if (weapon.slot !== 'weapon') continue;
     for (const style of combatStylesFor(weapon)) {
       if (style.type !== 'magic') continue;
-      const casts = CAST_STANCES.has(style.stance);
-      if (casts && (!base.spell || style.stance !== 'Autocast')) continue;
-      const player = withWeapon(base, weapon, style);
-      if (!casts) player.spell = null;
-      attempts.push({ weapon, ammo: null, style, player });
+      if (!CAST_STANCES.has(style.stance)) {
+        const player = withWeapon(base, weapon, style);
+        player.spell = null;
+        attempts.push({ weapon, ammo: null, style, player });
+        continue;
+      }
+      if (style.stance !== 'Autocast') continue;
+      for (const spell of spells) {
+        const player = withWeapon(base, weapon, style);
+        player.spell = spell;
+        attempts.push({ weapon, ammo: null, style, player });
+      }
     }
   }
   return attempts;
@@ -172,7 +265,7 @@ export function rankCombos(
       ? meleeAttempts(base, usable)
       : style === 'magic'
         ? magicAttempts(base, usable)
-        : rangedAttempts(base, usable);
+        : rangedAttempts(base, usable, encounter);
 
   const best = new Map<string, RankingRow>();
   for (const attempt of attempts) {
@@ -189,6 +282,7 @@ export function rankCombos(
       weapon: attempt.weapon,
       ammo: attempt.ammo,
       style: attempt.style,
+      spell: attempt.player.spell,
       result,
       requirements: options.requirements
         ? combinedRequirements([attempt.weapon.id, attempt.ammo?.id], options.requirements)
