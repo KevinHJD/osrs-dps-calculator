@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 /*
@@ -217,5 +218,28 @@ test.describe('Mijn bank en loadouts', () => {
     });
     await expect(bank.getByRole('status')).toContainText('1 uitrustingsitems herkend');
     expect(await bankIds(page)).toEqual([ID.abyssalWhip]);
+  });
+
+  test('exporteren geeft het bestand vrij pas nadat de download is begonnen', async ({ page }) => {
+    await page.addInitScript(() => {
+      const revoked: string[] = [];
+      (window as unknown as { revoked: string[] }).revoked = revoked;
+      const revoke = URL.revokeObjectURL.bind(URL);
+      URL.revokeObjectURL = (url: string) => {
+        revoked.push(url);
+        revoke(url);
+      };
+    });
+    await openWith(page, {}, { itemIds: [ID.runeCrossbow] });
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Exporteren (JSON)' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('mijn-bank.json');
+    expect(await page.evaluate(() => (window as unknown as { revoked: string[] }).revoked)).toEqual(
+      [],
+    );
+    const file = JSON.parse(await readFile(await download.path(), 'utf8')) as { itemIds: number[] };
+    expect(file.itemIds).toEqual([ID.runeCrossbow]);
   });
 });

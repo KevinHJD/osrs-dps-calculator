@@ -127,8 +127,11 @@ export function BankCard() {
       href: url,
       download: 'mijn-bank.json',
     });
+    document.body.append(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    // Niet meteen vrijgeven: sommige browsers halen het bestand pas na de klik op.
+    setTimeout(() => URL.revokeObjectURL(url), 40_000);
   };
 
   return (
