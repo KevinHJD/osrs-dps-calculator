@@ -363,3 +363,8 @@ export function rankCombos(
   dezelfde uitkomsten als de wiki, ook voor melee, magic en speciale effecten. Fase 4 en 6 worden
   daardoor vooral UI-werk. De typen `Player`, `Encounter` en `CalcResult` zijn afgestemd op de
   invoer van de rekenkern (alle buffs, raid-instellingen, fases, `maxHitWithEffects`).
+- **Fase 3 (1 december 2026):** de level-eisen komen uit de game-cache (`npm run sync-requirements`,
+  bron: de openbare export Joshua-F/osrs-dumps), omdat ze niet in de data van de wiki-calculator
+  staan. Hetzelfde script markeert items die alleen in een minigame werken; de ranglijst laat die
+  standaard weg. De laatst gebruikte instelling wordt al in localStorage bewaard; bank, loadouts en
+  deeplinks volgen in fase 5.

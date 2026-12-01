@@ -1,5 +1,4 @@
 import type { EquipmentPiece } from './equipment';
-import type { Skills } from './player';
 
 /** Eén tussenstap van de berekening, voor de toelichting in de app. */
 export interface CalcStep {
@@ -39,5 +38,6 @@ export interface RankingRow {
   /** Ammo, of bij een blowpipe de dart; null als het wapen geen ammo gebruikt. */
   ammo: EquipmentPiece | null;
   result: CalcResult;
-  requirements: { skill: keyof Skills; level: number }[];
+  /** Gecombineerde level-eisen van wapen en ammo (leeg als ze niet zijn meegegeven). */
+  requirements: { skill: string; level: number }[];
 }

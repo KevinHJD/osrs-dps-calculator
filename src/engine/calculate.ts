@@ -1,10 +1,17 @@
 import { scaledMonster, toWikiMonster, toWikiPlayer } from './adapter';
 import type { CalcResult, CombatStyle, Encounter, EquipmentPiece, Monster, Player } from './types';
 import { EquipmentCategory } from './wiki/enums/EquipmentCategory';
-import { INFINITE_HEALTH_MONSTERS, MONSTER_PHASES_BY_ID } from './wiki/lib/constants';
+import {
+  INFINITE_HEALTH_MONSTERS,
+  MONSTER_PHASES_BY_ID,
+  TOB_EM_MONSTER_IDS,
+  TOB_MONSTER_IDS,
+  TOMBS_OF_AMASCUT_MONSTER_IDS,
+  TOMBS_OF_AMASCUT_PATH_MONSTER_IDS,
+} from './wiki/lib/constants';
 import PlayerVsNPCCalc from './wiki/lib/PlayerVsNPCCalc';
 import { getCombatStylesForCategory } from './wiki/shims/utils';
-import { xpPerHour } from './xp';
+import { monsterXpModifier, xpPerHour } from './xp';
 
 export interface CalculateOptions {
   /** Gemiddelde kill-tijd berekenen (kost wat rekentijd bij veel HP). Standaard: ja. */
@@ -37,7 +44,7 @@ export function calculate(
     expectedHit: calc.getExpectedDamage(),
     dps,
     killTime: killTime && !infinite && dps > 0 ? calc.getTtk() : null,
-    xpPerHour: xpPerHour(dps, player.style),
+    xpPerHour: xpPerHour(dps * monsterXpModifier(encounter.monster), player.style),
     steps: calc.details.map((detail) => ({
       key: detail.label,
       value: detail.displayValue,
@@ -65,5 +72,49 @@ export function scaledStats(
     skills: { ...monster.skills },
     offensive: { ...monster.offensive },
     defensive: { ...encounter.monster.defensive, ...monster.defensive },
+  };
+}
+
+/** Heeft dit monster oneindig HP (bijv. de Gemstone Crab)? Dan is er geen kill-tijd. */
+export const hasInfiniteHp = (monster: Pick<Monster, 'id'>): boolean =>
+  INFINITE_HEALTH_MONSTERS.includes(monster.id);
+
+export type Raid = 'toa' | 'cox' | 'tob';
+
+/** Bij welke raid hoort het monster? Bepaalt welke extra invoer de app toont. */
+export function raidOf(monster: Pick<Monster, 'id' | 'attributes'>): Raid | null {
+  if (TOMBS_OF_AMASCUT_MONSTER_IDS.includes(monster.id)) return 'toa';
+  if (TOB_MONSTER_IDS.includes(monster.id) || TOB_EM_MONSTER_IDS.includes(monster.id)) return 'tob';
+  if (monster.attributes.includes('xerician')) return 'cox';
+  return null;
+}
+
+/** Heeft het ToA-monster een path level (Zebak, Akkha, Ba-Ba, Kephri)? */
+export const hasToaPathLevel = (monster: Pick<Monster, 'id'>): boolean =>
+  TOMBS_OF_AMASCUT_PATH_MONSTER_IDS.includes(monster.id);
+
+export interface EquipmentTotals {
+  offensive: Record<'stab' | 'slash' | 'crush' | 'magic' | 'ranged', number>;
+  defensive: Record<'stab' | 'slash' | 'crush' | 'magic' | 'ranged', number>;
+  bonuses: Record<'str' | 'ranged_str' | 'magic_str' | 'prayer', number>;
+  /** Aanvalssnelheid in ticks, inclusief de aanvalsstijl. */
+  attackSpeed: number;
+  weight: number;
+}
+
+/** Totale bonussen zoals het Equipment Stats-scherm (inclusief ammo- en blowpipe-regels). */
+export function equipmentTotals(player: Player, encounter: Encounter): EquipmentTotals {
+  const monster = toWikiMonster(encounter);
+  const wikiPlayer = toWikiPlayer(player, monster);
+  const weight = Object.values(player.equipment).reduce(
+    (sum, item) => sum + (item?.weight ?? 0),
+    0,
+  );
+  return {
+    offensive: { ...wikiPlayer.offensive },
+    defensive: { ...wikiPlayer.defensive },
+    bonuses: { ...wikiPlayer.bonuses },
+    attackSpeed: wikiPlayer.attackSpeed,
+    weight,
   };
 }

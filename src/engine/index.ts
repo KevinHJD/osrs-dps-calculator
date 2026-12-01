@@ -3,14 +3,33 @@
  * OSRS Wiki DPS-calculator (src/engine/wiki, GPL-3.0); hier staan onze typen en hulpfuncties.
  */
 export * from './types';
-export { playerBoosts, potionBoosts, registerEngineData, scaledMaxHp } from './adapter';
+export {
+  playerBoosts,
+  potionBoosts,
+  potionInfo,
+  prayerInfo,
+  registerEngineData,
+  scaledMaxHp,
+} from './adapter';
 export {
   calculate,
   combatStylesFor,
+  equipmentTotals,
+  hasInfiniteHp,
+  hasToaPathLevel,
   monsterPhases,
+  raidOf,
   scaledStats,
   type CalculateOptions,
+  type EquipmentTotals,
+  type Raid,
 } from './calculate';
+export {
+  combinedRequirements,
+  missingRequirements,
+  type Requirement,
+  type RequirementsTable,
+} from './requirements';
 export {
   createDefaultPlayer,
   createEncounter,
@@ -18,5 +37,5 @@ export {
   NO_DEFENCE_REDUCTIONS,
 } from './defaults';
 export { rankRangedCombos, type RankOptions } from './ranking';
-export { xpPerDamage, xpPerHour } from './xp';
+export { monsterXpModifier, xpPerDamage, xpPerHour } from './xp';
 export * from './formulas';

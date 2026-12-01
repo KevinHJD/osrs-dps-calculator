@@ -1,4 +1,15 @@
-import type { CombatStyle, XpSkill } from './types';
+import type { CombatStyle, Monster, XpSkill } from './types';
+
+/**
+ * XP-factor per monster. De Gemstone Crab geeft 12,5% minder XP (bron: de geteste
+ * ranged-calculator in reference/ranged-calculator.html). Andere monsters: factor 1.
+ */
+const MONSTER_XP_MODIFIERS: Readonly<Record<string, number>> = {
+  'Gemstone Crab': 0.875,
+};
+
+export const monsterXpModifier = (monster: Pick<Monster, 'name'>): number =>
+  MONSTER_XP_MODIFIERS[monster.name] ?? 1;
 
 /** XP per schadepunt (zonder de basis-XP van spells en zonder monster-specifieke bonussen). */
 export function xpPerDamage(style: CombatStyle): Partial<Record<XpSkill, number>> {

@@ -1,25 +1,91 @@
-import styles from './App.module.css';
+import { useEffect, useMemo } from 'react';
+import { calculate } from './engine';
+import { useGameData } from './data/gameData';
+import { GameDataProvider } from './data/GameDataProvider';
+import {
+  createDefaultSetup,
+  resolveEncounter,
+  resolvePlayer,
+  useSetupStore,
+  type Setup,
+} from './state/setup';
 import { DataFooter } from './ui/components/DataFooter';
-import { Panel } from './ui/components/Panel';
+import { GearPanel } from './ui/features/GearPanel';
+import { MiniBar } from './ui/features/MiniBar';
+import { MonsterPanel } from './ui/features/MonsterPanel';
+import { PlayerPanel } from './ui/features/PlayerPanel';
+import { RankingCard } from './ui/features/RankingCard';
+import { ResultCard } from './ui/features/ResultCard';
+import { StepsCard } from './ui/features/StepsCard';
+
+function CalculatorView({ setup }: { setup: Setup }) {
+  const data = useGameData();
+  const player = useMemo(() => resolvePlayer(setup, data), [setup, data]);
+  const encounter = useMemo(() => resolveEncounter(setup, data), [setup, data]);
+  const result = useMemo(() => calculate(player, encounter), [player, encounter]);
+
+  return (
+    <>
+      <MiniBar result={result} encounter={encounter} />
+      <main className="band">
+        <div className="wrap grid">
+          <form className="panel ctl" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
+            <MonsterPanel encounter={encounter} />
+            <PlayerPanel player={player} />
+            <GearPanel player={player} encounter={encounter} />
+          </form>
+          <ResultCard player={player} encounter={encounter} result={result} />
+          <RankingCard player={player} encounter={encounter} />
+          <StepsCard steps={result.steps} />
+        </div>
+      </main>
+    </>
+  );
+}
+
+function Calculator() {
+  const data = useGameData();
+  const setup = useSetupStore((state) => state.setup);
+  const init = useSetupStore((state) => state.init);
+  useEffect(() => {
+    if (!setup) init(createDefaultSetup(data));
+  }, [setup, init, data]);
+  return setup ? <CalculatorView setup={setup} /> : null;
+}
 
 export function App() {
   return (
-    <div className={styles.app}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>OSRS DPS-calculator</h1>
-        <p className={styles.subtitle}>
-          Bereken je schade per seconde tegen elke boss of elk monster.
-        </p>
+    <>
+      <header className="band top">
+        <div className="wrap">
+          <h1>OSRS DPS-calculator</h1>
+          <p>
+            Kies een monster, je levels en je gear. Max hit, accuracy, DPS en kill-tijd rekenen live
+            mee, met dezelfde rekenkern als de OSRS Wiki. De ranglijst laat zien welk wapen het
+            snelst is.
+          </p>
+        </div>
       </header>
-
-      <main className={styles.grid}>
-        <Panel title="Monster">Hier kies je straks het monster, met versie of fase en stats.</Panel>
-        <Panel title="Speler">Combat levels, potion, prayer en aanvalsstijl.</Panel>
-        <Panel title="Uitrusting">Gear per slot, met de totale bonussen.</Panel>
-        <Panel title="Uitkomst">Max hit, accuracy, DPS, kill-tijd en XP per uur.</Panel>
-      </main>
-
-      <DataFooter />
-    </div>
+      <GameDataProvider
+        fallback={(state) => (
+          <main className="band">
+            <div className="wrap">
+              <p className="loading">
+                {state === 'loading'
+                  ? 'Gegevens laden…'
+                  : `De gegevens konden niet worden geladen: ${state}`}
+              </p>
+            </div>
+          </main>
+        )}
+      >
+        <Calculator />
+      </GameDataProvider>
+      <footer className="band foot">
+        <div className="wrap">
+          <DataFooter />
+        </div>
+      </footer>
+    </>
   );
 }
