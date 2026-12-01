@@ -368,3 +368,7 @@ export function rankCombos(
   staan. Hetzelfde script markeert items die alleen in een minigame werken; de ranglijst laat die
   standaard weg. De laatst gebruikte instelling wordt al in localStorage bewaard; bank, loadouts en
   deeplinks volgen in fase 5.
+- **Fase 4 (1 december 2026):** ranglijst per vechtstijl (ranged, melee, magic), spells met autocast,
+  effecten voor magic (Charge, Mark of Darkness, Sunfire runes) en melee (Soulreaper-stacks), levels
+  ophalen uit de hiscores (ook Slayer, Hunter … voor de level-eisen) en een klein gevecht als
+  animatie in de uitkomst. De uitkomst is leesbaarder gemaakt (DPS voorop, gewone cijfers).

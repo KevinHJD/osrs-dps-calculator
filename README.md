@@ -11,8 +11,8 @@ kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het s
 | ---- | ---------------------------------------------------------- | --------- |
 | 1    | Projectopzet, CI, data-sync, datamodel en typen            | klaar     |
 | 2    | Rekenkern (ranged, melee, magic), met golden tests         | klaar     |
-| 3    | UI voor ranged: monster, speler, gear, uitkomst, ranglijst | in review |
-| 4    | Melee en magic                                             | gepland   |
+| 3    | UI voor ranged: monster, speler, gear, uitkomst, ranglijst | klaar     |
+| 4    | Melee en magic, hiscores, gevecht-animatie                 | in review |
 | 5    | Mijn bank, loadouts, vergelijken en deeplinks              | gepland   |
 | 6    | Speciale effecten, special attacks, kill-tijd, publicatie  | gepland   |
 
