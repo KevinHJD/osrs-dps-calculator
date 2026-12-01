@@ -84,12 +84,16 @@ export const wikiImage = (file: string): string =>
 export const itemLabel = (item: EquipmentPiece): string =>
   item.version ? `${item.name} (${item.version})` : item.name;
 
-/** Vergelijkt tekst zonder hoofdletters, accenten en leestekens. */
+/**
+ * Vergelijkt tekst zonder hoofdletters, accenten en leestekens. Een apostrof valt helemaal weg, zodat
+ * "karils" ook Karil's vindt, "dhide" d'hide en "vetion" Vet'ion; andere leestekens worden een spatie.
+ */
 export const normalize = (text: string): string =>
   text
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/['\u2018\u2019\u02bc\u00b4`]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 

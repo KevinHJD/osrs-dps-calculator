@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { readGameData } from '../../tests/helpers/gameData';
 import { combatStylesFor, type EquipmentPiece } from '../engine';
-import { POTION_OPTIONS, PRAYER_GROUPS, searchByName, styleLabel, wikiImage } from './labels';
+import {
+  normalize,
+  POTION_OPTIONS,
+  PRAYER_GROUPS,
+  searchByName,
+  styleLabel,
+  wikiImage,
+} from './labels';
 
 const weaponOf = (category: string) => ({ category }) as unknown as EquipmentPiece;
 
@@ -14,6 +22,32 @@ describe('labels en zoeken', () => {
       'Dragon crossbow (cr)',
     ]);
     expect(searchByName(names, 'rune  CROSS', (n) => n)).toEqual(['Rune crossbow']);
+  });
+
+  it('laat apostroffen weg, ook de krullende; andere leestekens worden een spatie', () => {
+    expect(normalize("Karil's leathertop")).toBe('karils leathertop');
+    expect(normalize('Black d’hide body')).toBe('black dhide body');
+    expect(normalize('Karilʼs ´ `x')).toBe('karils x');
+    expect(normalize("K'ril Tsutsaroth")).toBe('kril tsutsaroth');
+    expect(normalize('Dragon crossbow (cr)')).toBe('dragon crossbow cr');
+    expect(normalize('Ruby bolts (e)')).toBe('ruby bolts e');
+  });
+
+  it('vindt namen met een apostrof ook als je die niet typt', () => {
+    const data = readGameData();
+    const monsters = [...data.monstersByName.keys()];
+    const firstMonster = (query: string) => searchByName(monsters, query, (n) => n)[0];
+    expect(firstMonster('vetion')).toBe("Vet'ion");
+    expect(firstMonster('kril')).toBe("K'ril Tsutsaroth");
+    expect(firstMonster('kreearra')).toBe("Kree'arra");
+    expect(firstMonster("vet'ion")).toBe("Vet'ion");
+
+    const names = [...new Set(data.equipment.map((item) => item.name))];
+    const found = (query: string) => searchByName(names, query, (n) => n);
+    expect(found('karils')).toEqual(expect.arrayContaining(["Karil's leathertop", "Karil's coif"]));
+    expect(found('dharoks')).toEqual(expect.arrayContaining(["Dharok's greataxe"]));
+    expect(found('black dhide body')[0]).toBe("Black d'hide body");
+    expect(found('black d’hide body')[0]).toBe("Black d'hide body");
   });
 
   it('maakt wiki-adressen met underscores', () => {
