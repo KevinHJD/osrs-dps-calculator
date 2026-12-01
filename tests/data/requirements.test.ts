@@ -121,6 +121,49 @@ describe('eisen die de cache mist, met de hand aangevuld (MANUAL_REQUIREMENTS)',
     ]); // Mystic steam staff (or)
   });
 
+  it('ongeladen, lege en inactieve versies: de eis van de geladen versie uit de cache', () => {
+    const pairs: [uncharged: number, charged: number][] = [
+      [22368, 22370], // Bryophyta's staff (uncharged)
+      [22486, 22325], // Scythe of Vitur (uncharged)
+      [22552, 22555], // Thammaron's sceptre (u)
+      [27785, 27788], // Thammaron's sceptre (au)
+      [27662, 27665], // Accursed sceptre (u)
+      [27676, 27679], // Accursed sceptre (au)
+      [22542, 22545], // Viggora's chainmace (u)
+      [27657, 27660], // Ursine chainmace (u)
+      [20716, 20714], // Tome of Fire (empty)
+      [25576, 25574], // Tome of Water (empty)
+      [30066, 30064], // Tome of Earth (empty)
+      [23973, 23971], // Crystal helm (inactive)
+      [23977, 23975], // Crystal body (inactive)
+      [23981, 23979], // Crystal legs (inactive)
+    ];
+    for (const [uncharged, charged] of pairs) {
+      expect(MANUAL_REQUIREMENTS[charged]).toBeUndefined();
+      expect(of(charged)).toBeDefined();
+      expect([uncharged, of(uncharged)]).toEqual([uncharged, of(charged)]);
+    }
+    expect(of(22368)).toEqual(battlestaff); // Bryophyta's staff (uncharged): 30 Attack en Magic
+    expect(of(22486)).toEqual([
+      ['atk', 80],
+      ['str', 90],
+    ]); // Scythe of Vitur (uncharged)
+    expect(of(20716)).toEqual([['magic', 50]]); // Tome of Fire (empty)
+    // Ornamentversies via het basisitem: Sanguine Scythe of Vitur (uncharged).
+    expect(combinedRequirements([25741], file.items)).toEqual([
+      { skill: 'atk', level: 80 },
+      { skill: 'str', level: 90 },
+    ]);
+  });
+
+  it('geen eis voor de lege Camphor-, Ironwood- en Rosewood-blowpipe: die kun je niet dragen', () => {
+    for (const id of [31577, 31581, 31585]) {
+      expect(MANUAL_REQUIREMENTS[id]).toBeUndefined();
+      expect(of(id)).toBeUndefined();
+    }
+    expect(of(31579)).toEqual([['ranged', 55]]); // Ironwood blowpipe (geladen), uit de cache
+  });
+
   it('staat zo in requirements.json (anders: de lijst opnieuw toepassen)', () => {
     for (const [id, requirements] of Object.entries(MANUAL_REQUIREMENTS)) {
       expect([id, file.items[id]]).toEqual([id, requirements]);

@@ -7,8 +7,8 @@
  * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo). Bij
  * gemaakte items staat in dezelfde params soms het level om ze te maken; dat laat het script weg
  * (zie MAKE_LEVEL_SKILLS). Geeft de cache een item geen eis, dan vult het script die aan uit een
- * kleine lijst die met de hand op de OSRS Wiki is nagekeken (MANUAL_REQUIREMENTS: battlestaves en
- * mystic staves).
+ * kleine lijst die met de hand op de OSRS Wiki is nagekeken (MANUAL_REQUIREMENTS: battlestaves,
+ * mystic staves en ongeladen varianten).
  * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
  * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
  * bestaat (categorieën op de OSRS Wiki).
@@ -258,6 +258,10 @@ const MYSTIC_STAFF: Requirements = [
   ['magic', 40],
   ['atk', 40],
 ];
+const CRYSTAL_ARMOUR: Requirements = [
+  ['def', 70],
+  ['agility', 50],
+];
 
 /**
  * Draag-eisen die niet in de cache staan, met de hand aangevuld. Bron: de pagina van elk item op de
@@ -266,8 +270,12 @@ const MYSTIC_STAFF: Requirements = [
  * waaraan de cache geen eis geeft (withManualRequirements); geeft de cache er na een sync wel een,
  * dan wint de cache en meldt het script dat de regel hier weg kan.
  *
- * Ornamentvarianten (Lava battlestaff (or), Mystic steam staff (or) …) staan er niet in: die
- * krijgen in de app via canonicalItemId de eisen van het basisitem.
+ * Ornament- en kleurvarianten (Lava battlestaff (or), Mystic steam staff (or), Holy Scythe of Vitur
+ * (uncharged), Crystal body (Hefin) (inactive) …) staan er niet in: die krijgen in de app via
+ * canonicalItemId de eisen van het basisitem. Bewust niet opgenomen: de lege Camphor-, Ironwood- en
+ * Rosewood-blowpipe kun je niet dragen (op de wiki en in de cache alleen "Drop", geen "Wield"), en
+ * over de Sanguinesti staff (uncharged) spreekt de wiki zichzelf tegen ("equipable: No", maar wel
+ * de optie "Wield").
  */
 export const MANUAL_REQUIREMENTS: Readonly<Record<number, Requirements>> = {
   // Battlestaves, ook de elementaire en de combinatie-battlestaves: 30 Attack en 30 Magic.
@@ -292,6 +300,28 @@ export const MANUAL_REQUIREMENTS: Readonly<Record<number, Requirements>> = {
   11789: MYSTIC_STAFF, // Mystic steam staff
   20733: MYSTIC_STAFF, // Mystic mist staff
   20739: MYSTIC_STAFF, // Mystic dust staff
+  // Ongeladen, lege en inactieve versies die je wel kunt dragen. De wiki noemt per item één eis voor
+  // beide versies; de geladen versie (id tussen haakjes) heeft die eis wel in de cache.
+  22368: [
+    ['magic', 30],
+    ['atk', 30],
+  ], // Bryophyta's staff (uncharged) (22370)
+  22486: [
+    ['atk', 80],
+    ['str', 90],
+  ], // Scythe of Vitur (uncharged) (22325)
+  22552: [['magic', 60]], // Thammaron's sceptre (u) (22555)
+  27785: [['magic', 60]], // Thammaron's sceptre (au) (27788)
+  27662: [['magic', 70]], // Accursed sceptre (u) (27665)
+  27676: [['magic', 70]], // Accursed sceptre (au) (27679)
+  22542: [['atk', 60]], // Viggora's chainmace (u) (22545)
+  27657: [['atk', 70]], // Ursine chainmace (u) (27660)
+  20716: [['magic', 50]], // Tome of Fire (empty) (20714)
+  25576: [['magic', 50]], // Tome of Water (empty) (25574)
+  30066: [['magic', 50]], // Tome of Earth (empty) (30064)
+  23973: CRYSTAL_ARMOUR, // Crystal helm (inactive) (23971)
+  23977: CRYSTAL_ARMOUR, // Crystal body (inactive) (23975)
+  23981: CRYSTAL_ARMOUR, // Crystal legs (inactive) (23979)
 };
 
 /** De eisen uit de cache, of als de cache het item geen eis geeft die uit MANUAL_REQUIREMENTS. */
