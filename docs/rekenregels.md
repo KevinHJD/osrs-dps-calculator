@@ -168,10 +168,11 @@ Elke regel is één wijziging ten opzichte van de huidige setup: een ander item 
 blowpipe de dart), een hoger level (+1, +5 en 99) of een andere prayer of potion. Wapens staan in de
 ranglijst. Om het snel te houden, slaat het advies items over die nooit de beste kunnen zijn: een
 item zonder eigen effect telt alleen via de aanvalsbonus van de stijl en de bijbehorende
-strength-bonus, dus een item dat op beide niet beter is dan een ander gewoon item, valt af. Items die
-de rekenkern bij naam kent (void, slayer helmet, salve amulet …; lijst via `npm run engine-items`)
-rekent het altijd volledig door. Een test vergelijkt de uitkomst met alles uitproberen. De
-prayer-levels (bijv. 74 voor Rigour) en Herblore-levels voor potions komen van de OSRS Wiki.
+strength-bonus, dus een item dat op beide niet beter is dan een ander gewoon item, valt af. Items
+die de rekenkern bij naam kent (void, slayer helmet, salve amulet …), ook aan een stukje van de naam
+(Virtus: `includes('Virtus')`; lijst via `npm run engine-items`), rekent het altijd volledig door.
+Een test vergelijkt de uitkomst met alles uitproberen. De prayer-levels (bijv. 74 voor Rigour) en
+Herblore-levels voor potions komen van de OSRS Wiki.
 
 ## Items die je in de gewone game niet gebruikt
 

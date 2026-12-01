@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculate,
+  createDefaultPlayer,
   upgradeAdvice,
   type EquipmentPiece,
   type EquipmentSlot,
   type Player,
 } from '../../src/engine';
 import { candidates } from '../../src/engine/ranking';
+import { readGameData } from '../helpers/gameData';
 import { buildEncounter, buildPlayer, equipment } from './build';
 import { SCENARIOS, type GoldenScenario } from './scenarios';
 
@@ -47,6 +49,11 @@ describe('upgrade-advies', { timeout: 30_000 }, () => {
     ],
     ['Sanguinesti staff', { neck: null, cape: null, ring: null }, ['neck', 'cape', 'ring']],
     ['Salve amulet(ei) + Rune crossbow', { neck: null, head: null }, ['neck', 'head']],
+    [
+      'Kodai wand + Ice Barrage (autocast)',
+      { head: null, body: null, legs: null },
+      ['head', 'body', 'legs'],
+    ],
   ];
 
   for (const [prefix, strip, slots] of cases) {
@@ -76,6 +83,30 @@ describe('upgrade-advies', { timeout: 30_000 }, () => {
     const advice = upgradeAdvice(player, buildEncounter(s), equipment);
     const neck = advice.slots.find((entry) => entry.slot === 'neck');
     expect(neck?.options[0]?.item.name).toMatch(/^Salve amulet/);
+  });
+
+  it('kent Virtus bij Ancient Magicks als beste, ondanks lagere bonussen', () => {
+    // De rekenkern herkent Virtus aan een stukje van de naam (includes('Virtus')).
+    const s = scenario('Kodai wand + Ice Barrage (autocast)');
+    const base = buildPlayer(s);
+    // Alleen het wapen, en niet op slayer task (zoals de app standaard; anders wint de Slayer
+    // helmet (i) op het hoofd).
+    const player: Player = {
+      ...base,
+      buffs: { ...base.buffs, onSlayerTask: false },
+      equipment: { ...createDefaultPlayer().equipment, weapon: base.equipment.weapon },
+    };
+    // Zoals in de app: zonder items uit minigames en Leagues (zoals V's helm).
+    const { restricted } = readGameData();
+    const items = equipment.filter((item) => !restricted[String(item.id)]);
+    const advice = upgradeAdvice(player, buildEncounter(s), items);
+    const best = (slot: EquipmentSlot) =>
+      advice.slots.find((entry) => entry.slot === slot)?.options[0]?.item.name;
+    expect([best('head'), best('body'), best('legs')]).toEqual([
+      'Virtus mask',
+      'Virtus robe top',
+      'Virtus robe bottom',
+    ]);
   });
 
   it('noemt hogere levels en de winst daarvan', () => {
