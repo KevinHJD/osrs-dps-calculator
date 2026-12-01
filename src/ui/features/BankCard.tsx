@@ -40,6 +40,9 @@ export function BankCard() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
+  // Alleen bij het openen van de pagina: open als je al een bank hebt. Daarna open of dicht je hem
+  // zelf; leegmaken of een mislukte import klapt hem niet dicht.
+  const [startOpen] = useState(() => itemIds.length > 0);
 
   const ownedItems = useMemo(
     () =>
@@ -90,7 +93,7 @@ export function BankCard() {
   };
 
   return (
-    <details className="card bank" open={itemIds.length > 0}>
+    <details className="card bank" open={startOpen}>
       <summary>
         Mijn bank <small>({formatInteger(ownedItems.length)} uitrustingsitems)</small>
       </summary>

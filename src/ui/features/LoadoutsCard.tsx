@@ -15,6 +15,9 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
   const { loadouts, save, remove } = useLoadoutStore();
   const [name, setName] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
+  // Alleen bij het openen van de pagina: open als je al loadouts hebt. Daarna open of dicht je hem
+  // zelf; de laatste loadout verwijderen klapt hem niet dicht.
+  const [startOpen] = useState(() => loadouts.length > 0);
   const infinite = hasInfiniteHp(encounter.monster);
 
   const rows = useMemo(() => {
@@ -49,7 +52,7 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
   };
 
   return (
-    <details className="card loadouts" open={loadouts.length > 0}>
+    <details className="card loadouts" open={startOpen}>
       <summary>
         Loadouts vergelijken <small>({loadouts.length} opgeslagen)</small>
       </summary>

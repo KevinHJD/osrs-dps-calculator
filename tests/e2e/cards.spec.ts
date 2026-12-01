@@ -149,3 +149,25 @@ test.describe('uitkomst', () => {
     );
   });
 });
+
+test.describe('Mijn bank en loadouts', () => {
+  test('leegmaken en de laatste loadout verwijderen klappen de kaarten niet dicht', async ({
+    page,
+  }) => {
+    await openWith(page, {}, { itemIds: [ID.runeCrossbow] });
+    const bank = page.locator('details.bank');
+    await expect(bank).toHaveAttribute('open', '');
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.getByRole('button', { name: 'Bank leegmaken' }).click();
+    await expect(bank.locator('.banklist')).toContainText('Je bank is nog leeg.');
+    await expect(bank).toHaveAttribute('open', '');
+
+    const loadouts = page.locator('details.loadouts');
+    await loadouts.locator('summary').click();
+    await page.getByRole('searchbox', { name: 'Naam van de loadout' }).fill('Test');
+    await page.getByRole('button', { name: 'Huidige setup opslaan' }).click();
+    await loadouts.getByRole('button', { name: 'Verwijderen' }).click();
+    await expect(loadouts.locator('summary')).toContainText('(0 opgeslagen)');
+    await expect(loadouts).toHaveAttribute('open', '');
+  });
+});
