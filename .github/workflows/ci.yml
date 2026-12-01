@@ -43,7 +43,14 @@ jobs:
       - run: npm ci
       - name: Build
         run: npm run build
+      # De runner heeft de systeembibliotheken voor Chromium al; --with-deps zou extra lettertypen
+      # via apt ophalen en maakt de job afhankelijk van de Ubuntu-servers.
+      - name: Playwright-browser uit de cache
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Chromium installeren
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Browsertests
         run: npm run e2e
