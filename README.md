@@ -86,7 +86,8 @@ onderaan de pagina.
 - Achter een proxy: `NODE_USE_ENV_PROXY=1 npm run sync-data`.
 
 `npm run sync-requirements` haalt de level-eisen van items uit de game-cache (de openbare export
-[Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps)) en schrijft ze naar
+[Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps)): de params in `dump.obj`, aangevuld
+met de Skill Guide uit `dump.dbrow` voor items zonder params. Het schrijft ze naar
 `public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
 spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues) of die
 niet meer te krijgen zijn, op basis van de cache en van categorieën op de OSRS Wiki; de ranglijst en

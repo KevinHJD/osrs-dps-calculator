@@ -5,6 +5,9 @@
  * config/dump.obj) en schrijft ze naar public/data/requirements.json, alleen voor de items die in
  * public/data/equipment.json staan. In de cache staan per item maximaal zeven eisen om het item te
  * dragen (skill + level), plus bij ranged-items het Ranged-level om het te gebruiken (ammo).
+ * Sommige items hebben daar geen eis, terwijl ze er in de game wel een hebben (bijv. de Hueycoatl
+ * hide coif: 70 Ranged, 40 Defence). Voor die items komt de eis uit de Skill Guide van de game
+ * (config/dump.dbrow, tabel skill_features).
  * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
  * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
  * bestaat (categorieën op de OSRS Wiki).
@@ -51,6 +54,24 @@ const RESTRICTED_PREFIXES: readonly [prefix: string, label: string][] = [
 ];
 
 /**
+ * Uitzonderingen op de voorvoegsels hierboven: de beloningen uit Barbarian Assault (de
+ * Penance-uitrusting, zoals de fighter torso) draag je overal. Alleen de BA-pijlen werken alleen
+ * in de minigame.
+ */
+const UNRESTRICTED_PREFIXES: readonly string[] = ['barbassault_penance_'];
+
+/**
+ * Namen die altijd buiten de gewone game vallen, ook met dezelfde stats als een gewoon item:
+ * (bh)-items werken alleen in PvP-gebieden, echo-items komen uit Leagues, en (beta)-items uit een
+ * bètawereld.
+ */
+const RESTRICTED_NAMES: readonly [pattern: RegExp, label: string][] = [
+  [/\(bh\)/i, 'Bounty Hunter'],
+  [/^Echo /, 'Leagues'],
+  [/\(beta\)/i, 'Niet meer verkrijgbaar'],
+];
+
+/**
  * Skillcapes en max capes hebben hun eis niet als draag-eis in de cache; die volgt uit de naam:
  * "Ranging cape" vraagt 99 Ranged, een max cape vraagt 99 in alle skills.
  */
@@ -88,6 +109,68 @@ function capeRequirements(name: string): [string, number][] {
   const skill = /^(\S+) (cape|hood)$/.exec(name)?.[1];
   const key = skill === undefined ? undefined : CAPE_SKILLS[skill];
   return key ? [[key, 99]] : [];
+}
+
+/**
+ * De Skill Guide van de game (tabel skill_features in dump.dbrow) noemt per skill de uitrusting met
+ * de levels om die te dragen. Alleen de gidsen van combat-skills gaan over dragen, en alleen eisen in
+ * deze skills tellen (een Crafting-level in de gids is om het item te maken). Nummers zoals in de gids.
+ */
+const GUIDE_SKILLS: Record<string, string> = {
+  '1': 'atk',
+  '2': 'str',
+  '3': 'ranged',
+  '4': 'magic',
+  '5': 'def',
+  '6': 'hp',
+  '7': 'prayer',
+  '8': 'agility',
+  '20': 'slayer',
+};
+const GUIDE_ENTRY = /^skill_feature_(attack|strength|defence|ranged|magic|prayer|hitpoints)_(.+)$/;
+/** Regels die niet over dragen gaan: overzicht, skillcape, bolts betoveren, zegenen, maken. */
+const GUIDE_SKIP = /^(overview|skillcape)|^bolts_|stringstar|_make$|fortified/;
+
+interface GuideEntry {
+  icon: string;
+  text: string;
+  requirements: [string, number][];
+}
+
+/** Leest de regels van de Skill Guide die over het dragen van uitrusting gaan. */
+function parseSkillGuide(dump: string): GuideEntry[] {
+  const entries: GuideEntry[] = [];
+  for (const block of dump.split(/\r?\n\s*\r?\n/)) {
+    if (!/^table=skill_features\s*$/m.test(block)) continue;
+    const match = GUIDE_ENTRY.exec(/^\[(.+)\]\s*$/m.exec(block)?.[1] ?? '');
+    if (!match || GUIDE_SKIP.test(match[2]!)) continue;
+    const icon = /^data=icon,(.+?)\s*$/m.exec(block)?.[1];
+    if (!icon) continue;
+    const requirements: [string, number][] = [];
+    for (const [, skill, level] of block.matchAll(/^data=skill,(\d+),(\d+),\d+\s*$/gm)) {
+      const key = GUIDE_SKILLS[skill!];
+      if (key && Number(level) > 1) requirements.push([key, Number(level)]);
+    }
+    const text = /^data=text,(.+?)\s*$/m.exec(block)?.[1] ?? '';
+    if (requirements.length > 0) entries.push({ icon, text, requirements });
+  }
+  return entries;
+}
+
+/**
+ * De items waarvoor een regel uit de gids geldt: het item van het icoon, en de stukken die de tekst
+ * opsomt. "Mixed hide top, cape, and boots" (icoon: Mixed hide top) geldt ook voor de cape en boots.
+ */
+function guideItemNames(iconName: string, text: string): string[] {
+  const names = [iconName];
+  const prefix = iconName.replace(/ \S+$/, '');
+  if (prefix !== iconName && text.startsWith(`${prefix} `)) {
+    const parts = text.slice(prefix.length + 1).split(/,\s*(?:and\s+)?|\s+and\s+/);
+    if (parts.length > 1 && parts.every((part) => /^[a-z]+$/.test(part))) {
+      names.push(...parts.map((part) => `${prefix} ${part}`));
+    }
+  }
+  return [...new Set(names)];
 }
 
 const SKILL_KEYS: Record<string, string> = {
@@ -278,6 +361,16 @@ async function main(): Promise<void> {
   if (cache.size < 10_000) {
     throw new SyncError(`Onverwacht weinig items in dump.obj (${cache.size})`);
   }
+  const guide = parseSkillGuide(
+    await (
+      await fetchWithRetry(
+        `https://raw.githubusercontent.com/${REPOSITORY}/${commit ?? args.ref}/config/dump.dbrow`,
+      )
+    ).text(),
+  );
+  if (guide.length < 200) {
+    throw new SyncError(`Onverwacht weinig regels in de Skill Guide (${guide.length})`);
+  }
 
   const equipment = JSON.parse(await readFile('public/data/equipment.json', 'utf8')) as Item[];
   const byId = new Map(equipment.map((item) => [item.id, item]));
@@ -285,17 +378,40 @@ async function main(): Promise<void> {
   const items: RequirementsFile['items'] = {};
   const restricted: RequirementsFile['restricted'] = {};
   const labels = await wikiLabels(equipment);
+  // Eisen uit de Skill Guide, per itemnaam (alle versies van een item hebben dezelfde eis).
+  const idByInternalName = new Map([...cache].map(([id, entry]) => [entry.internalName, id]));
+  const guideByName = new Map<string, [string, number][]>();
+  for (const entry of guide) {
+    const icon = byId.get(idByInternalName.get(entry.icon) ?? -1);
+    if (!icon) continue;
+    for (const name of guideItemNames(icon.name, entry.text)) {
+      if (!guideByName.has(name)) guideByName.set(name, entry.requirements);
+    }
+  }
+  let fromGuide = 0;
   for (const id of ids) {
     const entry = cache.get(id);
     const item = byId.get(id)!;
     const requirements = requirementsOf(entry?.params ?? new Map(), item);
+    // Geen eis in de params: dan uit de Skill Guide (bijv. de Hueycoatl hide coif).
+    const fromSkillGuide = requirements.length === 0 ? guideByName.get(item.name) : undefined;
+    if (fromSkillGuide) {
+      requirements.push(...structuredClone(fromSkillGuide));
+      fromGuide++;
+    }
     for (const [skill, level] of capeRequirements(item.name)) {
       const existing = requirements.find(([s]) => s === skill);
       if (existing) existing[1] = Math.max(existing[1], level);
       else requirements.push([skill, level]);
     }
     if (requirements.length > 0) items[String(id)] = requirements;
-    const match = RESTRICTED_PREFIXES.find(([prefix]) => entry?.internalName.startsWith(prefix));
+    const internalName = entry?.internalName ?? '';
+    for (const [pattern, label] of RESTRICTED_NAMES) {
+      if (pattern.test(item.name)) labels.set(id, (labels.get(id) ?? new Set()).add(label));
+    }
+    const match = UNRESTRICTED_PREFIXES.some((prefix) => internalName.startsWith(prefix))
+      ? undefined
+      : RESTRICTED_PREFIXES.find(([prefix]) => internalName.startsWith(prefix));
     if (match) labels.set(id, (labels.get(id) ?? new Set()).add(match[1]));
   }
   // Een League- of Bounty Hunter-item met een tweeling uit de gewone game (dezelfde stats, bijv.
@@ -304,8 +420,13 @@ async function main(): Promise<void> {
     equipment.filter((item) => !labels.has(item.id)).map((item) => statsKey(item)),
   );
   for (const [id, set] of labels) {
-    // Een variant met precies dezelfde stats als een gewoon item (ornament, recolour) doet mee.
-    if (regular.has(statsKey(byId.get(id)!))) {
+    // Een variant met precies dezelfde stats als een gewoon item (ornament, recolour) doet mee,
+    // behalve (bh)-, echo- en bèta-items: die bestaan in de gewone game niet.
+    const item = byId.get(id)!;
+    if (
+      regular.has(statsKey(item)) &&
+      !RESTRICTED_NAMES.some(([pattern]) => pattern.test(item.name))
+    ) {
       set.delete(LEAGUES);
       set.delete('Bounty Hunter');
     }
@@ -315,6 +436,7 @@ async function main(): Promise<void> {
       [DEADMAN, DISCONTINUED, LEAGUES].find((l) => set.has(l));
     if (label) restricted[String(id)] = label;
   }
+  console.log(`Eisen uit de Skill Guide aangevuld voor ${fromGuide} items.`);
   const counts = new Map<string, number>();
   for (const label of Object.values(restricted)) counts.set(label, (counts.get(label) ?? 0) + 1);
   console.log(`Niet in de gewone game: ${[...counts].map(([l, n]) => `${n} × ${l}`).join(', ')}`);

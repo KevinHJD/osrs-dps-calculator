@@ -170,6 +170,27 @@ test('"Uit mijn bank" zonder bank opent Mijn bank om te importeren', async ({ pa
   await expect(page.locator('#bank-text')).toBeFocused();
 });
 
+test('itemkiezer: met "Alleen uit mijn bank" één klik om ook items buiten je bank te tonen', async ({
+  page,
+}) => {
+  // Een bank met alleen de Hueycoatl hide coif.
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'osrsdps.bank.v1',
+      JSON.stringify({
+        state: { mode: 'runelite', itemIds: [30073], updatedAt: null },
+        version: 1,
+      }),
+    );
+  });
+  await open(page);
+  await page.locator('.slot-head').click();
+  await page.getByRole('searchbox', { name: /Zoek een item voor/ }).fill('coif');
+  await expect(page.locator('.plist button', { hasText: /^Coif/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Toon ook \d+ items? buiten je bank/ }).click();
+  await expect(page.locator('.plist button', { hasText: /^Coif/ }).first()).toBeVisible();
+});
+
 test('bank en loadouts staan dicht zolang je ze niet gebruikt', async ({ page }) => {
   await open(page);
   await expect(page.locator('details.bank')).not.toHaveAttribute('open', '');

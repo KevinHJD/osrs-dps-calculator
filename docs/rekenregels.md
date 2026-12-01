@@ -167,14 +167,24 @@ prayer-levels (bijv. 74 voor Rigour) en Herblore-levels voor potions komen van d
 (The Gauntlet, Barbarian Assault, LMS, PvP Arena …) en daarnaast via categorieën op de OSRS Wiki:
 alle Leagues, Deadman Mode (seizoensitems) en verdwenen content (bijv. de Wilderness champion
 amulet). Een League-item met dezelfde stats als een gewoon item (een ornament-variant zoals de
-Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Met "Ook items uit
-minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien.
+Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Uitzonderingen op die
+regel: (bh)-items (alleen in PvP-gebieden te gebruiken, ook voor PvM), echo-items uit Leagues en
+(beta)-items tellen nooit mee, ook niet met dezelfde stats als een gewoon item. Met "Ook items uit
+minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien. De beloningen uit Barbarian
+Assault (Penance-uitrusting zoals de fighter torso) draag je overal en tellen dus gewoon mee; alleen
+de BA-pijlen werken alleen in de minigame.
 
 ## Level-eisen
 
 De level-eisen komen uit de game-cache (`npm run sync-requirements`): per item maximaal zeven eisen
 om het te dragen, plus bij ranged-items het Ranged-level om het te gebruiken (bijv. 46 voor ruby
-bolts (e)). Eisen buiten combat (Slayer, Hunter …) worden getoond, maar tellen niet mee bij
+bolts (e)). Sommige items hebben daar geen eis, terwijl ze er in de game wel een hebben (bijv. de
+Hueycoatl hide coif: 70 Ranged en 40 Defence). Voor die items komt de eis uit de Skill Guide van de
+game (tabel `skill_features`): alleen de gidsen van combat-skills, alleen eisen in combat-skills,
+Agility en Slayer, en niet het betoveren van bolts, zegenen of maken. Zo'n regel geldt voor het item
+van het icoon en voor de stukken die de tekst opsomt ("Mixed hide top, cape, and boots"). Een
+groepsregel zoals "Rune armour" geldt alleen voor het icoon (de rune med helm); voor andere oude
+items kan de eis dus nog ontbreken. Eisen buiten combat (Slayer, Hunter …) worden getoond, maar tellen niet mee bij
 "Alleen wat ik kan dragen", omdat de app die levels niet kent.
 
 ## XP per uur
