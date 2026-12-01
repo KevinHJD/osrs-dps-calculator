@@ -122,6 +122,11 @@ Discord" zet zo'n link met de uitkomst als korte tekst op je klembord. Een link 
 tabblad waar de app al openstaat (dan verandert alleen het #-deel). Na het laden haalt de app de
 link uit de adresbalk, zodat herladen je latere wijzigingen niet vervangt door die van de link.
 
+Staat de app in meer tabbladen open, dan blijven loadouts, bank en inventaris gelijk: slaat een
+tabblad ze op, dan lezen de andere tabbladen ze opnieuw in (`src/state/sync.ts`). De instelling zelf
+(monster, levels, gear) houdt elk tabblad voor zich, zodat je twee setups naast elkaar kunt
+bekijken; na het herladen zie je de instelling die je het laatst hebt gewijzigd.
+
 Een link, de opgeslagen instelling en elke opgeslagen loadout worden bij het openen gecontroleerd
 (`sanitizeSetup` in `src/state/setup.ts`), ook als ze van dezelfde versie zijn. Wat ontbreekt of
 niet klopt, krijgt de standaardwaarde: een onbekende potion of prayer valt weg, levels worden

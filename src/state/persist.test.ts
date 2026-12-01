@@ -29,8 +29,14 @@ async function freshStores(entries: Record<string, string>) {
   const storage = memoryStorage(entries);
   vi.stubGlobal('localStorage', storage);
   vi.resetModules();
-  const [setup, loadouts] = await Promise.all([import('./setup'), import('./loadouts')]);
-  return { storage, ...setup, ...loadouts };
+  const [setup, loadouts, bank, inventory, sync] = await Promise.all([
+    import('./setup'),
+    import('./loadouts'),
+    import('./bank'),
+    import('./inventory'),
+    import('./sync'),
+  ]);
+  return { storage, ...setup, ...loadouts, ...bank, ...inventory, ...sync };
 }
 
 const stored = (state: unknown, version: number) => JSON.stringify({ state, version });
@@ -115,5 +121,74 @@ describe('opgeslagen loadouts bij het laden', () => {
       'osrsdps.loadouts.v1': stored({ loadouts: { a: 1 } }, 1),
     });
     expect(useLoadoutStore.getState().loadouts).toEqual([]);
+  });
+});
+
+describe('de app in twee tabbladen', () => {
+  /** Het event dat een tabblad krijgt als een ander tabblad localStorage wijzigt. */
+  const storageEvent = (key: string | null) => Object.assign(new Event('storage'), { key });
+
+  it('leest loadouts, bank en inventaris opnieuw in als een ander tabblad ze opslaat', async () => {
+    const stores = await freshStores({});
+    const tab = new EventTarget();
+    const stop = stores.syncStoresBetweenTabs(tab);
+    const mine = createDefaultSetup(data);
+    stores.useSetupStore.getState().init(mine);
+    stores.useLoadoutStore.getState().save('Uit dit tabblad', mine);
+
+    // Het andere tabblad schrijft rechtstreeks in de gedeelde localStorage.
+    const other = { ...mine, monster: { name: 'Vorkath', version: '' } };
+    stores.storage.setItem(
+      'osrsdps.loadouts.v1',
+      stored(
+        { loadouts: [{ id: 'b', name: 'Uit het andere tabblad', setup: playerPart(other) }] },
+        1,
+      ),
+    );
+    stores.storage.setItem(
+      'osrsdps.bank.v1',
+      stored({ mode: 'manual', itemIds: [4151], updatedAt: null }, 1),
+    );
+    stores.storage.setItem('osrsdps.inventory.v1', stored({ slots: [4151] }, 1));
+    stores.storage.setItem('osrsdps.setup.v1', stored({ setup: other }, 3));
+    const writes = vi.spyOn(stores.storage, 'setItem');
+    for (const key of [
+      'osrsdps.loadouts.v1',
+      'osrsdps.bank.v1',
+      'osrsdps.inventory.v1',
+      'osrsdps.setup.v1',
+    ]) {
+      tab.dispatchEvent(storageEvent(key));
+    }
+
+    expect(stores.useLoadoutStore.getState().loadouts.map((l) => l.name)).toEqual([
+      'Uit het andere tabblad',
+    ]);
+    expect(stores.useBankStore.getState()).toMatchObject({ mode: 'manual', itemIds: [4151] });
+    expect(stores.useInventoryStore.getState().slots[0]).toBe(4151);
+    // Elk tabblad houdt zijn eigen instelling.
+    expect(stores.useSetupStore.getState().setup?.monster.name).toBe(mine.monster.name);
+    // Opnieuw inlezen schrijft niets terug (anders zouden de tabbladen elkaar blijven sturen).
+    expect(writes).not.toHaveBeenCalled();
+
+    // Na het opheffen van de koppeling gebeurt er niets meer.
+    stop();
+    stores.storage.setItem('osrsdps.loadouts.v1', stored({ loadouts: [] }, 1));
+    tab.dispatchEvent(storageEvent('osrsdps.loadouts.v1'));
+    expect(stores.useLoadoutStore.getState().loadouts).toHaveLength(1);
+  });
+
+  it('leest alles opnieuw in als een ander tabblad localStorage leegmaakt', async () => {
+    const stores = await freshStores({
+      'osrsdps.loadouts.v1': stored(
+        { loadouts: [{ id: 'a', name: 'Oud', setup: playerPart(createDefaultSetup(data)) }] },
+        1,
+      ),
+    });
+    const tab = new EventTarget();
+    stores.syncStoresBetweenTabs(tab);
+    stores.storage.clear();
+    tab.dispatchEvent(storageEvent(null));
+    expect(stores.useLoadoutStore.getState().loadouts).toEqual([]);
   });
 });

@@ -162,6 +162,76 @@ test('een link in een tabblad waar de app al openstaat, laadt ook', async ({ pag
   await expect(ranged).toHaveValue('75');
 });
 
+async function saveLoadout(page: Page, name: string) {
+  const card = page.locator('details.loadouts');
+  if (!(await card.evaluate((details: HTMLDetailsElement) => details.open))) {
+    await card.locator('summary').click();
+  }
+  await card.getByLabel('Naam van de loadout').fill(name);
+  await card.getByRole('button', { name: 'Huidige setup opslaan' }).click();
+}
+
+const stored = (page: Page, key: string) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null')?.state, key);
+
+test('twee tabbladen delen loadouts, bank en inventaris, maar niet de instelling', async ({
+  context,
+}) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  await open(a);
+  await open(b);
+  const start = await monsterShown(b).textContent();
+
+  // Een loadout uit A staat meteen ook in B, en een loadout uit B overschrijft hem niet.
+  await saveLoadout(a, 'Zulrah ranged');
+  await expect(b.locator('details.loadouts summary')).toContainText('(1 opgeslagen)');
+  await saveLoadout(b, 'Vorkath');
+  await expect(a.locator('details.loadouts summary')).toContainText('(2 opgeslagen)');
+  expect(
+    ((await stored(a, LOADOUTS_KEY)) as { loadouts: { name: string }[] }).loadouts.map(
+      (l) => l.name,
+    ),
+  ).toEqual(['Zulrah ranged', 'Vorkath']);
+
+  // Een bank die je in A importeert, gebruikt B meteen; een wijziging in B bewaart hem.
+  const bankA = a.locator('details.bank');
+  await bankA.locator('summary').click();
+  await a
+    .locator('#bank-text')
+    .fill('9185\tRune crossbow\t1\n9242\tRuby bolts (e)\t1500\n4151\tAbyssal whip\t1');
+  await bankA.getByRole('button', { name: 'Importeren', exact: true }).click();
+  await expect(bankA.locator('summary')).toContainText('(3 uitrustingsitems)');
+  const bankB = b.locator('details.bank');
+  await expect(bankB.locator('summary')).toContainText('(3 uitrustingsitems)');
+  await bankB.getByRole('button', { name: 'Zelf afvinken' }).click();
+  await expect(bankA.getByRole('button', { name: 'Zelf afvinken' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(await stored(a, 'osrsdps.bank.v1')).toMatchObject({
+    mode: 'manual',
+    itemIds: [9185, 9242, 4151],
+  });
+
+  // Een item in de inventaris van A ligt ook in die van B.
+  await a.getByText('Inventaris (zoals in het spel)').click();
+  await a.getByLabel('Item zoeken en in je inventaris zetten').fill('Abyssal whip');
+  await a.locator('.invresults button', { hasText: /^Abyssal whip$/ }).click();
+  await b.getByText('Inventaris (zoals in het spel)').click();
+  await expect(b.getByRole('button', { name: 'Abyssal whip aantrekken' })).toBeVisible();
+
+  // Een ander monster in A verandert B niet: elk tabblad houdt zijn eigen instelling. De loadout
+  // daarna laat zien dat B alles van A al heeft binnengekregen.
+  const search = a.getByRole('combobox', { name: 'Zoek een monster' });
+  await search.fill('Vorkath');
+  await search.press('Enter');
+  await expect(monsterShown(a)).toHaveText('Vorkath');
+  await saveLoadout(a, 'Na het monster');
+  await expect(b.locator('details.loadouts summary')).toContainText('(3 opgeslagen)');
+  await expect(monsterShown(b)).toHaveText(start ?? '');
+});
+
 test('na een onverwachte fout kun je opnieuw beginnen met de standaardinstelling', async ({
   page,
   context,
