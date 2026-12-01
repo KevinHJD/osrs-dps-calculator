@@ -203,6 +203,11 @@ test('twee tabbladen delen loadouts, bank en inventaris, maar niet de instelling
   await expect(bankA.locator('summary')).toContainText('(3 uitrustingsitems)');
   const bankB = b.locator('details.bank');
   await expect(bankB.locator('summary')).toContainText('(3 uitrustingsitems)');
+  // De kaart klapt niet vanzelf open of dicht (alleen bij het laden van de pagina): in B was de
+  // bank toen nog leeg, dus de kaart is dicht. Open hem zoals een gebruiker dat doet.
+  if (!(await bankB.evaluate((details: HTMLDetailsElement) => details.open))) {
+    await bankB.locator('summary').click();
+  }
   await bankB.getByRole('button', { name: 'Zelf afvinken' }).click();
   await expect(bankA.getByRole('button', { name: 'Zelf afvinken' })).toHaveAttribute(
     'aria-pressed',

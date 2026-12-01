@@ -199,7 +199,8 @@ Het script laat daarom Crafting, Fletching, Smithing, Herblore, Cooking en Const
 (`MAKE_LEVEL_SKILLS`); die staan in de cache nooit als eis om te dragen. Eisen buiten combat die
 overblijven: Agility (crystal armour, Bow of Faerdhinen), Slayer (leaf-bladed wapens, Boots of
 Brimstone) en Firemaking (Bruma torch). Niet elke eis staat in de cache: de 30 Attack en 30 Magic
-van battlestaves bijvoorbeeld niet, dus die controleert de app niet.
+van battlestaves bijvoorbeeld niet, dus die controleert de app niet. Een variant zonder eigen eisen
+(Barrows 0–100, Dragon claws (or), Black d'hide body (g) …) krijgt de eisen van het basisitem.
 
 De eisen tellen mee bij "Hiervoor heb je nodig" in de uitkomst, "Alleen wat ik kan dragen" in de
 ranglijst en het upgrade-advies, en in de optimizer. Combat levels komen van de speler, levels
@@ -225,5 +226,8 @@ en de basis-XP van spells zitten nog niet in de data.
 - **Unit tests** per formule (`src/engine/formulas.test.ts`) en voor de koppeling.
 - **Upgrade-advies** (`tests/golden/upgrades.test.ts`): het overslaan van items verandert het beste
   item per slot niet (vergeleken met alles uitproberen).
-- **Browsertests** (`tests/e2e/`, `npm run e2e`): de gebouwde app in Chromium op desktop en
-  telefoon, inclusief een axe-controle op toegankelijkheid.
+- **Browsertests** (`tests/e2e/`, `npm run e2e`): de gebouwde app in Chromium op desktop, telefoon
+  en een smalle telefoon (360 px), inclusief een axe-controle op toegankelijkheid. Naast de
+  hoofdroutes (`app.spec.ts`) zijn er tests voor links en opslag (`links.spec.ts`), invoervelden en
+  zoeken (`inputs.spec.ts`) en de kaarten met uitkomst, bank, optimizer en ranglijst
+  (`cards.spec.ts`).
