@@ -109,6 +109,28 @@ describe('upgrade-advies', () => {
     expect(advice.boosts).toEqual([]);
   });
 
+  it('zoekt bij een variant van een wapen dezelfde ammo als bij het basisitem', () => {
+    const s = scenario('Abyssal whip (Lash)');
+    const javelin = equipment.find(
+      (i) => i.name === 'Bronze javelin' && i.version === 'Unpoisoned',
+    );
+    const ammoAdvice = (weaponName: string) => {
+      const weapon = equipment.find((i) => i.name === weaponName)!;
+      const player: Player = {
+        ...buildPlayer(s),
+        style: { name: 'Rapid', type: 'ranged', stance: 'Rapid' },
+        equipment: { ...buildPlayer(s).equipment, weapon, ammo: javelin ?? null },
+      };
+      const advice = upgradeAdvice(player, buildEncounter(s), equipment);
+      return advice.slots
+        .find((entry) => entry.slot === 'ammo')
+        ?.options.map((option) => [option.item.name, option.dps]);
+    };
+    const base = ammoAdvice('Heavy ballista');
+    expect(base).toHaveLength(3);
+    expect(ammoAdvice('Heavy ballista (or)')).toEqual(base);
+  });
+
   it('gebruikt bij een blowpipe de dart in plaats van het ammo-slot', () => {
     const s = scenario('Elite void + Toxic blowpipe + Amethyst dart');
     const advice = upgradeAdvice(buildPlayer(s), buildEncounter(s), equipment);

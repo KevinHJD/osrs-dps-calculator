@@ -102,8 +102,10 @@ function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
     const style = styles.find((s) => s.stance === base.style.stance) ?? styles[0];
     if (!style) continue;
     const blowpipe = isBlowpipe(weapon);
+    // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Rune crossbow (or)).
+    const weaponId = getCanonicalItemId(weapon.id);
     const validAmmo = ammo.filter(
-      (item) => ammoApplicability(weapon.id, item.id) === AmmoApplicability.INCLUDED,
+      (item) => ammoApplicability(weaponId, item.id) === AmmoApplicability.INCLUDED,
     );
     const choices: (EquipmentPiece | null)[] = blowpipe
       ? darts

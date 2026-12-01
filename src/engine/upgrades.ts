@@ -13,7 +13,12 @@ import type {
   PrayerId,
   Skills,
 } from './types';
-import { AmmoApplicability, ammoApplicability, getCanonicalItem } from './wiki/lib/Equipment';
+import {
+  AmmoApplicability,
+  ammoApplicability,
+  getCanonicalItem,
+  getCanonicalItemId,
+} from './wiki/lib/Equipment';
 import type { EquipmentPiece as WikiEquipmentPiece } from './wiki/types/Player';
 
 /** Slots waarvoor het advies een ander item zoekt (wapens staan in de ranglijst). */
@@ -156,10 +161,12 @@ function slotUpgrades(
       }
     } else {
       const inSlot = usable.filter((item) => item.slot === slot);
+      // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Heavy ballista (or)).
+      const weaponId = weapon ? getCanonicalItemId(weapon.id) : undefined;
       const pool =
         slot === 'ammo' && weaponUsesAmmo(weapon)
           ? inSlot.filter(
-              (item) => ammoApplicability(weapon?.id, item.id) === AmmoApplicability.INCLUDED,
+              (item) => ammoApplicability(weaponId, item.id) === AmmoApplicability.INCLUDED,
             )
           : withoutDominated(inSlot, keys);
       for (const item of pool) {

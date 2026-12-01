@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rankRangedCombos } from '../../src/engine';
+import { rankRangedCombos, weaponUsesAmmo } from '../../src/engine';
 import { buildEncounter, buildPlayer, equipment } from './build';
 import { WEBSITE_ANCHORS } from './scenarios';
 
@@ -28,6 +28,43 @@ describe('ranglijst van ranged wapen- en ammo-combinaties', () => {
     );
     expect(blowpipe?.result.maxHit).toBe(10);
     expect(rows.some((r) => r.weapon.category === 'Thrown' && r.ammo === null)).toBe(true);
+  });
+});
+
+describe('varianten van ranged wapens (ornament, kleur, Barrows)', () => {
+  const anchor = WEBSITE_ANCHORS[0]!; // Rune crossbow + Ruby bolts (e)
+  const player = buildPlayer(anchor);
+  const encounter = buildEncounter(anchor);
+  const byId = (id: number) => equipment.find((item) => item.id === id)!;
+
+  it('gebruiken ammo zoals het basisitem', () => {
+    // Rune crossbow (or), Dark bow (Green), Heavy ballista (or), Dragon hunter crossbow (t)
+    for (const id of [26486, 12765, 26712, 25916]) {
+      expect(weaponUsesAmmo(byId(id)), byId(id).name).toBe(true);
+    }
+    expect(weaponUsesAmmo(byId(12926))).toBe(false); // Toxic blowpipe
+  });
+
+  it('combineert een Rune crossbow (or) uit je bank met je bolts', () => {
+    // Rune crossbow (or), Runite bolts, Diamond bolts (e)
+    const rows = rankRangedCombos(player, encounter, equipment, {
+      ownedItemIds: new Set([26486, 9144, 9243]),
+    });
+    expect(rows.map((r) => `${r.weapon.name} + ${r.ammo?.name}`).sort()).toEqual([
+      'Rune crossbow (or) + Diamond bolts (e)',
+      'Rune crossbow (or) + Runite bolts',
+    ]);
+  });
+
+  it("neemt Karil's crossbow mee met een bolt rack", () => {
+    const items = equipment.filter(
+      (item) => item.name === "Karil's crossbow" || item.name === 'Bolt rack',
+    );
+    const rows = rankRangedCombos(player, encounter, items);
+    expect(rows.map((r) => `${r.weapon.name} + ${r.ammo?.name}`)).toEqual([
+      "Karil's crossbow + Bolt rack",
+    ]);
+    expect(rows[0]!.result.dps).toBeGreaterThan(0);
   });
 });
 

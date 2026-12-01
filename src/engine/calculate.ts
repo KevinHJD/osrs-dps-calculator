@@ -18,7 +18,7 @@ import {
   TOMBS_OF_AMASCUT_MONSTER_IDS,
   TOMBS_OF_AMASCUT_PATH_MONSTER_IDS,
 } from './wiki/lib/constants';
-import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
+import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki/lib/Equipment';
 import PlayerVsNPCCalc from './wiki/lib/PlayerVsNPCCalc';
 import { FeatureStatus, getCombatStylesForCategory } from './wiki/shims/utils';
 import { monsterXpModifier, xpPerHour } from './xp';
@@ -170,6 +170,11 @@ export function equipmentTotals(player: Player, encounter: Encounter): Equipment
   };
 }
 
-/** Gebruikt dit wapen ammo uit het ammo-slot (bows, crossbows …)? Thrown wapens en blowpipes niet. */
+/**
+ * Gebruikt dit wapen ammo uit het ammo-slot (bows, crossbows …)? Thrown wapens en blowpipes niet.
+ * De ammo-tabel van de wiki kent alleen basisitems, dus varianten (bijv. Rune crossbow (or)) zoeken
+ * we op via het basisitem.
+ */
 export const weaponUsesAmmo = (weapon: EquipmentPiece | null): boolean =>
-  weapon !== null && ammoApplicability(weapon.id, undefined) !== AmmoApplicability.ALLOWED;
+  weapon !== null &&
+  ammoApplicability(getCanonicalItemId(weapon.id), undefined) !== AmmoApplicability.ALLOWED;
