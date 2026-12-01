@@ -71,6 +71,7 @@ De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
   niet mee.
 - **Magic:** powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
   je bij Speler hebt gekozen.
+- **Salamanders** staan in alle drie, met hun tar: Scorch (melee), Flare (ranged) en Blaze (magic).
 
 Per wapen (en ammo) telt de beste aanvalsstijl, ook bij ranged: de stance van je huidige wapen zegt
 niets als dat een melee- of magic-wapen is. Levels, prayers, potions en de rest van de uitrusting

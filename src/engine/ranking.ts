@@ -13,7 +13,13 @@ import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki
 
 export type RankingStyle = 'ranged' | 'melee' | 'magic';
 
-const RANGED_CATEGORIES: readonly WeaponCategory[] = ['Bow', 'Crossbow', 'Thrown', 'Chinchompas'];
+const RANGED_CATEGORIES: readonly WeaponCategory[] = [
+  'Bow',
+  'Crossbow',
+  'Thrown',
+  'Chinchompas',
+  'Salamander',
+];
 const CAST_STANCES = new Set(['Autocast', 'Defensive Autocast', 'Manual Cast']);
 const MELEE_TYPES = new Set(['stab', 'slash', 'crush']);
 
@@ -119,7 +125,7 @@ interface Attempt {
 }
 
 /** De speler met dit wapen, deze stijl en deze ammo (bij een blowpipe: deze dart). */
-function attempt(
+function attemptWith(
   base: Player,
   weapon: EquipmentPiece,
   style: CombatStyle,
@@ -154,21 +160,28 @@ function rangedAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools
     if (styles.length === 0) continue;
     const choices = ammoChoices(base, weapon, pools);
     for (const style of styles) {
-      for (const ammo of choices) attempts.push(attempt(base, weapon, style, ammo));
+      for (const ammo of choices) attempts.push(attemptWith(base, weapon, style, ammo));
     }
   }
   return attempts;
 }
 
-/** Melee: elk wapen met elk van zijn melee-stijlen (de beste stijl telt). */
-function meleeAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
+/**
+ * Melee: elk wapen met elk van zijn melee-stijlen (de beste stijl telt), en met ammo als het wapen
+ * die gebruikt (een salamander met tar).
+ */
+function meleeAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools): Attempt[] {
   const attempts: Attempt[] = [];
   for (const weapon of usable) {
     // Unarmed-items (greegrees, questitems) slaan net zo hard als je vuisten: niet in de ranglijst.
     if (weapon.slot !== 'weapon' || !weapon.category || weapon.category === 'Unarmed') continue;
-    for (const style of combatStylesFor(weapon)) {
-      if (!style.type || !MELEE_TYPES.has(style.type)) continue;
-      attempts.push(attempt(base, weapon, style, null));
+    const styles = combatStylesFor(weapon).filter(
+      (style) => !!style.type && MELEE_TYPES.has(style.type),
+    );
+    if (styles.length === 0) continue;
+    const choices = ammoChoices(base, weapon, pools);
+    for (const style of styles) {
+      for (const ammo of choices) attempts.push(attemptWith(base, weapon, style, ammo));
     }
   }
   return attempts;
@@ -176,19 +189,27 @@ function meleeAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
 
 /**
  * Magic: powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
- * de speler heeft gekozen (zonder gekozen spell alleen de powered staves).
+ * de speler heeft gekozen (zonder gekozen spell alleen de powered staves). Een wapen dat ammo
+ * gebruikt (een salamander met tar) krijgt die erbij.
  */
-function magicAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
+function magicAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools): Attempt[] {
   const attempts: Attempt[] = [];
   for (const weapon of usable) {
     if (weapon.slot !== 'weapon') continue;
-    for (const style of combatStylesFor(weapon)) {
-      if (style.type !== 'magic') continue;
-      const casts = CAST_STANCES.has(style.stance);
-      if (casts && (!base.spell || style.stance !== 'Autocast')) continue;
-      const next = attempt(base, weapon, style, null);
-      if (!casts) next.player.spell = null;
-      attempts.push(next);
+    const styles = combatStylesFor(weapon).filter(
+      (style) =>
+        style.type === 'magic' &&
+        (!CAST_STANCES.has(style.stance) || (!!base.spell && style.stance === 'Autocast')),
+    );
+    if (styles.length === 0) continue;
+    const choices = ammoChoices(base, weapon, pools);
+    for (const style of styles) {
+      for (const ammo of choices) {
+        const next = attemptWith(base, weapon, style, ammo);
+        // Zonder cast-stijl gebruikt het wapen zijn eigen spell (powered staff) of geen spell.
+        if (!CAST_STANCES.has(style.stance)) next.player.spell = null;
+        attempts.push(next);
+      }
     }
   }
   return attempts;
@@ -213,9 +234,9 @@ export function rankCombos(
   const style = options.style ?? 'ranged';
   const attempts =
     style === 'melee'
-      ? meleeAttempts(base, usable)
+      ? meleeAttempts(base, usable, pools)
       : style === 'magic'
-        ? magicAttempts(base, usable)
+        ? magicAttempts(base, usable, pools)
         : rangedAttempts(base, usable, pools);
 
   const best = new Map<string, RankingRow>();

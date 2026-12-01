@@ -3,10 +3,12 @@ import { expandOwned } from '../../src/data/bankImport';
 import {
   calculate,
   combatStylesFor,
+  rankCombos,
   rankRangedCombos,
   weaponUsesAmmo,
   type Encounter,
   type Player,
+  type RankingStyle,
 } from '../../src/engine';
 import {
   createDefaultSetup,
@@ -163,6 +165,24 @@ describe('ranglijst vanuit de setup van de app', () => {
           ).dps,
       );
     expect(row?.result.dps).toBeCloseTo(Math.max(...dps), 12);
+  });
+
+  it('neemt salamanders met tar mee bij melee, ranged en magic', () => {
+    const { player, encounter } = setupWith({ monster: demon });
+    const items = named('Tecu salamander', 'Irit tar');
+    const expected = {
+      melee: ['Scorch', 2.994],
+      ranged: ['Flare', 2.695],
+      magic: ['Blaze', 3.424],
+    };
+    for (const [style, [styleName, dps]] of Object.entries(expected)) {
+      const rows = rankCombos(player, encounter, items, { style: style as RankingStyle });
+      expect(
+        rows.map((row) => `${row.weapon.name} + ${row.ammo?.name} (${row.style.name})`),
+        style,
+      ).toEqual([`Tecu salamander + Irit tar (${styleName})`]);
+      expect(rows[0]!.result.dps, style).toBeCloseTo(dps as number, 3);
+    }
   });
 
   describe('met alleen de items uit je bank (zoals de worker)', () => {
