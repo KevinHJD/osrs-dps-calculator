@@ -1,0 +1,20 @@
+.footer {
+  margin-top: 24px;
+  padding: 12px 0 24px;
+  font-size: 0.85rem;
+  color: var(--parchment-300);
+  border-top: 1px solid var(--stone-600);
+}
+
+.data {
+  margin: 0 0 6px;
+}
+
+.credits {
+  margin: 0;
+  color: var(--stone-500);
+}
+
+.credits a {
+  color: var(--parchment-300);
+}
