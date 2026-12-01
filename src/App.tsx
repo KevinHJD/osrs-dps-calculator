@@ -21,6 +21,7 @@ import { PlayerPanel } from './ui/features/PlayerPanel';
 import { RankingCard } from './ui/features/RankingCard';
 import { ResultCard } from './ui/features/ResultCard';
 import { StepsCard } from './ui/features/StepsCard';
+import { UpgradeCard } from './ui/features/UpgradeCard';
 
 function CalculatorView({ setup }: { setup: Setup }) {
   const data = useGameData();
@@ -40,6 +41,7 @@ function CalculatorView({ setup }: { setup: Setup }) {
           </form>
           <ResultCard player={player} encounter={encounter} result={result} />
           <KillTimeCard player={player} encounter={encounter} result={result} />
+          <UpgradeCard player={player} encounter={encounter} />
           <RankingCard player={player} encounter={encounter} />
           <LoadoutsCard encounter={encounter} />
           <BankCard />

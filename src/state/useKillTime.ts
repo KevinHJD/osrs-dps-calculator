@@ -21,7 +21,7 @@ export function useKillTime(player: Player, encounter: Encounter): KillTimeState
         status: 'busy',
         points: previous.status === 'error' ? null : previous.points,
       }));
-      void askWorker({ kind: 'killTime', player, encounter }, 'killTime').then((response) => {
+      void askWorker({ kind: 'killTime', player, encounter }, 'extra').then((response) => {
         if (cancelled) return;
         if (response.killTime) setState({ status: 'ready', points: response.killTime });
         else setState({ status: 'error', message: response.error ?? 'Onbekende fout' });

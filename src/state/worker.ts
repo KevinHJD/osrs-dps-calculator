@@ -1,8 +1,8 @@
 import type { WorkerRequest, WorkerResponse } from '../workers/ranking.worker';
 
 /*
- * Gedeelde workers: één voor de ranglijst en de beste setup, en een eigen worker voor de verdeling
- * van de kill-tijd, zodat die lange berekening de ranglijst niet ophoudt.
+ * Gedeelde workers: één voor de ranglijst en de beste setup, en een tweede voor de verdeling van
+ * de kill-tijd en het upgrade-advies, zodat die berekeningen de ranglijst niet ophouden.
  */
 
 type Body = WorkerRequest extends infer R
@@ -11,7 +11,8 @@ type Body = WorkerRequest extends infer R
     : never
   : never;
 
-export type WorkerChannel = 'main' | 'killTime';
+/** 'main': ranglijst en beste setup; 'extra': kill-tijdverdeling en upgrade-advies. */
+export type WorkerChannel = 'main' | 'extra';
 
 let nextId = 0;
 const workers = new Map<WorkerChannel, Worker>();

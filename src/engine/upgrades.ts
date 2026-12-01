@@ -222,7 +222,7 @@ const PRAYER_REQUIREMENTS: Partial<
 };
 
 const PRAYER_SETS: Record<'melee' | 'ranged' | 'magic', PrayerId[][]> = {
-  melee: [['piety'], ['chivalry'], ['ultimate_strength', 'incredible_reflexes']],
+  melee: [['piety'], ['chivalry'], ['ultimate_strength'], ['incredible_reflexes']],
   ranged: [['rigour'], ['deadeye'], ['eagle_eye']],
   magic: [['augury'], ['mystic_vigour'], ['mystic_might']],
 };
@@ -272,7 +272,8 @@ function boostUpgrades(player: Player, encounter: Encounter, baseDps: number): B
 
   for (const [potion, herblore] of POTION_CHOICES[group]) {
     if (player.potions.includes(potion)) continue;
-    const dps = dpsOf({ ...player, potions: [...player.potions, potion] }, encounter);
+    // De app kent één potion tegelijk, dus het advies vervangt de huidige.
+    const dps = dpsOf({ ...player, potions: [potion] }, encounter);
     if (dps - baseDps <= EPSILON) continue;
     result.push({
       kind: 'potion',
