@@ -70,3 +70,16 @@ describe('best in slot voor je levels (alle items die je kunt dragen)', () => {
     },
   );
 });
+
+describe('beste setup als je huidige wapen niet in de lijst staat', () => {
+  it('loopt niet vast en kiest een wapen uit je bank', () => {
+    const scenario = SCENARIOS.find((s) => s.name.startsWith('Toxic blowpipe + Dragon dart'))!;
+    const base = buildPlayer(scenario); // ranged-stijl met een blowpipe
+    const items = bank(['Magic shortbow', 'Rune arrow', 'Dragon longsword', "Black d'hide body"]);
+
+    const result = optimizeGear(base, buildEncounter(scenario), items, 'ranged');
+
+    expect(result.player.equipment.weapon?.name).toBe('Magic shortbow');
+    expect(result.dps).toBeGreaterThan(0);
+  });
+});
