@@ -133,9 +133,15 @@ export function toWikiPlayer(player: Player, monster: WikiMonster): WikiPlayer {
 }
 
 function definitionFor(monster: Monster): WikiMonsterDefinition {
-  definitions ??= new Map(
-    getMonsters().map((definition) => [monsterKey(definition as never), definition]),
-  );
+  if (!definitions) {
+    // Bij dubbele sleutels (zelfde id, naam en versie; in de data alleen Jhallan) telt de eerste,
+    // net als bij het kiezen van het monster in de app en in de referentieroute van de wiki.
+    definitions = new Map();
+    for (const definition of getMonsters()) {
+      const key = monsterKey(definition as never);
+      if (!definitions.has(key)) definitions.set(key, definition);
+    }
+  }
   const definition = definitions.get(monsterKey(monster));
   if (!definition) {
     throw new Error(
