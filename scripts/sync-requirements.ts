@@ -307,10 +307,10 @@ async function main(): Promise<void> {
   );
 }
 
-// Alleen als script. Bij een import van MAKE_LEVEL_SKILLS, parseDump of requirementsOf (bijv. om
-// ze zonder downloaden op het bestaande requirements.json los te laten) downloadt en schrijft het
-// niets.
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Alleen als script: `import.meta.main`, of vóór Node 22.18 via het pad van het script. Bij een
+// import van MAKE_LEVEL_SKILLS, parseDump of requirementsOf (bijv. om ze zonder downloaden op het
+// bestaande requirements.json los te laten) downloadt en schrijft het niets.
+if (import.meta.main ?? import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   main().catch((error: unknown) => {
     console.error(error instanceof SyncError ? `✖ ${error.message}` : error);
     process.exitCode = 1;
