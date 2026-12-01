@@ -5,7 +5,7 @@ import { formatInteger } from '../../ui/format';
 import { guideQuestPoints, tearsSkill, type LampMode } from '../plan';
 import { TEARS_MIN_QP, tearsXp } from '../rewards';
 import { METHOD_KINDS, type QuestsFile } from '../schema';
-import { SKILL_IDS, skillFromName, skillIcon, skillName } from '../skills';
+import { SKILL_IDS, skillFromName, skillIcon, skillName, type SkillId } from '../skills';
 import {
   currentXp,
   targetLevel,
@@ -18,6 +18,42 @@ import { KIND_LABELS, STRATEGIES } from './format';
 
 const clampLevel = (value: number, min = 1) =>
   Math.min(99, Math.max(min, Math.trunc(value || min)));
+
+/**
+ * Getalveld dat je leeg kunt maken om een nieuw getal te typen: alleen geldige getallen worden
+ * opgeslagen (binnen min en max); bij verlaten toont het weer de opgeslagen waarde.
+ */
+function NumberField({
+  value,
+  min,
+  max,
+  onCommit,
+  disabled,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  onCommit: (value: number) => void;
+  disabled?: boolean;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return (
+    <input
+      type="number"
+      min={min}
+      max={max}
+      inputMode="numeric"
+      disabled={disabled}
+      value={draft ?? String(value)}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const parsed = Number.parseInt(e.target.value, 10);
+        if (Number.isFinite(parsed)) onCommit(Math.min(max, Math.max(min, parsed)));
+      }}
+      onBlur={() => setDraft(null)}
+    />
+  );
+}
 
 type Status = { kind: 'idle' | 'busy' } | { kind: 'ok' | 'error'; text: string };
 
@@ -41,7 +77,7 @@ function Hiscores() {
       updatePlanner({ xp: next, hiscoresAt: new Date().toISOString() });
       setStatus({
         kind: 'ok',
-        text: `XP van ${username.trim()} opgehaald.${missing.length > 0 ? ` Niet in de hiscores (te laag): ${missing.join(', ')}; vul die zelf in.` : ''}`,
+        text: `XP van ${username.trim()} opgehaald.${missing.length > 0 ? ` Niet in de hiscores (te laag): ${missing.join(', ')}. Vul die zelf in bij "Alle levels zelf invullen".` : ''}`,
       });
     } catch (error) {
       setStatus({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
@@ -102,63 +138,98 @@ export function SkillFieldset() {
             key={id}
             type="button"
             aria-pressed={id === skill}
-            aria-label={`${skillName(id)}, level ${levelForXp(currentXp(settings, id))}`}
+            aria-label={`${skillName(id)}, level ${settings.xp[id] === undefined ? 'onbekend' : levelForXp(currentXp(settings, id))}`}
             title={skillName(id)}
             onClick={() => updatePlanner({ skill: id })}
           >
             <WikiImage file={skillIcon(id)} size={22} alt="" />
-            <b aria-hidden="true">{levelForXp(currentXp(settings, id))}</b>
+            <b aria-hidden="true">
+              {settings.xp[id] === undefined ? '–' : levelForXp(currentXp(settings, id))}
+            </b>
           </button>
         ))}
       </div>
       <div className="three">
         <label>
           Level nu
-          <input
-            type="number"
+          <NumberField
+            value={level}
             min={1}
             max={99}
-            inputMode="numeric"
-            value={level}
-            onChange={(e) => {
-              const next = clampLevel(e.target.valueAsNumber);
-              if (next !== level) setXp(xpForLevel(next));
+            onCommit={(next) => {
+              if (next !== level || settings.xp[skill] === undefined) setXp(xpForLevel(next));
             }}
           />
         </label>
         <label>
           XP nu
-          <input
-            type="number"
-            min={0}
-            max={MAX_XP}
-            inputMode="numeric"
-            value={Math.round(xp)}
-            onChange={(e) => setXp(Math.trunc(e.target.valueAsNumber || 0))}
-          />
+          <NumberField value={Math.round(xp)} min={0} max={MAX_XP} onCommit={setXp} />
         </label>
         <label>
           Doel-level
-          <input
-            type="number"
+          <NumberField
+            value={target}
             min={2}
             max={99}
-            inputMode="numeric"
-            value={target}
-            onChange={(e) =>
-              updatePlanner({
-                targets: { ...settings.targets, [skill]: clampLevel(e.target.valueAsNumber, 2) },
-              })
-            }
+            onCommit={(next) => updatePlanner({ targets: { ...settings.targets, [skill]: next } })}
           />
         </label>
       </div>
       <p className="info">
         {skillName(skill)} {level} → {target}:{' '}
         <b>{formatInteger(Math.max(0, xpForLevel(target) - xp))} XP</b> te gaan.
+        {settings.xp[skill] === undefined &&
+          ` Je ${skillName(skill)}-level is nog onbekend; vul het in of haal je XP op.`}
       </p>
       <Hiscores />
+      <AllLevels />
     </fieldset>
+  );
+}
+
+/** Alle levels in één keer zelf invullen; leeg is onbekend. */
+function AllLevels() {
+  const xp = usePlannerStore((s) => s.xp);
+  const setLevel = (skill: SkillId, raw: string) => {
+    const others = Object.fromEntries(Object.entries(xp).filter(([id]) => id !== skill)) as Partial<
+      Record<SkillId, number>
+    >;
+    const value = Number.parseInt(raw, 10);
+    if (!Number.isFinite(value)) {
+      updatePlanner({ xp: others });
+      return;
+    }
+    const level = clampLevel(value);
+    const known = xp[skill];
+    // Een exacte XP uit de hiscores blijft staan zolang die bij het ingevulde level past.
+    const keep = known !== undefined && levelForXp(known) === level;
+    updatePlanner({ xp: { ...others, [skill]: keep ? known : xpForLevel(level) } });
+  };
+
+  return (
+    <details className="alllevels">
+      <summary>Alle levels zelf invullen</summary>
+      <div className="plevels">
+        {SKILL_IDS.map((id) => (
+          <label key={id} title={skillName(id)}>
+            <WikiImage file={skillIcon(id)} size={20} alt="" />
+            <span className="sr">{skillName(id)}</span>
+            <input
+              type="number"
+              min={1}
+              max={99}
+              inputMode="numeric"
+              placeholder="?"
+              value={xp[id] === undefined ? '' : levelForXp(xp[id])}
+              onChange={(e) => setLevel(id, e.target.value)}
+            />
+          </label>
+        ))}
+      </div>
+      <p className="info">
+        Leeg betekent onbekend. Onbekende levels tellen bij de eisen van methodes als gehaald.
+      </p>
+    </details>
   );
 }
 
@@ -329,40 +400,20 @@ function SourcesFieldset({ quests }: { quests: QuestsFile }) {
           <div className="three">
             <label>
               Weken
-              <input
-                type="number"
+              <NumberField
+                value={tears.weeks}
                 min={0}
                 max={104}
-                inputMode="numeric"
-                value={tears.weeks}
-                onChange={(e) =>
-                  updatePlanner({
-                    tears: {
-                      ...tears,
-                      weeks: Math.min(104, Math.max(0, Math.trunc(e.target.valueAsNumber || 0))),
-                    },
-                  })
-                }
+                onCommit={(weeks) => updatePlanner({ tears: { ...tears, weeks } })}
               />
             </label>
             <label>
               Quest points
-              <input
-                type="number"
+              <NumberField
+                value={questPoints}
                 min={0}
                 max={500}
-                inputMode="numeric"
-                value={questPoints}
-                onChange={(e) =>
-                  updatePlanner({
-                    tears: {
-                      ...tears,
-                      questPoints: Number.isFinite(e.target.valueAsNumber)
-                        ? Math.max(0, Math.trunc(e.target.valueAsNumber))
-                        : null,
-                    },
-                  })
-                }
+                onCommit={(qp) => updatePlanner({ tears: { ...tears, questPoints: qp } })}
               />
             </label>
             <label className="chk tight">
@@ -417,20 +468,13 @@ function SourcesFieldset({ quests }: { quests: QuestsFile }) {
             {(['hard', 'elite'] as const).map((tier) => (
               <label key={tier}>
                 {tier === 'hard' ? 'Hard (15.000 XP, vanaf 50)' : 'Elite (50.000 XP, vanaf 70)'}
-                <input
-                  type="number"
+                <NumberField
+                  value={settings.extraDiaries[tier]}
                   min={0}
                   max={12}
-                  inputMode="numeric"
-                  value={settings.extraDiaries[tier]}
                   disabled={settings.lampMode !== 'doel'}
-                  onChange={(e) =>
-                    updatePlanner({
-                      extraDiaries: {
-                        ...settings.extraDiaries,
-                        [tier]: Math.min(12, Math.max(0, Math.trunc(e.target.valueAsNumber || 0))),
-                      },
-                    })
+                  onCommit={(count) =>
+                    updatePlanner({ extraDiaries: { ...settings.extraDiaries, [tier]: count } })
                   }
                 />
               </label>

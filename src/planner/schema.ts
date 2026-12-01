@@ -138,3 +138,43 @@ export const skillMethodsFileSchema = z.object({
 export type TrainingMethod = z.infer<typeof methodSchema>;
 export type MethodKind = (typeof METHOD_KINDS)[number];
 export type SkillMethodsFile = z.infer<typeof skillMethodsFileSchema>;
+
+/* ---------- Banked XP: recepten en shops (npm run sync-banked) ---------- */
+
+/** Skills waarvoor de wiki recepten met XP heeft die je bank kan omzetten in XP. */
+export const BANKED_SKILLS = [
+  'herblore',
+  'cooking',
+  'crafting',
+  'fletching',
+  'smithing',
+  'construction',
+] as const;
+
+export const bankedRecipeSchema = z.object({
+  /** null bij een hulprecept zonder skill, zoals fijnmaken met een pestle and mortar. */
+  skill: z.enum(BANKED_SKILLS).nullable(),
+  level: z.number().int().min(1).max(99),
+  xp: z.number().min(0),
+  output: z.string().nullable(),
+  outputQty: z.number().positive(),
+  /** [naam, aantal] */
+  materials: z.array(z.tuple([z.string().min(1), z.number().positive()])).min(1),
+});
+
+export const shopItemSchema = z.object({
+  /** Laagste prijs in coins. */
+  price: z.number().min(0),
+  shops: z.array(z.string()).min(1),
+});
+
+export const bankedFileSchema = z.object({
+  bron: z.object({ wiki: z.string(), syncedAt: z.string() }),
+  recipes: z.array(bankedRecipeSchema).min(100),
+  /** Items die je in een shop voor coins kunt kopen, met de naam in kleine letters als sleutel. */
+  shops: z.record(z.string(), shopItemSchema),
+});
+
+export type BankedSkill = (typeof BANKED_SKILLS)[number];
+export type BankedRecipe = z.infer<typeof bankedRecipeSchema>;
+export type BankedFile = z.infer<typeof bankedFileSchema>;

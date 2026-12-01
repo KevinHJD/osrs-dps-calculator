@@ -16,6 +16,19 @@ account, skill, XP en doel-level: wat je in het ene tabblad kiest, staat ook in 
   eerder stopt, telt alleen voor dat stuk van je traject (bijvoorbeeld "level 38 → 70"). Sorteren
   kan op minste tijd, minste acties, goedkoopst of level. Bij een ironman staat in plaats van GP hoe
   lastig de supplies zijn; methodes die niet bij je account passen, kun je erbij laten zien.
+- **Banked XP**: lees je bank in (de export van de RuneLite-plugin Bank Memory, of een lijst met
+  aantallen) en zie hoeveel XP erin zit voor Herblore, Cooking, Crafting, Fletching, Smithing of
+  Construction. De bank uit "Mijn bank" in de DPS-calculator telt ook mee.
+  - Recepten van de wiki, met de hele keten: grimy herb → schoonmaken (XP) → unfinished potion →
+    potion, en het fijnmaken van secondaries (unicorn horn → dust, chocolate bar → dust …).
+  - Eerst het product met de meeste XP per schaars ingrediënt; wat overblijft, gaat naar het
+    volgende beste product. Zo gaan je ranarrs naar prayer potions zolang je snape grass hebt.
+  - Secondaries die in een shop voor coins te koop zijn (eye of newt, vial of water, chocolate dust
+    …) tellen als beschikbaar, met een boodschappenlijst. Uit te zetten.
+  - Alleen recepten tot je doel-level. De uitkomst zegt hoeveel XP je nu meteen kunt maken en welk
+    level je eerst nodig hebt voor de rest. De calculator kan vanaf je bank verder rekenen.
+  - Nooit iets waardevols uit elkaar halen: als hulprecept alleen het fijnmaken van gangbare
+    secondaries.
 - **Skill guide**: per level wat er vrijkomt: trainingsmethodes, quests met een eis in deze skill
   (met "boostbaar") en de trainingsdoelen uit de optimale questgids, plus het advies van de wiki
   voor ironmen of normale accounts. Levels die je al hebt, krijgen een vinkje; het volgende level
@@ -122,6 +135,7 @@ Easy en medium staan als stappen in de optimale gids. Hard en elite vul je zelf 
 | Bestand                      | Bron                                                                                                                                                             | Bijwerken                  |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | `public/data/quests.json`    | OSRS Wiki: Quest experience rewards, Module:SkillChoice, Optimal quest guide (beide), bucket `quest`, categorieën free-to-play quests en miniquests              | `npm run sync-quests`      |
+| `public/data/banked.json`    | OSRS Wiki: recepten (bucket `recipe`) en shops (bucket `storeline`), voor banked XP; zonder beloningswinkels en schijnprijzen                                    | `npm run sync-banked`      |
 | `src/planner/methods/*.json` | Zelf samengesteld uit `<Skill> training` en `Ironman Guide/<Skill>` op de wiki (december 2026), 304 methodes; zie [het onderzoek](trainingsplanner-onderzoek.md) | met de hand, zie hieronder |
 
 `npm run sync-quests` controleert de uitkomst met de zod-schema's in `src/planner/schema.ts` en

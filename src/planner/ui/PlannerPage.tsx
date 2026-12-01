@@ -59,6 +59,7 @@ function Planner({ quests }: { quests: QuestsFile }) {
           plan={plan}
           account={settings.account}
           levelsKnown={Object.keys(settings.xp).length >= SKILL_IDS.length - 4}
+          startKnown={settings.xp[skill] !== undefined}
         />
         <MethodsCard skill={skill} level={levelForXp(startXp)} input={input} />
         <QuestGoalCard quests={quests} />

@@ -3,10 +3,16 @@ import { z } from 'zod';
 /*
  * Levels ophalen uit de officiële OSRS-hiscores. Jagex staat geen verzoeken uit een browser toe
  * (CORS), daarom gaat het verzoek, net als in de wiki-calculator, via de proxy van de OSRS Wiki.
- * Group Ironmen staan gewoon in de hoofdhiscores.
+ *
+ * We vragen de gewone en de ironman-hiscores op (daar staan ook hardcore en ultimate ironmen in)
+ * en nemen per skill de regel met een level en XP. Zo werkt het ook als één tabel een fout geeft
+ * of een skill zonder XP teruggeeft. Group Ironmen staan in de gewone hiscores.
  */
 
-const HISCORES_URL = 'https://oldschool.runescape.wiki/cors/m=hiscore_oldschool/index_lite.json';
+const HISCORE_TABLES = ['hiscore_oldschool', 'hiscore_oldschool_ironman'] as const;
+
+const tableUrl = (table: (typeof HISCORE_TABLES)[number], name: string): string =>
+  `https://oldschool.runescape.wiki/cors/m=${table}/index_lite.json?player=${encodeURIComponent(name)}`;
 
 /** Skills die de rekenkern zelf gebruikt; de rest bewaren we onder hun eigen naam (bijv. slayer). */
 const ENGINE_SKILLS: Record<string, string> = {
@@ -58,20 +64,69 @@ export function parseHiscores(json: unknown): HiscoreLevels {
   return { levels, unranked };
 }
 
-async function requestHiscores(username: string, signal?: AbortSignal): Promise<unknown> {
-  const name = username.trim().replace(/\s+/g, '_');
-  if (!name) throw new Error('Vul eerst een naam in.');
+const tableSchema = z.object({
+  skills: z.array(
+    z.object({ name: z.string(), rank: z.number(), level: z.number(), xp: z.number() }),
+  ),
+});
+
+type HiscoreTable = z.infer<typeof tableSchema>;
+
+/**
+ * Voegt de gewone en de ironman-hiscores samen: per skill de regel met een level en XP (in beide
+ * tabellen zijn die gelijk, alleen de rank verschilt).
+ */
+export function mergeHiscoreTables(tables: readonly unknown[]): HiscoreTable {
+  const best = new Map<string, HiscoreTable['skills'][number]>();
+  for (const table of tables) {
+    // Een tabel met een onverwacht antwoord slaan we over; de andere kan nog bruikbaar zijn.
+    const parsed = tableSchema.safeParse(table);
+    if (!parsed.success) continue;
+    for (const skill of parsed.data.skills) {
+      const current = best.get(skill.name);
+      if (!current || (!hasLevel(current) && hasLevel(skill))) best.set(skill.name, skill);
+    }
+  }
+  return { skills: [...best.values()] };
+}
+
+type TableResult =
+  { kind: 'ok'; json: unknown } | { kind: 'missing' } | { kind: 'error'; message: string };
+
+async function requestTable(url: string, signal?: AbortSignal): Promise<TableResult> {
   let response: Response;
   try {
-    response = await fetch(`${HISCORES_URL}?player=${encodeURIComponent(name)}`, { signal });
-  } catch {
-    throw new Error(
-      'De hiscores zijn niet bereikbaar. Vul je levels zelf in, of probeer het later.',
-    );
+    response = await fetch(url, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return {
+      kind: 'error',
+      message: 'De hiscores zijn niet bereikbaar. Vul je levels zelf in, of probeer het later.',
+    };
   }
-  if (response.status === 404) throw new Error(`"${username.trim()}" staat niet in de hiscores.`);
-  if (!response.ok) throw new Error(`De hiscores gaven een fout (HTTP ${response.status}).`);
-  return response.json();
+  if (response.status === 404) return { kind: 'missing' };
+  if (!response.ok)
+    return { kind: 'error', message: `De hiscores gaven een fout (HTTP ${response.status}).` };
+  try {
+    return { kind: 'ok', json: await response.json() };
+  } catch {
+    return { kind: 'error', message: 'De hiscores gaven een onleesbaar antwoord.' };
+  }
+}
+
+async function requestHiscores(username: string, signal?: AbortSignal): Promise<HiscoreTable> {
+  const name = username.trim().replace(/\s+/g, '_');
+  if (!name) throw new Error('Vul eerst een naam in.');
+  const results = await Promise.all(
+    HISCORE_TABLES.map((table) => requestTable(tableUrl(table, name), signal)),
+  );
+  const found = results.flatMap((r) => (r.kind === 'ok' ? [r.json] : []));
+  const merged = mergeHiscoreTables(found);
+  if (merged.skills.length > 0) return merged;
+  if (found.length > 0) throw new Error('De hiscores gaven een onleesbaar antwoord.');
+  const error = results.find((r) => r.kind === 'error');
+  if (error?.kind === 'error') throw new Error(error.message);
+  throw new Error(`"${username.trim()}" staat niet in de hiscores.`);
 }
 
 export async function fetchHiscores(
@@ -80,12 +135,6 @@ export async function fetchHiscores(
 ): Promise<HiscoreLevels> {
   return parseHiscores(await requestHiscores(username, signal));
 }
-
-const statsSchema = z.object({
-  skills: z.array(
-    z.object({ name: z.string(), rank: z.number(), level: z.number(), xp: z.number() }),
-  ),
-});
 
 export interface HiscoreStat {
   level: number;
@@ -97,7 +146,7 @@ export interface HiscoreStat {
 /** Level en XP per skill, met de skillnaam in kleine letters als sleutel (zonder Overall). */
 export function parseHiscoreStats(json: unknown): Record<string, HiscoreStat> {
   const stats: Record<string, HiscoreStat> = {};
-  for (const skill of statsSchema.parse(json).skills) {
+  for (const skill of tableSchema.parse(json).skills) {
     if (skill.name === 'Overall') continue;
     const ranked = hasLevel(skill);
     stats[skill.name.toLowerCase()] = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseHiscores, parseHiscoreStats } from './hiscores';
+import { mergeHiscoreTables, parseHiscores, parseHiscoreStats } from './hiscores';
 
 describe('hiscores', () => {
   it('zet de levels om naar de sleutels van de rekenkern en slaat ongerankte skills over', () => {
@@ -57,5 +57,43 @@ describe('hiscores', () => {
       herblore: { level: 38, xp: 31000, ranked: true },
       hunter: { level: 1, xp: 0, ranked: false },
     });
+  });
+
+  it('vult skills die op de gewone hiscores ontbreken aan uit de ironman-hiscores', () => {
+    const main = {
+      skills: [
+        { id: 0, name: 'Overall', rank: 1_900_000, level: 1150, xp: 4_000_000 },
+        { id: 1, name: 'Attack', rank: 900_000, level: 80, xp: 2_000_000 },
+        { id: 16, name: 'Herblore', rank: -1, level: 1, xp: -1 },
+      ],
+      activities: [],
+    };
+    const ironman = {
+      skills: [
+        { id: 0, name: 'Overall', rank: 150_000, level: 1150, xp: 4_000_000 },
+        { id: 1, name: 'Attack', rank: 120_000, level: 80, xp: 2_000_000 },
+        { id: 16, name: 'Herblore', rank: 200_000, level: 28, xp: 11_243 },
+      ],
+      activities: [],
+    };
+    const merged = mergeHiscoreTables([main, ironman]);
+    expect(parseHiscoreStats(merged)).toEqual({
+      attack: { level: 80, xp: 2_000_000, ranked: true },
+      herblore: { level: 28, xp: 11_243, ranked: true },
+    });
+    expect(parseHiscores(merged).unranked).toEqual([]);
+    // Alleen de gewone hiscores: Herblore blijft onbekend.
+    expect(parseHiscores(mergeHiscoreTables([main])).unranked).toEqual(['Herblore']);
+  });
+
+  it('slaat een tabel met een onverwacht antwoord over', () => {
+    const main = {
+      skills: [{ id: 1, name: 'Attack', rank: 900_000, level: 80, xp: 2_000_000 }],
+    };
+    const merged = mergeHiscoreTables([main, { error: 'tijdelijk niet beschikbaar' }]);
+    expect(parseHiscoreStats(merged)).toEqual({
+      attack: { level: 80, xp: 2_000_000, ranked: true },
+    });
+    expect(mergeHiscoreTables([{ error: 'x' }]).skills).toEqual([]);
   });
 });

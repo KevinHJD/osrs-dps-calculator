@@ -157,11 +157,14 @@ export function RouteCard({
   plan,
   account,
   levelsKnown,
+  startKnown,
 }: {
   plan: Plan;
   account: AccountType;
   /** Zijn de levels van (bijna) alle skills bekend, bijvoorbeeld uit de hiscores? */
   levelsKnown: boolean;
+  /** Is de huidige XP van deze skill bekend (ingevuld of uit de hiscores)? */
+  startKnown: boolean;
 }) {
   const excluded = usePlannerStore((s) => s.excluded);
   const free = plan.totals.quest + plan.totals.lamp + plan.totals.diary + plan.totals.tears;
@@ -212,6 +215,12 @@ export function RouteCard({
               </div>
             </dl>
             <ul className="notes">
+              {!startKnown && (
+                <li className="bad">
+                  Je huidige {skillName(plan.skill)}-level is onbekend, dus de route begint bij
+                  level {startLevel}. Vul je level links in of haal je XP op met je RuneScape-naam.
+                </li>
+              )}
               {actions.length > 0 && <li>Nodig: {actions.join(' · ')}.</li>}
               {assumedRequirements && (
                 <li className="bad">
