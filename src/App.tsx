@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { calculate } from './engine';
 import { useGameData } from './data/gameData';
 import { GameDataProvider } from './data/GameDataProvider';
+import { decodeSetup } from './state/deeplink';
 import {
   createDefaultSetup,
   resolveEncounter,
@@ -11,6 +12,7 @@ import {
 } from './state/setup';
 import { DataFooter } from './ui/components/DataFooter';
 import { BankCard } from './ui/features/BankCard';
+import { LoadoutsCard } from './ui/features/LoadoutsCard';
 import { GearPanel } from './ui/features/GearPanel';
 import { MiniBar } from './ui/features/MiniBar';
 import { MonsterPanel } from './ui/features/MonsterPanel';
@@ -37,6 +39,7 @@ function CalculatorView({ setup }: { setup: Setup }) {
           </form>
           <ResultCard player={player} encounter={encounter} result={result} />
           <RankingCard player={player} encounter={encounter} />
+          <LoadoutsCard encounter={encounter} />
           <BankCard />
           <StepsCard steps={result.steps} />
         </div>
@@ -50,8 +53,15 @@ function Calculator() {
   const setup = useSetupStore((state) => state.setup);
   const init = useSetupStore((state) => state.init);
   useEffect(() => {
-    if (!setup) init(createDefaultSetup(data));
-  }, [setup, init, data]);
+    // Een deeplink (#s=…) gaat voor; daarna de opgeslagen instelling; anders de standaard.
+    const fromLink = decodeSetup(window.location.hash);
+    if (fromLink) {
+      init(fromLink);
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    } else if (!useSetupStore.getState().setup) {
+      init(createDefaultSetup(data));
+    }
+  }, [init, data]);
   return setup ? <CalculatorView setup={setup} /> : null;
 }
 

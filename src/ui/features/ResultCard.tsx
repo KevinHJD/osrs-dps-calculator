@@ -4,6 +4,7 @@ import {
   missingRequirements,
   monsterXpModifier,
   playerBoosts,
+  weaponUsesAmmo,
   type CalcResult,
   type Encounter,
   type Player,
@@ -56,7 +57,11 @@ export function ResultCard({
   const setup = useSetup();
   const { weapon, ammo } = player.equipment;
   const blowpipe = weapon !== null && /blowpipe/i.test(weapon.name);
-  const second = blowpipe ? (data.itemsById.get(player.blowpipeDartId ?? -1) ?? null) : ammo;
+  const second = blowpipe
+    ? (data.itemsById.get(player.blowpipeDartId ?? -1) ?? null)
+    : weaponUsesAmmo(weapon)
+      ? ammo
+      : null;
   const infinite = hasInfiniteHp(encounter.monster);
   const [xpSkill, xpValue] = Object.entries(result.xpPerHour).find(([skill]) => skill !== 'hp') ?? [
     '',
