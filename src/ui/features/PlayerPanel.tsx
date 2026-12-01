@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   combatStylesFor,
   playerBoosts,
@@ -39,14 +39,19 @@ type LookupStatus = { kind: 'idle' | 'busy' } | { kind: 'ok' | 'error'; text: st
 function HiscoresLookup() {
   const setup = useSetup();
   const [status, setStatus] = useState<LookupStatus>({ kind: 'idle' });
+  // Loopt er al een opvraging, dan doet Enter niets (anders wint het antwoord dat het laatst komt).
+  const busy = useRef(false);
 
   const lookup = async () => {
+    if (busy.current) return;
+    busy.current = true;
     setStatus({ kind: 'busy' });
     try {
       const { levels, unranked } = await fetchHiscores(setup.username);
       updateSetup((s) => {
         const skills = { ...s.skills };
-        const otherLevels = { ...s.otherLevels };
+        // Alleen de overige levels van deze speler; die van een eerder opgezochte naam vervallen.
+        const otherLevels: Record<string, number> = {};
         for (const [skill, level] of Object.entries(levels)) {
           if (skill in skills) skills[skill as keyof typeof skills] = level;
           else otherLevels[skill] = level;
@@ -59,6 +64,8 @@ function HiscoresLookup() {
       });
     } catch (error) {
       setStatus({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
+    } finally {
+      busy.current = false;
     }
   };
 

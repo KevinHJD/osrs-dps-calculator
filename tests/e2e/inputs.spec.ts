@@ -148,3 +148,61 @@ test('Magic Dart kun je kiezen; de max hit volgt uit je Magic-level', async ({ p
   await expect(spell.locator('option', { hasText: /^(Bind|Confuse|Tele Block) / })).toHaveCount(0);
   await expect(spell.locator('option', { hasText: '(max 0)' })).toHaveCount(0);
 });
+
+test.describe('hiscores', () => {
+  // Nep-hiscores: Twee staat niet gerankt in Hunter (te laag). Elk antwoord duurt een halve seconde.
+  const players: Record<string, [string, number, number][]> = {
+    Een: [
+      ['Attack', 10, 90],
+      ['Slayer', 10, 80],
+      ['Hunter', 10, 70],
+    ],
+    Twee: [
+      ['Attack', 10, 60],
+      ['Slayer', 10, 50],
+      ['Hunter', -1, 1],
+    ],
+  };
+  let requested: string[] = [];
+
+  test.beforeEach(async ({ page }) => {
+    requested = [];
+    await page.route(/index_lite\.json\?player=/, async (route) => {
+      const player = new URL(route.request().url()).searchParams.get('player') ?? '';
+      requested.push(player);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const skills = (players[player] ?? []).map(([name, rank, level]) => ({ name, rank, level }));
+      await route.fulfill({
+        json: { skills: [{ name: 'Overall', rank: 10, level: 100 }, ...skills] },
+      });
+    });
+    await open(page);
+    await page.getByRole('button', { name: 'Uit de hiscores' }).click();
+  });
+
+  test('Enter tijdens het ophalen start geen tweede opvraging', async ({ page }) => {
+    const name = page.getByRole('searchbox', { name: /^RuneScape-naam/ });
+    await name.fill('Een');
+    await name.press('Enter');
+    await expect(page.getByRole('button', { name: 'Bezig…' })).toBeDisabled();
+    await name.press('Enter');
+    await expect(page.getByText('Levels van Een opgehaald.')).toBeVisible();
+    expect(requested).toEqual(['Een']);
+  });
+
+  test('de levels van een eerder opgezochte naam vervallen', async ({ page }) => {
+    const name = page.getByRole('searchbox', { name: /^RuneScape-naam/ });
+    const others = page.getByText(/^Uit de hiscores, voor de level-eisen:/);
+    await name.fill('Een');
+    await page.getByRole('button', { name: 'Levels ophalen' }).click();
+    await expect(page.getByText('Levels van Een opgehaald.')).toBeVisible();
+    await expect(others).toHaveText('Uit de hiscores, voor de level-eisen: Hunter 70 · Slayer 80');
+
+    await name.fill('Twee');
+    await page.getByRole('button', { name: 'Levels ophalen' }).click();
+    await expect(page.getByText(/^Levels van Twee opgehaald\./)).toBeVisible();
+    await expect(others).toHaveText('Uit de hiscores, voor de level-eisen: Slayer 50');
+    expect((await stored(page)).otherLevels).toEqual({ slayer: 50 });
+    expect((await stored(page)).skills.atk).toBe(60);
+  });
+});
