@@ -180,8 +180,9 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
       </div>
       {rankStyle === 'magic' && !player.spell && (
         <p className="info">
-          Alleen staves met een ingebouwde spell. Kies bij Speler een staff met "Spell"-stijl en een
-          spell om ook gewone staves mee te nemen.
+          Je hebt geen spell gekozen: gewone staves rekenen met de sterkste standaard-spell per
+          element voor je Magic-level. Kies bij Speler een staff met "Spell"-stijl en een spell om
+          met die spell te rekenen.
         </p>
       )}
       {ranking.status === 'error' && (

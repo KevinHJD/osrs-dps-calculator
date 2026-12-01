@@ -514,6 +514,18 @@ test.describe('ranglijst', () => {
     await expect(row.locator('.nm')).not.toContainText('niet in je bank');
   });
 
+  test('magic zonder gekozen spell: gewone staves met de standaard-spell', async ({ page }) => {
+    await page.goto('');
+    const rank = page.locator('section.rank');
+    await rank.locator('.tabs').getByRole('button', { name: 'Magic' }).click();
+    await expect(rank).toContainText('sterkste standaard-spell per element');
+    await expect(rank).not.toContainText('Alleen staves met een ingebouwde spell');
+    // Magic 99 tegen de Gemstone Crab (geen zwakte): de surges zijn even sterk, dus wind.
+    await expect(
+      rank.locator('ol li .nm small', { hasText: 'Wind Surge (autocast)' }).first(),
+    ).toBeVisible({ timeout: 20_000 });
+  });
+
   test('markeert je wapen ook als je niet de beste stijl gebruikt', async ({ page }) => {
     await openWith(
       page,
