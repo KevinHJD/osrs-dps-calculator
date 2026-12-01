@@ -78,8 +78,9 @@ niets als dat een melee- of magic-wapen is. Levels, prayers, potions en de rest 
 blijven gelijk. Met alleen de items uit je bank telt, als je geen passende ammo hebt, de ammo uit je
 setup (als die bij het wapen past; anders valt het wapen af), en bij een blowpipe zonder losse darts
 de dart uit je setup: die zit in de blowpipe en staat niet in een bankexport. Weggelaten worden:
-cosmetische varianten, lege of kapotte versies en (standaard) items die alleen in een minigame
-werken. De kolom "Kill ≈" is HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact.
+cosmetische varianten, lege of kapotte versies (ook Barrows-items op 0; van Barrows telt de
+onbeschadigde versie) en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is
+HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact.
 
 ## Hiscores
 

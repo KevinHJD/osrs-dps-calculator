@@ -3,6 +3,7 @@ import { expandOwned } from '../../src/data/bankImport';
 import {
   calculate,
   combatStylesFor,
+  combinedRequirements,
   rankCombos,
   rankRangedCombos,
   weaponUsesAmmo,
@@ -10,6 +11,9 @@ import {
   type Player,
   type RankingStyle,
 } from '../../src/engine';
+import { canonicalItemId } from '../../src/engine/adapter';
+import { candidates } from '../../src/engine/ranking';
+import { getCanonicalItemId } from '../../src/engine/wiki/lib/Equipment';
 import {
   createDefaultSetup,
   findItemByName,
@@ -83,6 +87,50 @@ describe('varianten van ranged wapens (ornament, kleur, Barrows)', () => {
       "Karil's crossbow + Bolt rack",
     ]);
     expect(rows[0]!.result.dps).toBeGreaterThan(0);
+  });
+
+  it('kiest bij Barrows-items de onbeschadigde versie, nooit de kapotte (0)', () => {
+    // Versie 0 komt alleen bij Barrows-items voor; anders klopt versionRank niet meer.
+    const barrows = /^(Echo )?(ahrim|dharok|guthan|karil|torag|verac)'s /i;
+    const zero = equipment.filter((item) => item.version === '0');
+    expect(zero.length).toBeGreaterThan(0);
+    expect(zero.filter((item) => !barrows.test(item.name))).toEqual([]);
+
+    const usable = candidates(equipment, {});
+    expect(usable.filter((item) => item.version === '0')).toEqual([]);
+    const chosen = (name: string) => usable.find((item) => item.name === name);
+    expect(chosen("Karil's crossbow")).toMatchObject({ id: 4734, version: 'Undamaged' });
+    expect(chosen("Torag's hammers")).toMatchObject({ id: 4747, version: 'Undamaged' });
+    expect(chosen("Dharok's helm")).toMatchObject({ id: 4716, version: 'Undamaged' });
+  });
+
+  it('geeft varianten zonder eigen level-eisen de eisen van het basisitem', () => {
+    const { requirements } = readGameData();
+    // Torag's hammers (0), Dragon claws (or), Black d'hide body (g), Bandos tassets (or)
+    for (const [variant, base] of [
+      [4962, 4747],
+      [26708, 13652],
+      [12381, 2503],
+      [26719, 11834],
+    ] as const) {
+      expect(requirements[String(variant)], String(variant)).toBeUndefined();
+      const expected = combinedRequirements([base], requirements);
+      expect(expected.length).toBeGreaterThan(0);
+      expect(combinedRequirements([variant], requirements), String(variant)).toEqual(expected);
+    }
+    // Ook in de ranglijst, bijvoorbeeld voor Dragon claws (or) uit je bank.
+    const [claws] = rankCombos(player, encounter, equipment, {
+      style: 'melee',
+      ownedItemIds: new Set([26708]),
+      requirements,
+    });
+    expect(claws?.requirements).toEqual([{ skill: 'atk', level: 60 }]);
+  });
+
+  it('zoekt het basisitem net als de wiki op', () => {
+    for (const item of equipment) {
+      expect(canonicalItemId(item.id), item.name).toBe(getCanonicalItemId(item.id));
+    }
   });
 });
 

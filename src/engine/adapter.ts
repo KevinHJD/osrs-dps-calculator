@@ -11,7 +11,11 @@ import type {
 import { SKILL_KEYS } from './types';
 import Potion from './wiki/enums/Potion';
 import { Prayer, PrayerMap } from './wiki/enums/Prayer';
-import { calculateAttackSpeed, calculateEquipmentBonusesFromGear } from './wiki/lib/Equipment';
+import {
+  calculateAttackSpeed,
+  calculateEquipmentBonusesFromGear,
+  equipmentAliases,
+} from './wiki/lib/Equipment';
 import { getMonsters, INITIAL_MONSTER_INPUTS } from './wiki/lib/Monsters';
 import { scaleMonster } from './wiki/lib/MonsterScaling';
 import { equipmentData, registerData, type RawMonster } from './wiki/shims/data';
@@ -57,6 +61,25 @@ export function registerEngineData(data: {
  */
 export const registeredItem = (id: number): EquipmentPiece | null =>
   (equipmentData.find((item) => item.id === id) as unknown as EquipmentPiece | undefined) ?? null;
+
+let canonicalIds: Map<number, number> | null = null;
+
+/**
+ * Id van het basisitem van een variant (Barrows 0–100, (or), kleuren …), zoals getCanonicalItemId
+ * van de wiki. Die doorzoekt bij elke aanroep alle varianten; dit gebruikt een opzoektabel.
+ */
+export function canonicalItemId(id: number): number {
+  if (!canonicalIds) {
+    canonicalIds = new Map();
+    // Dezelfde volgorde als getCanonicalItemId: het eerste basisitem met deze variant wint.
+    for (const [base, variants] of Object.entries(equipmentAliases)) {
+      for (const variant of variants) {
+        if (!canonicalIds.has(variant)) canonicalIds.set(variant, Number(base));
+      }
+    }
+  }
+  return canonicalIds.get(id) ?? id;
+}
 
 export const toWikiPrayer = (id: PrayerId): Prayer =>
   Prayer[id.toUpperCase() as keyof typeof Prayer] as Prayer;

@@ -35,14 +35,16 @@ export interface RankOptions {
 }
 
 /**
- * Voorkeur voor een versie van een item: zonder versie, dan geladen/actief, dan met ladingen, en
- * leeg of onopgeladen pas als laatste. Kapotte en vastgezette versies doen niet mee.
+ * Voorkeur voor een versie van een item: zonder versie, dan geladen/actief/onbeschadigd, dan met
+ * ladingen (of deels versleten, zoals Barrows 100–25), en leeg of onopgeladen pas als laatste.
+ * Kapotte en vastgezette versies doen niet mee; versie 0 komt alleen bij Barrows-items voor en is
+ * de kapotte versie.
  */
 function versionRank(version: string): number {
   const v = version.toLowerCase();
-  if (/broken|locked/.test(v)) return Number.POSITIVE_INFINITY;
+  if (/broken|locked/.test(v) || v === '0') return Number.POSITIVE_INFINITY;
   if (v === '') return 0;
-  if (/^(charged|active|normal|regular|unpoisoned|restored)$/.test(v)) return 1;
+  if (/^(charged|active|normal|regular|unpoisoned|restored|undamaged)$/.test(v)) return 1;
   if (/^\d+$/.test(v)) return 2;
   if (/uncharged|inactive|empty/.test(v)) return 5;
   return 3;
