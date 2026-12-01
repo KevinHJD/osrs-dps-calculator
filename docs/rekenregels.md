@@ -65,17 +65,18 @@ Kandarin diary en zonder de regel "geslaagde hit minimaal 1". De golden tests re
 
 De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
 
-- **Ranged:** elk ranged wapen met alle ammo die het volgens de wiki-calculator kan gebruiken
-  (`ammoApplicability`), en elke blowpipe met alle darts.
-- **Melee:** elk wapen met elk van zijn melee-stijlen; per wapen telt de beste stijl. Unarmed-items
-  (greegrees, questitems) doen niet mee.
+- **Ranged:** elk ranged wapen met elk van zijn ranged-stijlen en alle ammo die het volgens de
+  wiki-calculator kan gebruiken (`ammoApplicability`), en elke blowpipe met alle darts.
+- **Melee:** elk wapen met elk van zijn melee-stijlen. Unarmed-items (greegrees, questitems) doen
+  niet mee.
 - **Magic:** powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
   je bij Speler hebt gekozen.
 
-Bij ranged Levels, prayers, potions en de rest van de uitrusting blijven gelijk. De stijl met
-dezelfde stance (bijv. rapid) wordt gekozen. Weggelaten worden: cosmetische varianten, lege of kapotte
-versies en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is HP ÷ DPS,
-zonder overkill; de kill-tijd bovenaan de pagina is exact.
+Per wapen (en ammo) telt de beste aanvalsstijl, ook bij ranged: de stance van je huidige wapen
+zegt niets als dat een melee- of magic-wapen is. Levels, prayers, potions en de rest van de
+uitrusting blijven gelijk. Weggelaten worden: cosmetische varianten, lege of kapotte versies en
+(standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is HP ÷ DPS, zonder
+overkill; de kill-tijd bovenaan de pagina is exact.
 
 ## Hiscores
 

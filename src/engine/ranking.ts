@@ -88,7 +88,11 @@ function withWeapon(base: Player, weapon: EquipmentPiece, style: CombatStyle): P
   };
 }
 
-/** Ranged: elk wapen met alle ammo die het kan gebruiken (blowpipes met alle darts). */
+/**
+ * Ranged: elk wapen met elk van zijn ranged-stijlen en alle ammo die het kan gebruiken (blowpipes
+ * met alle darts). Per wapen en ammo telt de beste stijl, net als bij melee: de stance van het
+ * huidige wapen zegt niets als dat een melee- of magic-wapen is.
+ */
 function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
   const ammo = usable.filter((item) => item.slot === 'ammo');
   const darts = usable.filter(
@@ -99,8 +103,7 @@ function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
     if (weapon.slot !== 'weapon' || !RANGED_CATEGORIES.includes(weapon.category as WeaponCategory))
       continue;
     const styles = combatStylesFor(weapon).filter((s) => s.type === 'ranged');
-    const style = styles.find((s) => s.stance === base.style.stance) ?? styles[0];
-    if (!style) continue;
+    if (styles.length === 0) continue;
     const blowpipe = isBlowpipe(weapon);
     // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Rune crossbow (or)).
     const weaponId = getCanonicalItemId(weapon.id);
@@ -112,11 +115,13 @@ function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
       : validAmmo.length > 0
         ? validAmmo
         : [null];
-    for (const option of choices) {
-      const player = withWeapon(base, weapon, style);
-      if (!blowpipe && option) player.equipment = { ...player.equipment, ammo: option };
-      player.blowpipeDartId = blowpipe ? (option?.id ?? null) : base.blowpipeDartId;
-      attempts.push({ weapon, ammo: option, style, player });
+    for (const style of styles) {
+      for (const option of choices) {
+        const player = withWeapon(base, weapon, style);
+        if (!blowpipe && option) player.equipment = { ...player.equipment, ammo: option };
+        player.blowpipeDartId = blowpipe ? (option?.id ?? null) : base.blowpipeDartId;
+        attempts.push({ weapon, ammo: option, style, player });
+      }
     }
   }
   return attempts;

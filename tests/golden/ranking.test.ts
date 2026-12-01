@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { rankRangedCombos, weaponUsesAmmo } from '../../src/engine';
+import { calculate, combatStylesFor, rankRangedCombos, weaponUsesAmmo } from '../../src/engine';
+import {
+  createDefaultSetup,
+  findItemByName,
+  resolveEncounter,
+  resolvePlayer,
+  type Setup,
+} from '../../src/state/setup';
+import { readGameData } from '../helpers/gameData';
 import { buildEncounter, buildPlayer, equipment } from './build';
 import { WEBSITE_ANCHORS } from './scenarios';
 
@@ -97,5 +105,55 @@ describe('ranglijst voor melee en magic', async () => {
       },
     );
     expect(withSpell.some((r) => r.style.stance === 'Autocast')).toBe(true);
+  });
+});
+
+describe('ranglijst vanuit de setup van de app', () => {
+  const data = readGameData();
+  const item = (name: string) => {
+    const found = findItemByName(data, name);
+    if (!found) throw new Error(`${name} niet gevonden`);
+    return found;
+  };
+  const named = (...names: string[]) =>
+    data.equipment.filter((candidate) => names.includes(candidate.name));
+  /** De standaardsetup (66 Ranged, Rune crossbow + Ruby bolts (e)) met aanpassingen. */
+  const setupWith = (change: Partial<Setup>) => {
+    const setup = { ...createDefaultSetup(data), ...change };
+    return { player: resolvePlayer(setup, data), encounter: resolveEncounter(setup, data) };
+  };
+  const demon = { name: 'Abyssal demon', version: 'Standard' };
+
+  it('rekent ranged met de beste ranged-stijl, ook met een melee-wapen in de hand', () => {
+    const { player, encounter } = setupWith({
+      monster: demon,
+      styleName: 'Lash',
+      stance: 'Controlled',
+      equipment: { ...createDefaultSetup(data).equipment, weapon: item('Abyssal whip').id },
+    });
+    const [row, ...rest] = rankRangedCombos(
+      player,
+      encounter,
+      named('Rune crossbow', 'Ruby bolts (e)'),
+    );
+    expect(rest).toEqual([]);
+    expect(`${row?.weapon.name} + ${row?.ammo?.name}`).toBe('Rune crossbow + Ruby bolts (e)');
+    expect(row?.style.stance).toBe('Rapid');
+    expect(row?.result.dps).toBeCloseTo(3.464, 3);
+    // Gelijk aan de beste losse berekening over alle ranged-stijlen.
+    const dps = combatStylesFor(row!.weapon)
+      .filter((style) => style.type === 'ranged')
+      .map(
+        (style) =>
+          calculate(
+            {
+              ...player,
+              style,
+              equipment: { ...player.equipment, weapon: row!.weapon, ammo: row!.ammo },
+            },
+            encounter,
+          ).dps,
+      );
+    expect(row?.result.dps).toBeCloseTo(Math.max(...dps), 12);
   });
 });
