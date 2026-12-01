@@ -101,6 +101,14 @@ function ItemPicker({
     [data, slot, onlyOwned, owned],
   );
   const results = useMemo(() => searchByName(items, query, itemLabel).slice(0, 60), [items, query]);
+  // Hoeveel treffers buiten je bank vallen (bijv. een gewone Coif die je niet hebt).
+  const hidden = useMemo(() => {
+    if (!onlyOwned || !owned || !query) return 0;
+    const all = data.equipment.filter((item) => item.slot === slot);
+    return (
+      searchByName(all, query, itemLabel).length - searchByName(items, query, itemLabel).length
+    );
+  }, [data, slot, onlyOwned, owned, query, items]);
   const pick = (item: EquipmentPiece | null) => {
     updateSetup((s) => equip(s, slot, item, data));
     onClose();
@@ -147,6 +155,14 @@ function ItemPicker({
           if (e.key === 'Escape') onClose();
         }}
       />
+      {hidden > 0 && (
+        <p className="info">
+          {results.length === 0 ? 'Niets gevonden in je bank. ' : ''}
+          <button type="button" className="link" onClick={() => setOnlyOwned(false)}>
+            Toon ook {hidden} {hidden === 1 ? 'item' : 'items'} buiten je bank
+          </button>
+        </p>
+      )}
       <ul className="plist">
         {results.map((item) => (
           <li key={item.id}>

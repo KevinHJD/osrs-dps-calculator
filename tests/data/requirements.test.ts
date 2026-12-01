@@ -20,6 +20,27 @@ describe('level-eisen uit de game-cache', () => {
     ]); // Masori body (f)
   });
 
+  it('vult eisen aan uit de Skill Guide als de params in de cache ze missen', () => {
+    expect(of(30073)).toEqual([
+      ['ranged', 70],
+      ['def', 40],
+    ]); // Hueycoatl hide coif
+    expect(of(29280)).toEqual([
+      ['ranged', 60],
+      ['def', 50],
+    ]); // Mixed hide top
+    expect(of(29286)).toEqual([
+      ['ranged', 60],
+      ['def', 50],
+    ]); // Mixed hide boots: "Mixed hide top, cape, and boots"
+    expect(of(29283)).toEqual([['ranged', 60]]); // Mixed hide legs
+    expect(of(10499)).toEqual([['ranged', 50]]); // Ava's accumulator
+    expect(of(1391)).toEqual([
+      ['magic', 30],
+      ['atk', 30],
+    ]); // Battlestaff
+  });
+
   it('neemt alle zeven eisen van void mee', () => {
     expect(of(11664)).toContainEqual(['prayer', 22]); // Void ranger helm
     expect(of(11664)).toHaveLength(7);
@@ -27,6 +48,8 @@ describe('level-eisen uit de game-cache', () => {
 
   it('markeert items die alleen in een minigame werken', () => {
     expect(file.restricted['22230']).toBe('Barbarian Assault'); // Barbed arrow
+    expect(file.restricted['10551']).toBeUndefined(); // Fighter torso: beloning, overal te dragen
+    expect(file.restricted['10555']).toBeUndefined(); // Penance skirt
     expect(Object.values(file.restricted)).toContain('The Gauntlet');
     expect(file.restricted['20997']).toBeUndefined(); // Twisted bow
   });
