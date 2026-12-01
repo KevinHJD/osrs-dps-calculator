@@ -39,6 +39,7 @@ export {
   createSkills,
   NO_DEFENCE_REDUCTIONS,
 } from './defaults';
+export { dartFitsBlowpipe, fittingDartId, isBlowpipe } from './blowpipe';
 export { optimizeGear, type OptimizeResult } from './optimizer';
 export { rankCombos, rankRangedCombos, type RankingStyle, type RankOptions } from './ranking';
 export {

@@ -1,4 +1,5 @@
 import { calculate, weaponUsesAmmo } from './calculate';
+import { dartFitsBlowpipe, isBlowpipe, isDart } from './blowpipe';
 import { prayerInfo } from './adapter';
 import { ENGINE_ITEM_NAMES } from './engineItems.generated';
 import { candidates } from './ranking';
@@ -139,9 +140,6 @@ export function withoutDominated(
 const dpsOf = (player: Player, encounter: Encounter): number =>
   calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
 
-const isBlowpipe = (weapon: EquipmentPiece | null): boolean =>
-  weapon !== null && /blowpipe/i.test(weapon.name);
-
 function slotUpgrades(
   player: Player,
   encounter: Encounter,
@@ -156,10 +154,8 @@ function slotUpgrades(
     if (slot === 'shield' && weapon?.isTwoHanded) continue;
     let options: ItemUpgrade[] = [];
     if (slot === 'ammo' && isBlowpipe(weapon)) {
-      // Bij een blowpipe telt de dart, niet het ammo-slot.
-      const darts = usable.filter(
-        (item) => item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name),
-      );
+      // Bij een blowpipe telt de dart, niet het ammo-slot; alleen darts die erin passen.
+      const darts = usable.filter((item) => isDart(item) && dartFitsBlowpipe(weapon, item));
       for (const dart of darts) {
         if (dart.id === player.blowpipeDartId) continue;
         const dps = dpsOf({ ...player, blowpipeDartId: dart.id }, encounter);

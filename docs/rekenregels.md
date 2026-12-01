@@ -66,8 +66,9 @@ Kandarin diary en zonder de regel "geslaagde hit minimaal 1". De golden tests re
 De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
 
 - **Ranged:** elk ranged wapen met alle ammo die het volgens de wiki-calculator kan gebruiken
-  (`ammoApplicability`), en elke blowpipe met alle darts. Per wapen telt de beste stijl (meestal
-  rapid).
+  (`ammoApplicability`), en elke blowpipe met de darts die erin passen (OSRS Wiki, "Blowpipe"):
+  camphor tot mithril, ironwood tot adamant, rosewood tot rune, en de toxic (en blazing) blowpipe
+  alle darts. Per wapen telt de beste stijl (meestal rapid).
 - **Melee:** elk wapen met elk van zijn melee-stijlen; per wapen telt de beste stijl. Unarmed-items
   (greegrees, questitems) doen niet mee.
 - **Magic:** powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
@@ -76,6 +77,9 @@ De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
   hetzelfde niveau raken even hard, dus alleen een zwakte van het monster maakt verschil (bijv. fire
   tegen Vorkath). Zonder zwakte kiest de app wind: die heeft alleen air runes en een catalytic rune
   nodig.
+
+Past de dart die je bij Uitrusting hebt gekozen niet in je blowpipe (bijv. dragon darts in een
+rosewood blowpipe), dan rekent de app met de sterkste dart die wel past.
 
 Levels, prayers, potions en de rest van de uitrusting blijven gelijk. Bij gelijke DPS staat het
 gewone, oudste item (laagste item-nummer) voorop. Weggelaten worden: cosmetische varianten, lege of
@@ -108,6 +112,9 @@ ranglijst, daarna per slot het beste item, en dat herhaald tot er niets meer ver
 waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bonus niet. Een item
 dat geen DPS toevoegt, komt er niet in: zo'n slot blijft leeg (of houdt wat je al droeg). Ammo die
 het gekozen wapen niet gebruikt, gaat eruit, en bij autocast gaat de spell mee.
+
+Is je bank in deze browser nog leeg, dan opent "Uit mijn bank" het blok Mijn bank met de stappen om
+te importeren. Staat je bank op "Niet gebruiken", dan zet de knop hem weer aan en zoekt meteen.
 
 ## Maak-eisen
 

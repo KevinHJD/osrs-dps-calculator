@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Encounter, Player, RankingStyle } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { makeableItemIds, useOwnedItemIds } from '../../state/bank';
+import { expandOwned } from '../../data/bankImport';
+import { makeableItemIds, useBankStore, useOwnedItemIds } from '../../state/bank';
 import { knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
 import { useOptimizer } from '../../state/useOptimizer';
 import { formatDps } from '../format';
@@ -15,6 +16,16 @@ const STYLES: { id: RankingStyle; label: string }[] = [
 
 type Source = 'levels' | 'bank';
 
+/** Opent "Mijn bank" en springt ernaartoe, zodat je je bank kunt importeren. */
+function showBank() {
+  const card = document.getElementById('mijn-bank');
+  if (!(card instanceof HTMLDetailsElement)) return;
+  card.open = true;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  document.getElementById('bank-text')?.focus({ preventScroll: true });
+}
+
 /**
  * Zoekt de uitrusting met de hoogste DPS: "Voor mijn levels" uit alles wat je kunt dragen (best in
  * slot, of je het hebt of niet), "Uit mijn bank" alleen uit wat je hebt. Alleen DPS telt.
@@ -23,6 +34,9 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
   const data = useGameData();
   const setup = useSetup();
   const owned = useOwnedItemIds(data);
+  const bankSize = useBankStore((s) => s.itemIds.length);
+  const bankOff = useBankStore((s) => s.mode === 'off');
+  const [bankHint, setBankHint] = useState(false);
   const { state, run, reset } = useOptimizer();
   const [withMakeable, setWithMakeable] = useState(false);
   const [source, setSource] = useState<Source>('levels');
@@ -31,18 +45,31 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
   );
 
   const start = (from: Source) => {
-    if (from === 'bank' && !owned) return;
+    let ids = owned;
+    if (from === 'bank' && !ids) {
+      const bank = useBankStore.getState();
+      if (bank.itemIds.length === 0) {
+        // Nog geen bank in deze browser: open "Mijn bank" met de stappen om te importeren.
+        setBankHint(true);
+        showBank();
+        return;
+      }
+      // Je bank is bewaard, maar stond op "Niet gebruiken": zet hem weer aan en zoek meteen.
+      bank.setMode('runelite');
+      ids = expandOwned(bank.itemIds, data);
+    }
+    setBankHint(false);
     setSource(from);
     void run({
       player,
       encounter,
       style,
       ownedItemIds:
-        from === 'levels' || !owned
+        from === 'levels' || !ids
           ? null
           : [
               ...new Set([
-                ...owned,
+                ...ids,
                 ...(withMakeable
                   ? makeableItemIds(data.recipes, player.skills, knownOtherLevels(setup))
                   : []),
@@ -87,20 +114,25 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
         <button type="button" disabled={state.status === 'busy'} onClick={() => start('levels')}>
           {state.status === 'busy' && source === 'levels' ? 'Zoeken…' : 'Voor mijn levels'}
         </button>
-        <button
-          type="button"
-          disabled={state.status === 'busy' || !owned}
-          title={owned ? undefined : 'Importeer eerst je bank bij "Mijn bank"'}
-          onClick={() => start('bank')}
-        >
+        <button type="button" disabled={state.status === 'busy'} onClick={() => start('bank')}>
           {state.status === 'busy' && source === 'bank' ? 'Zoeken…' : 'Uit mijn bank'}
         </button>
       </div>
       <p className="info">
         <b>Voor mijn levels</b>: de beste combinatie uit alles wat je kunt dragen, of je het hebt of
         niet (best in slot). <b>Uit mijn bank</b>: alleen wat je hebt
-        {owned ? '' : ' (importeer eerst je bank)'}.
+        {owned
+          ? '.'
+          : bankOff && bankSize > 0
+            ? '. Je bank staat nu op "Niet gebruiken"; de knop zet hem weer aan.'
+            : '. Je bank is in deze browser nog leeg; de knop opent "Mijn bank" om hem te importeren.'}
       </p>
+      {bankHint && !owned && (
+        <p className="info err" role="status">
+          Importeer eerst je bank bij "Mijn bank" (hieronder). Klik daarna opnieuw op "Uit mijn
+          bank".
+        </p>
+      )}
       {owned && (
         <label className="chk">
           <input

@@ -1,3 +1,4 @@
+import { dartFitsBlowpipe, isBlowpipe, isDart } from './blowpipe';
 import { calculate, combatStylesFor } from './calculate';
 import { combinedRequirements, type RequirementsTable } from './requirements';
 import type {
@@ -73,8 +74,6 @@ export function candidates(
   );
 }
 
-const isBlowpipe = (weapon: EquipmentPiece): boolean => /blowpipe/i.test(weapon.name);
-
 interface Attempt {
   weapon: EquipmentPiece;
   ammo: EquipmentPiece | null;
@@ -118,15 +117,13 @@ function bestStyle(
 }
 
 /**
- * Ranged: elk wapen met alle ammo die het kan gebruiken (blowpipes met alle darts), in de beste
+ * Ranged: elk wapen met alle ammo die het kan gebruiken (blowpipes met de darts die erin passen), in de beste
  * ranged-stijl van dat wapen. Die stijl bepalen we één keer per wapen met de sterkste munitie; de
  * keuze tussen bijv. Rapid en Accurate hangt niet af van welke pijl je gebruikt.
  */
 function rangedAttempts(base: Player, usable: EquipmentPiece[], encounter: Encounter): Attempt[] {
   const ammo = usable.filter((item) => item.slot === 'ammo');
-  const darts = usable.filter(
-    (item) => item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name),
-  );
+  const darts = usable.filter(isDart);
   const attempts: Attempt[] = [];
   for (const weapon of usable) {
     if (weapon.slot !== 'weapon' || !RANGED_CATEGORIES.includes(weapon.category as WeaponCategory))
@@ -138,7 +135,7 @@ function rangedAttempts(base: Player, usable: EquipmentPiece[], encounter: Encou
       (item) => ammoApplicability(weapon.id, item.id) === AmmoApplicability.INCLUDED,
     );
     const choices: (EquipmentPiece | null)[] = blowpipe
-      ? darts
+      ? darts.filter((dart) => dartFitsBlowpipe(weapon, dart))
       : validAmmo.length > 0
         ? validAmmo
         : [null];
