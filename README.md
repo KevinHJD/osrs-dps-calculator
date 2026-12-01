@@ -10,8 +10,8 @@ kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het s
 | Fase | Inhoud                                                     | Status    |
 | ---- | ---------------------------------------------------------- | --------- |
 | 1    | Projectopzet, CI, data-sync, datamodel en typen            | klaar     |
-| 2    | Rekenkern (ranged, melee, magic), met golden tests         | in review |
-| 3    | UI voor ranged: monster, speler, gear, uitkomst, ranglijst | gepland   |
+| 2    | Rekenkern (ranged, melee, magic), met golden tests         | klaar     |
+| 3    | UI voor ranged: monster, speler, gear, uitkomst, ranglijst | in review |
 | 4    | Melee en magic                                             | gepland   |
 | 5    | Mijn bank, loadouts, vergelijken en deeplinks              | gepland   |
 | 6    | Speciale effecten, special attacks, kill-tijd, publicatie  | gepland   |
@@ -27,16 +27,17 @@ npm ci
 npm run dev
 ```
 
-| Commando                  | Wat het doet                                       |
-| ------------------------- | -------------------------------------------------- |
-| `npm run dev`             | ontwikkelserver                                    |
-| `npm run build`           | productiebuild in `dist/`                          |
-| `npm run lint`            | ESLint en Prettier-controle                        |
-| `npm run typecheck`       | TypeScript-controle van app, scripts en tests      |
-| `npm test`                | alle tests (Vitest)                                |
-| `npm run sync-data`       | data bijwerken vanuit de wiki-DPS-calculator       |
-| `npm run vendor-engine`   | rekenkern van de wiki-calculator opnieuw overnemen |
-| `npm run golden:generate` | verwachte waarden van de golden tests vastleggen   |
+| Commando                    | Wat het doet                                       |
+| --------------------------- | -------------------------------------------------- |
+| `npm run dev`               | ontwikkelserver                                    |
+| `npm run build`             | productiebuild in `dist/`                          |
+| `npm run lint`              | ESLint en Prettier-controle                        |
+| `npm run typecheck`         | TypeScript-controle van app, scripts en tests      |
+| `npm test`                  | alle tests (Vitest)                                |
+| `npm run sync-data`         | data bijwerken vanuit de wiki-DPS-calculator       |
+| `npm run sync-requirements` | level-eisen en minigame-items uit de game-cache    |
+| `npm run vendor-engine`     | rekenkern van de wiki-calculator opnieuw overnemen |
+| `npm run golden:generate`   | verwachte waarden van de golden tests vastleggen   |
 
 GitHub Actions draait lint, typecheck, tests en build bij elke push en pull request, en publiceert
 `main` op GitHub Pages.
@@ -60,6 +61,12 @@ onderaan de pagina.
 - Kleine, bekende datafouten worden automatisch rechtgezet en gemeld (bijvoorbeeld wapencategorie
   `blunt` → `Blunt`). Bij een echte schemafout stopt het script met een overzicht per item.
 - Achter een proxy: `NODE_USE_ENV_PROXY=1 npm run sync-data`.
+
+`npm run sync-requirements` haalt de level-eisen van items uit de game-cache (de openbare export
+[Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps)) en schrijft ze naar
+`public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
+spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues); de
+ranglijst laat die standaard weg.
 
 ## Bronnen en licenties
 

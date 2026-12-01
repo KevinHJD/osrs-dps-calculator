@@ -60,10 +60,28 @@ Kandarin diary en zonder de regel "geslaagde hit minimaal 1". De golden tests re
 | Hunters' sunlight crossbow + Sunlight antler |      14 |   96,97% |             3,771 |                                3,807 |
 | Rosewood blowpipe + Adamant dart             |      10 |   94,96% |             3,957 |                                4,028 |
 
+## Ranglijst
+
+De ranglijst (`rankRangedCombos`, in de app in een Web Worker) combineert elk ranged wapen met alle
+ammo die het volgens de wiki-calculator kan gebruiken (`ammoApplicability`), en elke blowpipe met
+alle darts. Levels, prayers, potions en de rest van de uitrusting blijven gelijk. De stijl met
+dezelfde stance (bijv. rapid) wordt gekozen. Weggelaten worden: cosmetische varianten, lege of kapotte
+versies en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is HP ÷ DPS,
+zonder overkill; de kill-tijd bovenaan de pagina is exact.
+
+## Level-eisen
+
+De level-eisen komen uit de game-cache (`npm run sync-requirements`): per item maximaal zeven eisen
+om het te dragen, plus bij ranged-items het Ranged-level om het te gebruiken (bijv. 46 voor ruby
+bolts (e)). Eisen buiten combat (Slayer, Hunter …) worden getoond, maar tellen niet mee bij
+"Alleen wat ik kan dragen", omdat de app die levels niet kent.
+
 ## XP per uur
 
 XP per uur = DPS × 3.600 × XP per schadepunt. Ranged: 4 XP (longrange 2 ranged + 2 defence), plus
-1⅓ hitpoints-XP. Monster-specifieke XP-bonussen en de basis-XP van spells zitten nog niet in de data.
+1⅓ hitpoints-XP. De Gemstone Crab geeft 12,5% minder XP (factor 0,875, overgenomen uit de geteste
+ranged-calculator). Andere monster-specifieke XP-bonussen en de basis-XP van spells zitten nog niet
+in de data.
 
 ## Tests
 
