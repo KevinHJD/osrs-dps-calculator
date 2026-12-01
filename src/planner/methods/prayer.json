@@ -1,0 +1,426 @@
+{
+  "skill": "prayer",
+  "summaryIronman": "Prayer gaat voor ironmen langzamer omdat je alle bones zelf moet verzamelen; sla de eerste levels over met quests (The Restless Ghost, Priest in Peril, Holy Grail, Recruitment Drive, Ghosts Ahoy, Spirits of the Elid e.a.: samen ongeveer level 37) en mik op 43 voor de protection prayers. Gebruik daarna elke bone op een XP-altaar: de Ironman Guide noemt de chaos altar in de Wilderness (gemiddeld 700% XP, ongeveer 500k XP/h, maar met PK-risico) als efficiëntste, met de gilded altar (75 Construction), de libation bowl in Varlamore (30 Prayer, Children of the Sun) en de Ectofuntus (veilig, aanbevolen voor hardcore ironmen) als alternatieven, en vanaf ongeveer 70 offering spells tijdens Slayer. Bones komen vooral van green dragons in de Wilderness (de snelste bron, met looting bag), blue dragons met safespots, Slayer-taken en bosses zoals Vorkath, Zulrah en de Dagannoth Kings; Minotaurs' Rest (54 Sailing) levert big bones. Ensouled heads, een bonecrusher/ash sanctifier en Pest Control geven extra XP zonder bones te verbruiken.",
+  "summaryMain": "Voor een normaal account is bones offeren op een gilded altar met twee aangestoken incense burners het snelst (ongeveer 640k XP/h met dragon bones, 1,3M met superior dragon bones), eventueel op het altaar van een house party als je geen 75 Construction hebt. De chaos altar in de Wilderness kost door de 50% kans op behoud van de bone ongeveer de helft per XP, maar met PK-risico; de libation bowl zit qua prijs en snelheid daartussen. Ensouled heads zijn een goedkoop, rustiger alternatief, en offering spells (84/92 Magic) geven tegelijk Magic XP.",
+  "methods": [
+    {
+      "id": "prayer-bury-bones",
+      "skill": "prayer",
+      "name": "Bones begraven",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 43500
+        }
+      ],
+      "xpPerAction": 15,
+      "actionLabel": "big bones",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 23
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Bones uit combat (bijv. big bones van hill giants of moss giants); in F2P ook uit de Bone Yard in de Wilderness."
+      },
+      "consumes": "bones of ashes",
+      "notes": "Basis-XP zonder vermenigvuldiger: alleen zinvol op de allerlaagste levels of in F2P. De wiki noemt big bones (15 XP) ongeveer 43.500 XP/h; in F2P zijn gekochte vile ashes (25 XP) goedkoper per XP. Ironmen bewaren betere bones voor een altaar.",
+      "source": "Free-to-play Prayer training#Buying Vile Ashes; Ironman Guide/Prayer"
+    },
+    {
+      "id": "prayer-ectofuntus",
+      "skill": "prayer",
+      "name": "Ectofuntus (Port Phasmatys)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 52000
+        }
+      ],
+      "xpPerAction": 288,
+      "actionLabel": "dragon bone (4x XP)",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Priest in Peril"],
+        "other": "Ghostspeak amulet of Morytania legs voor ecto-tokens; ectophial (Ghosts Ahoy) sterk aanbevolen"
+      },
+      "main": {
+        "gpPerXp": 13.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Eigen bones; buckets of slime vullen in de kelder (sneller met 58 Agility-shortcut) of kopen bij de Trader Crewmembers in Port Phasmatys (2 coins per stuk); pots en buckets uit shops. Met de medium/hard/elite Morytania Diary zet Robin dagelijks 13/26/39 bones om in bonemeal plus slime."
+      },
+      "consumes": "bones, pots, buckets of slime",
+      "yields": "ecto-tokens (o.a. voor het laden van de bonecrusher)",
+      "needsFrom": ["slayer"],
+      "notes": "Veilige 4x XP per bone die al vroeg beschikbaar is, maar traag door slime vullen en bones malen; de Ironman Guide raadt hem hardcore ironmen aan in plaats van de chaos altar. XP/h is afgeleid uit de wiki (ongeveer 180 worships per uur met alle stappen zelf) met dragon bones.",
+      "source": "Ectofuntus#Worshipping; Ironman Guide/Prayer#Levels 1–99: Ectofuntus"
+    },
+    {
+      "id": "prayer-chaos-altar",
+      "skill": "prayer",
+      "name": "Chaos altar (Wilderness)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 504000
+        }
+      ],
+      "xpPerAction": 504,
+      "actionLabel": "dragon bone (effectief, incl. 50% kans op behoud)",
+      "intensity": 3,
+      "requirements": {
+        "other": "Chaos Temple in level 38 Wilderness (multi-combat, PK-risico); Ghorrock Teleport, Cemetery Teleport of burning amulet als route"
+      },
+      "main": {
+        "gpPerXp": 7.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Eigen bones: dragon bones van green dragons in de Wilderness of de Myths' Guild, blue dragons (safespots), Slayer en bosses (Vorkath, Zulrah, Dagannoth Kings); de Elder Chaos druid unnote bones voor 50 coins per stuk."
+      },
+      "consumes": "bones (gemiddeld de helft blijft bewaard)",
+      "needsFrom": ["slayer"],
+      "notes": "Volgens de Ironman Guide de efficiëntste methode en te gebruiken waar mogelijk: 350% XP plus 50% kans dat de bone niet verbruikt wordt (gemiddeld 700%). Neem per keer één inventaris mee en laat je eventueel doden (respawn bij Ferox Enclave of Edgeville) om risico te beperken; de wiki-tabel noemt 504k XP/h met dragon bones.",
+      "source": "Pay-to-play Prayer training#Offering bones at the Chaos Temple; Pay-to-play Prayer training#Comparison between bone offering methods; Ironman Guide/Prayer#Levels 1–99: Chaos altar"
+    },
+    {
+      "id": "prayer-gilded-altar",
+      "skill": "prayer",
+      "name": "Gilded altar (POH)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 642600
+        }
+      ],
+      "xpPerAction": 252,
+      "actionLabel": "dragon bone",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "construction",
+            "level": 75
+          },
+          {
+            "skill": "firemaking",
+            "level": 30
+          }
+        ],
+        "other": "Eigen gilded altar in je player-owned house, met twee aangestoken incense burners (marrentill). Een ironman kan niet in het huis van een andere speler."
+      },
+      "main": {
+        "gpPerXp": 15.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Eigen bones en een eigen gilded altar (75 Construction, boostbaar), marrentills uit herb runs voor de incense burners. Ironmen kunnen niet in het huis van een ander."
+      },
+      "consumes": "bones, 2 marrentills per sessie voor de burners",
+      "needsFrom": ["slayer", "construction", "farming"],
+      "notes": "Snelste methode voor een normaal account: 350% XP per bone met beide burners aan, met handmatig gebruiken ongeveer 2.550 bones per uur. Bankieren via de bank chest bij Camelot op een PvP-wereld of unnoten bij Phials in Rimmington.",
+      "source": "Pay-to-play Prayer training#Offering bones at a gilded altar; Ironman Guide/Prayer#Levels 1–99: Gilded altar"
+    },
+    {
+      "id": "prayer-gilded-altar-house-party",
+      "skill": "prayer",
+      "name": "Gilded altar in een house party",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 642600
+        }
+      ],
+      "xpPerAction": 252,
+      "actionLabel": "dragon bone",
+      "intensity": 3,
+      "requirements": {
+        "other": "Gilded altar van een andere speler met twee aangestoken incense burners (house party-werelden, bijvoorbeeld 330); alleen voor normale accounts."
+      },
+      "main": {
+        "gpPerXp": 15.3
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Niet mogelijk: een ironman kan niet in het huis van een andere speler."
+      },
+      "consumes": "bones, 2 marrentills per sessie voor de burners",
+      "needsFrom": ["slayer", "construction", "farming"],
+      "notes": "Zelfde XP als je eigen gilded altar, zonder 75 Construction. Neem genoteerde bones mee en laat ze unnoten bij de butler of Phials.",
+      "source": "Pay-to-play Prayer training#Offering bones at a gilded altar; Ironman Guide/Prayer#Levels 1–99: Gilded altar"
+    },
+    {
+      "id": "prayer-libation-bowl",
+      "skill": "prayer",
+      "name": "Libation bowl (blessed bone shards)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 480000
+        },
+        {
+          "level": 62,
+          "xpPerHour": 590000
+        }
+      ],
+      "xpPerAction": 348,
+      "actionLabel": "dragon bone (58 shards met sunfire wine)",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Children of the Sun"],
+        "other": "Jugs of wine om te zegenen bij de exposed altar (Teomat, Ralos' Rise); sunfire splinters voor +20% XP"
+      },
+      "main": {
+        "gpPerXp": 11.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Eigen bones (zegenen bij de exposed altar en met een chisel breken tot shards); extra shards uit calcified rocks (Mining, Cam Torum), Moons of Peril en hunters' rumours. Jugs of wine uit de Culinaromancer's Chest, Sunlight's Sanctum in Aldarin of zelf gemaakt."
+      },
+      "consumes": "bones (als blessed bone shards) en jugs of (sunfire) wine: 1 jug per 400 shards",
+      "needsFrom": ["slayer", "cooking", "mining"],
+      "notes": "Elke shard geeft 5 XP (6 met sunfire wine); een dragon bone levert zo ongeveer 4–4,8x de begraaf-XP op. De wiki noemt ongeveer 590k XP/h met dragon bones die je zelf tot shards verwerkt (62+ Prayer) en meer dan 1M XP/h met al gemaakte shards; de rate op 30 is afgeleid (meer herlaadtrips voor Prayer-punten).",
+      "source": "Pay-to-play Prayer training#Offering blessed bone shards to the libation bowl; Ironman Guide/Prayer#Levels 30-99: Libation bowl"
+    },
+    {
+      "id": "prayer-ensouled-heads",
+      "skill": "prayer",
+      "name": "Ensouled heads reanimeren",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 143000
+        }
+      ],
+      "xpPerAction": 650,
+      "actionLabel": "ensouled giant head",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 41
+          }
+        ],
+        "other": "Arceuus spellbook (praat met Tyss); Basic Reanimation op 16, Adept op 41, Expert op 72, Master op 90 Magic"
+      },
+      "main": {
+        "gpPerXp": 2.1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Ensouled heads vallen tijdens Slayer en combat; bewaar ze en reanimeer ze in één keer bij de Dark Altar (of direct ter plekke van de drop). Runes (body/nature/soul/blood) zelf maken of kopen."
+      },
+      "consumes": "ensouled heads en reanimation-runes",
+      "feeds": ["slayer"],
+      "needsFrom": ["slayer", "magic"],
+      "notes": "Rustiger en goedkoper dan altaren, met wat Magic- en combat-XP erbij. De wiki rekent met 220 heads per uur: giant heads ongeveer 143k, bloodveld- en demon heads (72 Magic) 230–260k en dragon heads (90 Magic) ongeveer 343k XP/h.",
+      "source": "Pay-to-play Prayer training#Reanimating ensouled heads; Ironman Guide/Prayer#Levels 1–99: Ensouled heads"
+    },
+    {
+      "id": "prayer-offering-spells",
+      "skill": "prayer",
+      "name": "Sinister/Demonic Offering",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 388800
+        }
+      ],
+      "xpPerAction": 648,
+      "actionLabel": "cast op 3 dragon bones",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 92
+          }
+        ],
+        "quests": ["A Kingdom Divided"],
+        "other": "Demonic Offering (ashes) al vanaf 84 Magic; superior dragon bones vereisen 70 Prayer"
+      },
+      "main": {
+        "gpPerXp": 18.8
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Eigen bones of demonic ashes plus wrath runes (95 Runecraft) en blood of soul runes; zonder wrath runes kan Demonic Offering bij de Fountain of Rune."
+      },
+      "consumes": "3 bones of ashes per cast, 1 wrath rune en 1 blood rune (Sinister) of soul rune (Demonic)",
+      "needsFrom": ["runecraft", "slayer"],
+      "alsoXp": {
+        "magic": 108000
+      },
+      "notes": "3x XP zonder bankreizen, dus vooral handig tijdens Slayer-trips (bijv. abyssal ashes: minstens 30.600 XP per abyssal demon-taak). De wiki rekent met 600 casts per uur; voor ironmen pas laat bruikbaar door de wrath runes.",
+      "source": "Pay-to-play Prayer training#Offering spells; Ironman Guide/Prayer#Levels 70-99: Offering spells"
+    },
+    {
+      "id": "prayer-pest-control",
+      "skill": "prayer",
+      "name": "Pest Control (punten inwisselen)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 25,
+      "rates": [
+        {
+          "level": 25,
+          "xpPerHour": 4000
+        },
+        {
+          "level": 43,
+          "xpPerHour": 11000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 22000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 29000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 51000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Combat level 40+ (100+ voor de veteran-boot met 5 punten per game); hard Combat Achievements geven extra punten"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig."
+      },
+      "notes": "XP per punt is floor(level²/600) × 18, dus pas op hogere levels interessant; de Ironman Guide noemt ongeveer 40k XP/h rond 80 Prayer met 8 punten per game. Lagere levels zijn afgeleid met dezelfde puntenrate (±200 punten per uur).",
+      "source": "Ironman Guide/Prayer#Levels 25-99: Pest control; Void Knights' Reward Options"
+    },
+    {
+      "id": "prayer-bonecrusher",
+      "skill": "prayer",
+      "name": "Bonecrusher / ash sanctifier tijdens combat",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 3000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Hard Morytania Diary (bonecrusher, geladen met ecto-tokens) en/of hard Kourend & Kebos Diary (ash sanctifier, geladen met death runes)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Ecto-tokens van de Ectofuntus (o.a. via de dagelijkse bonemeal en slime van Robin) en death runes voor de ash sanctifier."
+      },
+      "consumes": "bones en ashes die monsters droppen (die je dus niet meer op een altaar kunt gebruiken)",
+      "needsFrom": ["slayer"],
+      "notes": "Geeft automatisch 50% van de begraaf-XP (100% met de elite Morytania- of Kourend & Kebos Diary) voor bones en ashes die het oprapen niet waard zijn. De XP/h hangt volledig af van wat je doodt; de waarde hier is een ruwe schatting.",
+      "source": "Pay-to-play Prayer training#Passive training; Ironman Guide/Prayer"
+    },
+    {
+      "id": "prayer-camdozaal",
+      "skill": "prayer",
+      "name": "Vis offeren in de Ruins of Camdozaal",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 2400
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "fishing",
+            "level": 7
+          },
+          {
+            "skill": "cooking",
+            "level": 7
+          }
+        ],
+        "quests": ["Below Ice Mountain"],
+        "other": "Small fishing net en knife (spawnen ter plekke); catfish met big fishing net is members-only"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen: je vangt en bereidt de vis ter plekke."
+      },
+      "alsoXp": {
+        "fishing": 5600,
+        "cooking": 7400
+      },
+      "notes": "Rustige, gratis methode die Fishing, Cooking en Prayer combineert, maar met weinig Prayer XP (2.400/u met een small net, ongeveer 3.200 met een big net en catfish). Alleen interessant voor nieuwe accounts of als AFK-bijzaak.",
+      "source": "Ironman Guide/Prayer#Ruins of Camdozaal; Ruins of Camdozaal#Fishing"
+    }
+  ]
+}

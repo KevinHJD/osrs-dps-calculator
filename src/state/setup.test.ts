@@ -36,6 +36,20 @@ describe('instelling van de calculator', () => {
     expect(player.style.stance).toBe('Rapid');
   });
 
+  it('rekent bij een dart die niet in de blowpipe past met de sterkste die wel past', () => {
+    const setup = createDefaultSetup(data);
+    const rosewood = data.equipment.find(
+      (i) => i.name === 'Rosewood blowpipe' && i.version === 'Charged',
+    )!;
+    const dart = (name: string) =>
+      data.equipment.find((i) => i.name === name && i.version === 'Unpoisoned')!;
+    const player = resolvePlayer(
+      { ...setup, equipment: { weapon: rosewood.id }, dartId: dart('Dragon dart').id },
+      data,
+    );
+    expect(player.blowpipeDartId).toBe(dart('Rune dart').id);
+  });
+
   it('valt terug op de eerste stijl als het wapen de stijl niet kent', () => {
     const setup = createDefaultSetup(data);
     const whip = findItemByName(data, 'Abyssal whip')!;

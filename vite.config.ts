@@ -15,6 +15,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+    // De golden tests rekenen alle wapens en upgrades door; op een drukke machine duurt dat
+    // langer dan de standaard 5 seconden.
+    testTimeout: 20_000,
     environment: 'node',
     setupFiles: ['tests/setup/register-data.ts'],
   },

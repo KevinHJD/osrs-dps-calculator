@@ -1,0 +1,422 @@
+{
+  "skill": "farming",
+  "summaryIronman": "Volgens de Ironman Guide is het grootste verschil voor ironmen dat je alle zaden zelf moet verzamelen, vooral in het begin. Sla de eerste levels over met quests (Goblin generals-subquest van Recipe for Disaster, Fairytale I - Growing Pains, Forgettable Tale..., The Garden of Death, Garden of Tranquillity en Enlightened Journey: samen ongeveer level 37); daarna zijn tree runs (willows vanaf 30) en fruit tree runs de hoofdbron van XP, waarbij ironmen geen beschermingsbetaling verzamelen maar ultracompost en Resurrect Crops gebruiken. Speel vanaf 34 Tithe Farm voor snelle XP richting 65 en voor de seed box, herb sack, auto-weed en het farmer's outfit. Zaden komen uit farming contracts (vanaf 45, het best vanaf 85 voor hard contracts), bird house runs (boom- en fruitboomzaden), Slayer- en bossdrops, master farmers en Wintertodt; doe daarnaast zo vaak mogelijk herb runs met magic secateurs en ultracompost voor Herblore, eventueel met limpwurt roots of snape grass in de andere patches. Vanaf 65 levert Hespori anima seeds (attas, iasor) die de opbrengst van herb runs verhogen.",
+  "summaryMain": "Voor een normaal account zijn tree runs veruit de snelste effectieve XP: plant de hoogste bomen, fruitbomen, hardwood en speciale bomen (calquat, crystal, celastrus, redwood), betaal de gardeners voor bescherming en check ze als ze volgroeid zijn; een run van enkele minuten levert op hoog level meer dan 200k XP op (ongeveer 2,4M XP per actief uur) en 99 kost zo hooguit 3–4 maanden. De eerste levels sla je over met quests (tot ongeveer 38) of bagged plants (1–15). Herb runs zijn winstgevend en geven extra XP, en Tithe Farm is een actieve optie zonder zaadkosten (ongeveer 90–100k XP/h vanaf 74).",
+  "methods": [
+    {
+      "id": "farming-bagged-plants",
+      "skill": "farming",
+      "name": "Bagged plants planten (POH)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 15,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 30000
+        }
+      ],
+      "xpPerAction": 31,
+      "actionLabel": "bagged plant 1",
+      "intensity": 3,
+      "requirements": {
+        "other": "Player-owned house (Rimmington aanbevolen) en watering cans; bagged plant 2 en 3 vereisen 6 en 12 Construction"
+      },
+      "main": {
+        "gpPerXp": 32
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Bagged plants kopen bij de Garden supplier (Falador Park of Farming Guild), 1.000 coins voor bagged plant 1; de voorraad is per wereld beperkt, dus world hoppen. Genoteerde plants laten unnoten bij Phials in Rimmington."
+      },
+      "consumes": "bagged plants en water",
+      "alsoXp": {
+        "construction": 30000
+      },
+      "notes": "Volgens de wiki de snelste manier om level 1–15 te halen, maar duur: tot 15 zijn ongeveer 78 bagged plant 1 nodig (±78k coins). Geeft evenveel Construction XP. De XP/h is door mij afgeleid (31 XP × ongeveer 1.000 plants per uur inclusief bijvullen); de wiki noemt geen rate.",
+      "source": "Farming training#Levels 1–15: Bagged plants"
+    },
+    {
+      "id": "farming-allotments",
+      "skill": "farming",
+      "name": "Allotment runs (potatoes t/m snape grass)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 5000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 10000
+        },
+        {
+          "level": 31,
+          "xpPerHour": 15000
+        },
+        {
+          "level": 47,
+          "xpPerHour": 32000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 49000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Allotments in Falador, Catherby en Ardougne zonder eisen; meer via Priest in Peril (Morytania), Kourend (Hosidius), 45 Farming (Farming Guild), Song of the Elves (Prifddinas) en Children of the Sun (Civitas illa Fortis)"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Lage zaden (potato, onion, cabbage, marigold) bij Olivia in de Draynor Seed Market of stelen van de seed stall; hogere zaden (sweetcorn, strawberry, watermelon, snape grass) uit seed packs, Wintertodt, master farmers, Giant Mole-nests en Slayer-drops. Bescherm met marigolds, nasturtiums of white lilies in de flower patch ernaast."
+      },
+      "consumes": "allotment-zaden (3 per patch) en compost",
+      "yields": "groenten en fruit voor Cooking, watermelons voor compost en snape grass voor prayer potions",
+      "feeds": ["cooking", "herblore"],
+      "needsFrom": ["thieving"],
+      "notes": "Combineer met herb runs: vanaf 47 watermelons (54,5 XP per stuk) en vanaf 61 snape grass (82 XP per stuk, vaak 20+ per patch) voor prayer potions. XP/h is afgeleid voor ongeveer 6 patches in ±6 minuten met gemiddeld 8–10 gewassen per patch.",
+      "source": "Farming training#Allotment runs; Allotment patch; Ironman Guide/Farming#Efficient herb runs"
+    },
+    {
+      "id": "farming-herb-runs",
+      "skill": "farming",
+      "name": "Herb runs",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 9,
+      "rates": [
+        {
+          "level": 9,
+          "xpPerHour": 6500
+        },
+        {
+          "level": 32,
+          "xpPerHour": 16000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 32000
+        },
+        {
+          "level": 62,
+          "xpPerHour": 52000
+        },
+        {
+          "level": 73,
+          "xpPerHour": 80000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 120000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Drie patches zonder eisen (Falador, Catherby, Ardougne); extra patches via Priest in Peril, Kourend (Hosidius), 65 Farming (Farming Guild), My Arm's Big Adventure, Making Friends with My Arm, Children of the Sun en de elite Morytania Diary"
+      },
+      "main": {
+        "gpPerXp": -20
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Herb seeds uit farming contracts (hard vanaf 85 het best), master farmers, Slayer (nechryaels, dagannoths), Kingdom of Miscellania, Wintertodt en Hespori; ultracompost (pineapples of watermelons plus volcanic ash) of de Fertile Soil-spell; magic secateurs uit Fairytale I - Growing Pains."
+      },
+      "consumes": "herb seeds en ultracompost",
+      "yields": "grimy herbs voor Herblore, kans op Hespori-seeds",
+      "feeds": ["herblore"],
+      "needsFrom": ["thieving", "slayer"],
+      "notes": "Herbs groeien in 80 minuten, dus doe zo veel mogelijk runs; gebruik altijd ultracompost (met magic secateurs minimaal 6 herbs per zaad) en maak de kruiden schoon onderweg. XP/h is afgeleid voor de ±7 minuten actieve tijd per run met ongeveer 7 patches en 8 herbs per patch; voor een normaal account winstgevend.",
+      "source": "Farming training#Herb runs; Farming runs#Herb run; Herb patch; Ironman Guide/Farming#Efficient herb runs"
+    },
+    {
+      "id": "farming-tree-runs",
+      "skill": "farming",
+      "name": "Tree runs (gewone bomen)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 29000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 89000
+        },
+        {
+          "level": 45,
+          "xpPerHour": 207000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 429000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 515000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 1000000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Teleports naar de tree patches in Lumbridge, Varrock, Falador, Taverley en de Gnome Stronghold; Farming Guild-patch vanaf 65 en Nemus Retreat na Children of the Sun"
+      },
+      "main": {
+        "gpPerXp": 5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Boomzaden uit bird house runs (Hunter), farming contracts en Slayer-/bossdrops; saplings zelf kweken (zaad in een filled plant pot, water geven, groeit ook in de bank). Ironmen gebruiken ultracompost of Fertile Soil in plaats van beschermingsbetalingen, met Resurrect Crops als vangnet; 200 coins om de gardener de boom te laten omhakken."
+      },
+      "consumes": "saplings, ultracompost of beschermingsbetaling (fruitmanden, cactus spines, coconuts) en 200 coins per boom",
+      "yields": "kans op Hespori-seeds bij het checken",
+      "needsFrom": ["hunter"],
+      "notes": "Bomen groeien 3–8 uur, dus 1–2 runs per dag; de echte XP komt passief. Rates zijn afgeleid uit de XP per boom (oak 481, willow 1.481, maple 3.448, yew 7.151, magic 13.914) bij 5–6 patches in ongeveer 5 minuten per run; begin met willows rond 30.",
+      "source": "Farming training#Levels 15–99: Tree runs; Ironman Guide/Farming#Efficient tree runs"
+    },
+    {
+      "id": "farming-fruit-tree-runs",
+      "skill": "farming",
+      "name": "Fruit tree runs",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 27,
+      "rates": [
+        {
+          "level": 27,
+          "xpPerHour": 76000
+        },
+        {
+          "level": 33,
+          "xpPerHour": 110000
+        },
+        {
+          "level": 39,
+          "xpPerHour": 155000
+        },
+        {
+          "level": 42,
+          "xpPerHour": 182000
+        },
+        {
+          "level": 51,
+          "xpPerHour": 287000
+        },
+        {
+          "level": 57,
+          "xpPerHour": 383000
+        },
+        {
+          "level": 68,
+          "xpPerHour": 630000
+        },
+        {
+          "level": 81,
+          "xpPerHour": 1280000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Patches in de Gnome Stronghold, Tree Gnome Village, Catherby, Brimhaven en Kastori; Lletya na het starten van Mourning's End Part I, Farming Guild vanaf 85"
+      },
+      "main": {
+        "gpPerXp": 4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Fruitboomzaden uit bird house runs, farming contracts en Slayer-drops; ultracompost in plaats van betaling; oogst het fruit voor Cooking of als betaling voor andere patches."
+      },
+      "consumes": "fruit tree saplings, ultracompost of betaling en 200 coins per boom",
+      "yields": "fruit (o.a. pineapples, papayas, coconuts en dragonfruit) voor Cooking en als betaling",
+      "feeds": ["cooking"],
+      "needsFrom": ["hunter"],
+      "notes": "Doe ze samen met tree runs; later komen calquat (72), crystal (74), celastrus (85) en redwood (90) erbij. Volgens de wiki levert 6 magic + 6 dragonfruit + calquat + celastrus ongeveer 215.761 XP in ±5m20s (ongeveer 2,4M XP per actief uur); de rates hier zijn afgeleid voor 5–6 fruitbomen per ±5 minuten.",
+      "source": "Farming training#Levels 15–99: Tree runs; Farming runs#Fruit tree run"
+    },
+    {
+      "id": "farming-hardwood-runs",
+      "skill": "farming",
+      "name": "Hardwood tree runs (teak t/m rosewood)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 330000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 710000
+        },
+        {
+          "level": 66,
+          "xpPerHour": 807000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 923000
+        },
+        {
+          "level": 92,
+          "xpPerHour": 1050000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Bone Voyage"],
+        "other": "Extra patches via The Ribbiting Tale of a Lily Pad Labour Dispute (Varlamore) en 51 Sailing (Anglers' Retreat)"
+      },
+      "main": {
+        "gpPerXp": 1.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Teak- en mahoganyzaden zijn schaars: seed packs (farming contracts), Hespori, Wintertodt-crates, bird nests en Kingdom of Miscellania (farm-optie). Betaling met limpwurt roots (teak) of yanillian hops (mahogany), of ultracompost."
+      },
+      "consumes": "hardwood saplings en betaling of ultracompost",
+      "yields": "teak- en mahogany logs als je zelf hakt (Construction)",
+      "feeds": ["construction"],
+      "needsFrom": ["slayer", "hunter"],
+      "notes": "Hardwood groeit 3–4 dagen, dus één run per paar dagen. Rates zijn afgeleid voor de 3 patches op Fossil Island in ongeveer 4 minuten (teak 7.325, mahogany 15.783, camphor 17.928, ironwood 20.525, rosewood 23.352 XP per boom).",
+      "source": "Farming training#Levels 15–99: Tree runs"
+    },
+    {
+      "id": "farming-tithe-farm",
+      "skill": "farming",
+      "name": "Tithe Farm",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 34,
+      "rates": [
+        {
+          "level": 34,
+          "xpPerHour": 26000
+        },
+        {
+          "level": 54,
+          "xpPerHour": 60000
+        },
+        {
+          "level": 74,
+          "xpPerHour": 95000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Spade, seed dibber (of barehanded planting) en watering cans of een Gricoller's can; toegang tot Hosidius"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen: de zaden krijg je in de minigame."
+      },
+      "consumes": "niets behalve water (zaden zijn gratis)",
+      "yields": "punten voor het farmer's outfit, seed box, herb sack, Gricoller's can, auto-weed, grape seeds en Bologa's blessing (Zamorak's grapes voor wine of Zamorak)",
+      "feeds": ["herblore", "cooking"],
+      "notes": "Geen zaadkosten en geen ziekte; volgens de Ironman Guide de manier om snel naar 65 te gaan voor medium contracts. De wiki noemt 90–100k XP/h vanaf 74 (logavano); de rates op 34 en 54 zijn afgeleid uit de XP per fruit (ongeveer 19–22 minuten per 100 fruit, met dubbele XP en bonus voor de 75e–100e fruit).",
+      "source": "Tithe Farm#Rewards; Farming training#Tithe Farm; Ironman Guide/Farming#Tithe Farm"
+    },
+    {
+      "id": "farming-contracts",
+      "skill": "farming",
+      "name": "Farming contracts (Farming Guild)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 45,
+      "rates": [
+        {
+          "level": 45,
+          "xpPerHour": 15000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 60000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 150000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Toegang tot de Farming Guild (45 Farming); medium contracts vanaf 65 en hard contracts vanaf 85 (boostbaar)"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Je hebt een zaad nodig van elk gevraagd gewas (houd er 3–4 van elk in de seed vault); de seed packs leveren nieuwe herb-, boom- en fruitboomzaden op."
+      },
+      "consumes": "zaden van het toegewezen gewas en compost",
+      "yields": "seed packs (herb-, boom-, fruitboom- en speciale zaden) en kans op Hespori-seeds",
+      "feeds": ["herblore"],
+      "notes": "Volgens de Ironman Guide de meest consistente bron van herb- en boomzaden; plant veelgevraagde gewassen alvast voor (bijv. maple, yew, palm, celastrus, redwood) en vraag altijd het hoogste tier. De XP is die van het gewas; de XP/h is een ruwe schatting (gemiddelde XP per contract gedeeld door ongeveer 2 minuten actieve tijd).",
+      "source": "Farming contracts; Ironman Guide/Farming#Farming contracts"
+    },
+    {
+      "id": "farming-hespori",
+      "skill": "farming",
+      "name": "Hespori kweken en verslaan",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 65,
+      "rates": [
+        {
+          "level": 65,
+          "xpPerHour": 150000
+        }
+      ],
+      "xpPerAction": 12600,
+      "actionLabel": "Hespori geoogst",
+      "intensity": 2,
+      "requirements": {
+        "other": "Hespori seed; patch in de west wing van de Farming Guild (65 Farming, boostbaar); rake, seed dibber en genoeg combat om de boss te verslaan"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Hespori seeds krijg je willekeurig bij het checken van bomen, bushes en cacti, bij de laatste oogst van herbs, allotments en giant seaweed (1/15) en uit farming contracts."
+      },
+      "consumes": "Hespori seed",
+      "yields": "anima seeds (attas, iasor, kronos), white lily seeds, andere zaden en kans op de bottomless compost bucket",
+      "feeds": ["herblore"],
+      "notes": "Elke Hespori geeft 12.600 Farming XP plus zaden; de plant groeit 22–32 uur. Houd een anima seed (bij voorkeur iasor of attas) in de Farming Guild geplant voor betere herb runs. XP/h is afgeleid (ongeveer 5 minuten inclusief reizen per kill).",
+      "source": "Hespori; Hespori seed; Ironman Guide/Farming#Efficient herb runs"
+    }
+  ]
+}

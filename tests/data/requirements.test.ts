@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  capeRequirements,
   MANUAL_REQUIREMENTS,
   RESTRICTED_ITEMS,
   restrictedLabelOf,
+  withCapeRequirements,
   withManualRequirements,
 } from '../../scripts/sync-requirements';
 import { requirementsFileSchema } from '../../src/data/schema';
@@ -18,6 +20,9 @@ const file = requirementsFileSchema.parse(
   JSON.parse(readFileSync(new URL('../../public/data/requirements.json', import.meta.url), 'utf8')),
 );
 const of = (id: number) => file.items[String(id)];
+const equipment = JSON.parse(
+  readFileSync(new URL('../../public/data/equipment.json', import.meta.url), 'utf8'),
+) as { id: number; name: string }[];
 
 describe('level-eisen uit de game-cache', () => {
   it('kent de eisen van wapens, ammo en armour', () => {
@@ -48,9 +53,14 @@ describe('level-eisen uit de game-cache', () => {
 
   it('houdt de echte eisen buiten combat: Agility, Slayer en Firemaking', () => {
     const combat = new Set(['atk', 'str', 'def', 'hp', 'ranged', 'magic', 'prayer']);
+    // Skillcapes en max capes krijgen hun eis uit de naam (99 in een of alle skills).
+    const capes = new Set(
+      equipment.filter((item) => capeRequirements(item.name).length > 0).map((item) => item.id),
+    );
     const other = new Set(
-      Object.values(file.items)
-        .flat()
+      Object.entries(file.items)
+        .filter(([id]) => !capes.has(Number(id)))
+        .flatMap(([, requirements]) => requirements)
         .map(([skill]) => skill)
         .filter((skill) => !combat.has(skill)),
     );
@@ -74,11 +84,28 @@ describe('level-eisen uit de game-cache', () => {
     expect(file.restricted['20997']).toBeUndefined(); // Twisted bow
   });
 
+  it('leidt de eisen van skillcapes en max capes af uit de naam', () => {
+    expect(of(9747)).toContainEqual(['atk', 99]); // Attack cape
+    expect(of(28902)).toContainEqual(['ranged', 99]); // Dizana's max cape
+    expect(of(28902)).toContainEqual(['sailing', 99]);
+    expect(of(21285)).toContainEqual(['slayer', 99]); // Infernal max cape
+    // Een cape-eis is een echte draag-eis, ook in een skill uit MAKE_LEVEL_SKILLS.
+    expect(of(9780)).toEqual([['crafting', 99]]); // Crafting cape
+    // Staat de skill al in de eisen, dan telt het hoogste level.
+    expect(withCapeRequirements('Ranging cape', [['ranged', 50]])).toEqual([['ranged', 99]]);
+    expect(withCapeRequirements('Fire cape', [])).toEqual([]);
+  });
+
   it('markeert items uit Leagues, Deadman Mode en verdwenen content (wiki-categorieën)', () => {
     expect(file.restricted['33247']).toBe('Leagues'); // V's helm
     expect(file.restricted['30371']).toBe('Leagues'); // Devil's element
     expect(file.restricted['22616']).toBe('Deadman Mode'); // Vesta's chainbody (Deadman Mode)
     expect(file.restricted['21433']).toBe('Niet meer verkrijgbaar'); // Wilderness champion amulet
+  });
+
+  it('markeert Bounty Hunter-varianten (bh), die na korte tijd verslijten', () => {
+    expect(file.restricted['27837']).toBe('Bounty Hunter'); // Morrigan's leather body (bh)
+    expect(file.restricted['27238']).toBeUndefined(); // Masori body (f)
   });
 
   it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {

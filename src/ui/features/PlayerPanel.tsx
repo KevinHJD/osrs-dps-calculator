@@ -8,7 +8,7 @@ import {
   type Spell,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { fetchHiscores } from '../../data/hiscores';
+import { fetchHiscores, hiscoreSkillKey } from '../../data/hiscores';
 import { CAST_STANCES, updateSetup, useSetup, type LevelMode } from '../../state/setup';
 import { NumberField } from '../components/NumberField';
 import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel, styleLabel } from '../labels';
@@ -58,9 +58,16 @@ function HiscoresLookup() {
         }
         return { ...s, skills, otherLevels };
       });
+      // Zonder level in de hiscores blijft een level dat je bij Speler invult (combat, Mining …)
+      // staan; een overig level (Hunter …) is dan onbekend.
+      const kept = unranked.filter((name) => hiscoreSkillKey(name) in setup.skills);
+      const unknown = unranked.filter((name) => !kept.includes(name));
       setStatus({
         kind: 'ok',
-        text: `Levels van ${setup.username.trim()} opgehaald.${unranked.length > 0 ? ` Niet in de hiscores (te laag): ${unranked.join(', ')}.` : ''}`,
+        text:
+          `Levels van ${setup.username.trim()} opgehaald.` +
+          (kept.length > 0 ? ` Niet in de hiscores, dus ongewijzigd: ${kept.join(', ')}.` : '') +
+          (unknown.length > 0 ? ` Niet in de hiscores, dus onbekend: ${unknown.join(', ')}.` : ''),
       });
     } catch (error) {
       setStatus({ kind: 'error', text: error instanceof Error ? error.message : String(error) });

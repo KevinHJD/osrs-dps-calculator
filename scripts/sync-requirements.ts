@@ -9,7 +9,7 @@
  * (zie MAKE_LEVEL_SKILLS). Geeft de cache een item geen eis, dan vult het script die aan uit een
  * lijst die met de hand op de OSRS Wiki is nagekeken (MANUAL_REQUIREMENTS: battlestaves, mystic
  * staves, ongeladen varianten en een selectie veelgebruikte items); de wiki heeft deze eisen niet
- * als gestructureerde data.
+ * als gestructureerde data. Skillcapes en max capes krijgen hun eis uit de naam (capeRequirements).
  * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame,
  * spelmodus of Bounty Hunter (interne naam in de cache), een paar quest-items (RESTRICTED_ITEMS)
  * en items uit Leagues, Deadman Mode of content die niet meer bestaat (categorieën op de OSRS Wiki).
@@ -100,6 +100,46 @@ export function restrictedLabelOf(id: number, internalName: string): string | un
   return (
     RESTRICTED_NAMES.find(([pattern]) => pattern.test(internalName))?.[1] ?? RESTRICTED_ITEMS[id]
   );
+}
+
+/**
+ * Skillcapes en max capes hebben hun eis niet als draag-eis in de cache; die volgt uit de naam:
+ * "Ranging cape" vraagt 99 Ranged, een max cape vraagt 99 in alle skills.
+ */
+const CAPE_SKILLS: Record<string, string> = {
+  Attack: 'atk',
+  Strength: 'str',
+  Defence: 'def',
+  Ranging: 'ranged',
+  Prayer: 'prayer',
+  Magic: 'magic',
+  Runecraft: 'runecraft',
+  Hitpoints: 'hp',
+  Agility: 'agility',
+  Herblore: 'herblore',
+  Thieving: 'thieving',
+  Crafting: 'crafting',
+  Fletching: 'fletching',
+  Slayer: 'slayer',
+  'Construct.': 'construction',
+  Mining: 'mining',
+  Smithing: 'smithing',
+  Fishing: 'fishing',
+  Cooking: 'cooking',
+  Firemaking: 'firemaking',
+  'Woodcut.': 'woodcutting',
+  Farming: 'farming',
+  Hunter: 'hunter',
+  Sailing: 'sailing',
+};
+
+export function capeRequirements(name: string): [string, number][] {
+  if (/\bmax (cape|hood)\b/i.test(name)) {
+    return Object.values(CAPE_SKILLS).map((skill) => [skill, 99]);
+  }
+  const skill = /^(\S+) (cape|hood)$/.exec(name)?.[1];
+  const key = skill === undefined ? undefined : CAPE_SKILLS[skill];
+  return key ? [[key, 99]] : [];
 }
 
 const SKILL_KEYS: Record<string, string> = {
@@ -481,6 +521,24 @@ export function withManualRequirements(
   return (MANUAL_REQUIREMENTS[id] ?? []).map(([skill, level]) => [skill, level]);
 }
 
+/**
+ * De eisen met die van een skillcape of max cape erbij (zie capeRequirements); staat een skill er al
+ * in, dan telt het hoogste level. Een cape-eis is een echte draag-eis, ook voor een skill uit
+ * MAKE_LEVEL_SKILLS (een Crafting cape vraagt 99 Crafting).
+ */
+export function withCapeRequirements(
+  name: string,
+  requirements: [string, number][],
+): [string, number][] {
+  const result = requirements.map(([skill, level]): [string, number] => [skill, level]);
+  for (const [skill, level] of capeRequirements(name)) {
+    const existing = result.find(([s]) => s === skill);
+    if (existing) existing[1] = Math.max(existing[1], level);
+    else result.push([skill, level]);
+  }
+  return result;
+}
+
 /** Inhoud van requirements.json: één regel per item, zodat een diff per item leesbaar blijft. */
 export function formatRequirementsFile(file: RequirementsFile): string {
   const lines = Object.entries(file.items).map(
@@ -513,20 +571,27 @@ async function main(): Promise<void> {
   const manual = new Set<number>();
   for (const id of ids) {
     const entry = cache.get(id);
-    const fromCache = requirementsOf(entry?.params ?? new Map(), byId.get(id)!);
+    const item = byId.get(id)!;
+    const fromCache = requirementsOf(entry?.params ?? new Map(), item);
     if (fromCache.length === 0 && MANUAL_REQUIREMENTS[id]) manual.add(id);
-    const requirements = withManualRequirements(id, fromCache);
+    const requirements = withCapeRequirements(item.name, withManualRequirements(id, fromCache));
     if (requirements.length > 0) items[String(id)] = requirements;
     const label = restrictedLabelOf(id, entry?.internalName ?? '');
     if (label) labels.set(id, (labels.get(id) ?? new Set()).add(label));
   }
-  // Een League-item met een tweeling uit de gewone game (dezelfde stats, bijv. een
-  // ornament-variant) bestaat ook gewoon; alleen echte League-items vallen af.
+  // Een League- of Bounty Hunter-item met een tweeling uit de gewone game (dezelfde stats, bijv.
+  // een ornament-variant) bestaat ook gewoon; alleen echte League- en BH-items vallen af. Voor
+  // Bounty Hunter is dit een vangnet: de regels in RESTRICTED_NAMES laten de cosmetische bh_-items
+  // al meedoen, en geen (bh)-item heeft nu een gewone tweeling.
   const regular = new Set(
     equipment.filter((item) => !labels.has(item.id)).map((item) => statsKey(item)),
   );
   for (const [id, set] of labels) {
-    if (set.has(LEAGUES) && regular.has(statsKey(byId.get(id)!))) set.delete(LEAGUES);
+    // Een variant met precies dezelfde stats als een gewoon item (ornament, recolour) doet mee.
+    if (regular.has(statsKey(byId.get(id)!))) {
+      set.delete(LEAGUES);
+      set.delete('Bounty Hunter');
+    }
     // Volgorde: minigame of spelmodus uit de cache, dan Deadman, verdwenen content, Leagues.
     const label =
       [...set].find((l) => ![LEAGUES, DEADMAN, DISCONTINUED].includes(l)) ??

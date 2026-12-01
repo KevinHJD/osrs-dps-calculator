@@ -21,6 +21,7 @@ import { EquipmentCategory } from './wiki/enums/EquipmentCategory';
 import {
   INFINITE_HEALTH_MONSTERS,
   MONSTER_PHASES_BY_ID,
+  P2_WARDEN_IDS,
   TOB_EM_MONSTER_IDS,
   TOB_MONSTER_IDS,
   TOMBS_OF_AMASCUT_MONSTER_IDS,
@@ -197,6 +198,13 @@ export function scaledStats(
     defensive: { ...encounter.monster.defensive, ...monster.defensive },
   };
 }
+
+/**
+ * Wardens in ToA (fase 2): je raakt altijd, en boven een bepaalde accuracy telt extra aanvalsbonus
+ * niet meer; alleen strength telt nog, in kleine stapjes.
+ */
+export const hasWardenDamageCap = (monster: Pick<Monster, 'id'>): boolean =>
+  P2_WARDEN_IDS.includes(monster.id);
 
 /** Heeft dit monster oneindig HP (bijv. de Gemstone Crab)? Dan is er geen kill-tijd. */
 export const hasInfiniteHp = (monster: Pick<Monster, 'id'>): boolean =>

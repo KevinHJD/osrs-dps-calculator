@@ -66,6 +66,8 @@ export interface RankingRowData {
   ammoId: number | null;
   styleName: string;
   stance: string;
+  /** Spell bij autocast (gekozen of de sterkste standaard-spell); anders null. */
+  spellName: string | null;
   dps: number;
   /** XP per uur in de aanvalsskill(s), zonder Hitpoints. */
   xp: number;
@@ -112,6 +114,7 @@ function rank(request: RankingRequest, game: GameData): RankingRowData[] {
     ammoId: row.ammo?.id ?? null,
     styleName: row.style.name,
     stance: row.style.stance,
+    spellName: row.spell?.name ?? null,
     dps: row.result.dps,
     xp: Object.entries(row.result.xpPerHour)
       .filter(([skill]) => skill !== 'hp')

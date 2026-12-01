@@ -389,7 +389,7 @@ test.describe('beste setup uit mijn bank', () => {
   test('een betere aanvalsstijl is ook een voorstel', async ({ page }) => {
     await openWith(page, whipInDeflect, { itemIds: [ID.abyssalWhip] });
     const optim = page.locator('.optim');
-    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await optim.getByRole('button', { name: 'Uit mijn bank' }).click();
     await expect(optim.locator('.proposal')).toContainText('Aanvalsstijl: Deflect →', {
       timeout: 20_000,
     });
@@ -410,7 +410,7 @@ test.describe('beste setup uit mijn bank', () => {
       { itemIds: [ID.toxicBlowpipe, ID.dragonDart] },
     );
     const optim = page.locator('.optim');
-    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await optim.getByRole('button', { name: 'Uit mijn bank' }).click();
     await expect(optim.locator('.proposal')).toContainText('Dart: Adamant dart → Dragon dart', {
       timeout: 20_000,
     });
@@ -424,7 +424,7 @@ test.describe('beste setup uit mijn bank', () => {
     const optim = page.locator('.optim');
     const search = page.getByRole('combobox', { name: 'Zoek een monster' });
 
-    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await optim.getByRole('button', { name: 'Uit mijn bank' }).click();
     await expect(optim.locator('.proposal')).toBeVisible({ timeout: 20_000 });
     await search.fill('Vorkath');
     await search.press('Enter');
@@ -433,7 +433,7 @@ test.describe('beste setup uit mijn bank', () => {
 
     // Ook als het monster verandert terwijl er nog wordt gezocht.
     await page.evaluate(() => window.__workers.hold.add('optimize'));
-    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await optim.getByRole('button', { name: 'Uit mijn bank' }).click();
     await search.fill('Abyssal demon');
     await search.press('Enter');
     await expect(page.locator('.hero .vs b').first()).toHaveText('Abyssal demon');
@@ -459,7 +459,7 @@ test.describe('beste setup uit mijn bank', () => {
     });
     const optim = page.locator('.optim');
     await optim.getByLabel('Vechtstijl').selectOption('melee');
-    await optim.getByRole('button', { name: 'Zoek beste setup' }).click();
+    await optim.getByRole('button', { name: 'Uit mijn bank' }).click();
     await expect(optim.locator('.proposal')).toContainText(
       'Je bank heeft geen wapen voor deze vechtstijl.',
       { timeout: 20_000 },

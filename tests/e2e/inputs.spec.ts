@@ -151,17 +151,18 @@ test('Magic Dart kun je kiezen; de max hit volgt uit je Magic-level', async ({ p
 });
 
 test.describe('hiscores', () => {
-  // Nep-hiscores: Twee staat niet gerankt in Hunter (te laag). Elk antwoord duurt een halve seconde.
-  const players: Record<string, [string, number, number][]> = {
+  // Nep-hiscores (naam, rank, level, XP): Twee heeft geen level in Hunter (geen XP). Elk antwoord
+  // duurt een halve seconde.
+  const players: Record<string, [string, number, number, number][]> = {
     Een: [
-      ['Attack', 10, 90],
-      ['Slayer', 10, 80],
-      ['Hunter', 10, 70],
+      ['Attack', 10, 90, 5_346_332],
+      ['Slayer', 10, 80, 1_986_068],
+      ['Hunter', 10, 70, 737_627],
     ],
     Twee: [
-      ['Attack', 10, 60],
-      ['Slayer', 10, 50],
-      ['Hunter', -1, 1],
+      ['Attack', 10, 60, 273_742],
+      ['Slayer', 10, 50, 101_333],
+      ['Hunter', -1, 1, -1],
     ],
   };
   let requested: string[] = [];
@@ -172,9 +173,14 @@ test.describe('hiscores', () => {
       const player = new URL(route.request().url()).searchParams.get('player') ?? '';
       requested.push(player);
       await new Promise((resolve) => setTimeout(resolve, 500));
-      const skills = (players[player] ?? []).map(([name, rank, level]) => ({ name, rank, level }));
+      const skills = (players[player] ?? []).map(([name, rank, level, xp]) => ({
+        name,
+        rank,
+        level,
+        xp,
+      }));
       await route.fulfill({
-        json: { skills: [{ name: 'Overall', rank: 10, level: 100 }, ...skills] },
+        json: { skills: [{ name: 'Overall', rank: 10, level: 100, xp: 8_000_000 }, ...skills] },
       });
     });
     await open(page);
@@ -201,7 +207,9 @@ test.describe('hiscores', () => {
 
     await name.fill('Twee');
     await page.getByRole('button', { name: 'Levels ophalen' }).click();
-    await expect(page.getByText(/^Levels van Twee opgehaald\./)).toBeVisible();
+    await expect(page.getByText(/^Levels van Twee opgehaald\./)).toHaveText(
+      'Levels van Twee opgehaald. Niet in de hiscores, dus onbekend: Hunter.',
+    );
     await expect(others).toHaveText('Uit de hiscores, voor de level-eisen: Slayer 50');
     expect((await stored(page)).otherLevels).toEqual({ slayer: 50 });
     expect((await stored(page)).skills.atk).toBe(60);

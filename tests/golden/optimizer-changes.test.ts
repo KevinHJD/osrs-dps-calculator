@@ -73,6 +73,38 @@ describe('optimizer: stijl en dart als wijziging', () => {
     expect(result.player.style).toEqual(player.style);
   });
 
+  it('meldt het ook als je eigen wapen niet tussen de items staat en er geen ander is', () => {
+    // De whip staat niet in de bank, dus die gaat eruit; een melee-wapen is er dan niet.
+    const setup = {
+      ...createDefaultSetup(data),
+      equipment: { weapon: byName('Abyssal whip').id },
+      styleName: 'Lash',
+      stance: 'Controlled' as const,
+    };
+    const player = resolvePlayer(setup, data);
+    const items = [byName('Rune crossbow'), byName('Ruby bolts (e)')];
+    const result = optimizeGear(player, resolveEncounter(setup, data), items, 'melee');
+    expect(result.noWeaponForStyle).toBe(true);
+    expect(result.changes).toEqual([]);
+    expect(result.player.equipment).toEqual(player.equipment);
+  });
+
+  it('noemt de spell waarmee een staff gaat autocasten', () => {
+    const setup = createDefaultSetup(data); // Rune crossbow, geen spell gekozen, Magic 99
+    const player = resolvePlayer(setup, data);
+    const result = optimizeGear(
+      player,
+      resolveEncounter(setup, data),
+      [byName('Mystic air staff')],
+      'magic',
+    );
+    expect(result.player.style.stance).toBe('Autocast');
+    // Zonder zwakte van het monster: de goedkoopste van de even sterke surges.
+    expect(result.player.spell?.name).toBe('Wind Surge');
+    expect(result.spellChange?.from).toBeNull();
+    expect(result.spellChange?.to.name).toBe('Wind Surge');
+  });
+
   it('noemt een betere dart in de blowpipe', () => {
     const pipe = byName('Toxic blowpipe');
     const dragon = byName('Dragon dart');

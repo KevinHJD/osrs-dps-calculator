@@ -173,6 +173,22 @@ test('een link in een tabblad waar de app al openstaat, laadt ook', async ({ pag
   await expect(ranged).toHaveValue('75');
 });
 
+test('een link opent de calculator ook vanuit het tabblad Trainingsplanner', async ({ page }) => {
+  await open(page);
+  const setup = await storedSetup(page);
+  const title = page.getByRole('heading', { level: 1 });
+  await page.getByRole('link', { name: 'Trainingsplanner' }).click();
+  await expect(title).toHaveText('OSRS trainingsplanner');
+
+  await page.evaluate(
+    (hash) => (window.location.hash = hash),
+    link({ v: 3, setup: { ...setup, monster: { name: 'Vorkath', version: '' } } }),
+  );
+  await expect(title).toHaveText('OSRS DPS-calculator');
+  await expect(monsterShown(page)).toHaveText('Vorkath');
+  await expect(page).not.toHaveURL(/#s=/);
+});
+
 test('twee tabbladen delen loadouts, bank en inventaris, maar niet de instelling', async ({
   context,
 }) => {

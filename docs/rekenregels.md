@@ -66,21 +66,34 @@ Kandarin diary en zonder de regel "geslaagde hit minimaal 1". De golden tests re
 De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
 
 - **Ranged:** elk ranged wapen met elk van zijn ranged-stijlen en alle ammo die het volgens de
-  wiki-calculator kan gebruiken (`ammoApplicability`), en elke blowpipe met alle darts.
+  wiki-calculator kan gebruiken (`ammoApplicability`), en elke blowpipe met de darts die erin passen
+  (OSRS Wiki, "Blowpipe"): camphor tot mithril, ironwood tot adamant, rosewood tot rune, en de toxic
+  (en blazing) blowpipe alle darts.
 - **Melee:** elk wapen met elk van zijn melee-stijlen. Unarmed-items (greegrees, questitems) doen
   niet mee.
 - **Magic:** powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
-  je bij Speler hebt gekozen.
+  je bij Speler hebt gekozen. Zonder gekozen spell rekenen ze met de sterkste standaard-spell per
+  element die je met je Magic-level kunt casten (op 99: alle vier de surges). Alle elementen van
+  hetzelfde niveau raken even hard, dus alleen een zwakte van het monster maakt verschil (bijv. fire
+  tegen Vorkath). Zonder zwakte kiest de app wind: die heeft alleen air runes en een catalytic rune
+  nodig. De regel noemt de spell, en klikken neemt die spell over.
 - **Salamanders** staan in alle drie, met hun tar: Scorch (melee), Flare (ranged) en Blaze (magic).
 
+Past de dart die je bij Uitrusting hebt gekozen niet in je blowpipe (bijv. dragon darts in een
+rosewood blowpipe), dan rekent de app met de sterkste dart die wel past.
+
 Per wapen (en ammo) telt de beste aanvalsstijl, ook bij ranged: de stance van je huidige wapen zegt
-niets als dat een melee- of magic-wapen is. Levels, prayers, potions en de rest van de uitrusting
-blijven gelijk. Met alleen de items uit je bank telt, als je geen passende ammo hebt, de ammo uit je
-setup (als die bij het wapen past; anders valt het wapen af), en bij een blowpipe zonder losse darts
-de dart uit je setup: die zit in de blowpipe en staat niet in een bankexport. Weggelaten worden:
-cosmetische varianten, lege of kapotte versies (ook Barrows-items op 0; van Barrows telt de
-onbeschadigde versie) en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is
-HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact.
+niets als dat een melee- of magic-wapen is; bij autocast telt ook de beste spell. Levels, prayers,
+potions en de rest van de uitrusting blijven gelijk. Met alleen de items uit je bank telt, als je
+geen passende ammo hebt, de ammo uit je setup (als die bij het wapen past; anders valt het wapen af),
+en bij een blowpipe zonder passende losse darts de dart uit je setup, als die erin past: die zit in
+de blowpipe en staat niet in een bankexport. Bij gelijke DPS staat het gewone, oudste item (laagste
+item-nummer) voorop, en blijft van de stijlen en spells de eerste staan (bij magic dus wind).
+Weggelaten worden: cosmetische varianten, lege of kapotte versies (ook Barrows-items op 0; van
+Barrows telt de onbeschadigde versie) en (standaard) items die alleen in een minigame werken. De
+kolom "Kill ≈" is HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact. Verbergt
+"Alleen wat ik kan dragen" sterkere wapens, dan noemt de ranglijst er tot drie, met het level dat je
+mist.
 
 **Rekentijd.** Een volledige ranged-ranglijst is zo'n 2.800 pogingen (wapen × ammo × stijl). Om die
 vlot te houden, zonder iets aan de uitkomst te veranderen:
@@ -106,8 +119,11 @@ de vechtstijlen. Een volledige ranged-ranglijst kost zo in Node ongeveer 0,6 s i
 staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler. De overige levels
 (Agility, Slayer, Crafting …) bewaart de app apart, ook als je daarna weer zelf invult; ze tellen
 mee voor de level-eisen (bijv. "Alleen wat ik kan dragen") en de maak-eisen ("… of zelf kan
-maken"). Zelf invullen kan alleen voor combat levels. Skills die te laag zijn om in de hiscores te
-staan, blijven ongewijzigd.
+maken"). Zelf invullen kan alleen voor combat levels. Een rank krijgen alleen de beste 2 miljoen
+spelers per skill, maar de hiscores geven het level en de XP ook daarbuiten (met rank −1). De app
+gebruikt die levels gewoon. Geven de hiscores voor een skill geen XP, dan blijft een combat level
+zoals het was; een overig level is dan onbekend (de overige levels van een eerder opgezochte naam
+vervallen) en telt bij de level-eisen als gehaald.
 
 ## Mijn bank
 
@@ -119,15 +135,27 @@ JSON-bestand dat de app zelf exporteert. Herkennen gaat eerst op item-id (ook va
 opladen. Alles is optioneel: levels kun je zelf invullen, uit de hiscores halen of niet opgeven
 (dan rekent de app met 99), en de bank kun je importeren, zelf afvinken of niet gebruiken.
 
-## Beste setup uit je bank
+## Beste setup
 
 De optimizer (`optimizeGear`) zoekt voor één vechtstijl de uitrusting met de hoogste DPS uit je bank
-(en, als je dat aanvinkt, uit wat je zelf kunt maken). Eerst het beste wapen met ammo en stijl uit
-de ranglijst, daarna per slot het beste item, en dat herhaald tot er niets meer verbetert. Alleen
-items waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bonus niet. Heb
-je een wapen van een andere vechtstijl vast, dan komt er altijd het beste wapen van de gekozen stijl
-in, ook als dat met je huidige prayers en potions minder DPS geeft. Staat er in je bank geen wapen
-voor die stijl, dan verandert er niets en meldt de optimizer dat (`noWeaponForStyle`).
+(en, als je dat aanvinkt, uit wat je zelf kunt maken), of met "Voor mijn levels" uit alle items die
+je met je levels kunt dragen (best in slot, of je ze hebt of niet). Eerst het beste wapen met ammo
+en stijl uit de ranglijst, daarna per slot het beste item, en dat herhaald tot er niets meer
+verbetert. Alleen items waarvan je de level-eisen haalt, doen mee, en geen items die je in de
+gewone game niet gebruikt (zie hieronder). Alleen DPS telt; defence en prayer-bonus niet. Wat je nu draagt maar niet
+tussen die items staat, gaat eerst uit; daardoor kan het voorstel lager uitkomen dan je huidige
+setup, en dan staat erbij waarom. Heb je een wapen van een andere vechtstijl vast (of ging je wapen
+er zo uit), dan komt er altijd het beste wapen van de gekozen stijl in, ook als dat met je huidige
+prayers en potions minder DPS geeft. Staat er geen wapen voor die stijl tussen, dan verandert er
+niets en meldt de optimizer dat (`noWeaponForStyle`).
+
+Een item dat geen DPS toevoegt, komt er niet in: zo'n slot blijft leeg (of houdt wat je al droeg).
+Bij gelijke DPS wint het item met de betere strength- en aanvalsbonus. Ammo die het gekozen wapen
+niet gebruikt, gaat eruit. Het voorstel noemt ook een andere aanvalsstijl, dart of spell (bij
+autocast), en "Overnemen" neemt alleen over wat het voorstel noemt.
+
+Is je bank in deze browser nog leeg, dan opent "Uit mijn bank" het blok Mijn bank met de stappen om
+te importeren. Staat je bank op "Niet gebruiken", dan zet de knop hem weer aan en zoekt meteen.
 
 ## Maak-eisen
 
@@ -208,8 +236,10 @@ item zonder eigen effect telt alleen via de aanvalsbonus van de stijl en de bijb
 strength-bonus, dus een item dat op beide niet beter is dan een ander gewoon item, valt af. Items
 die de rekenkern bij naam kent (void, slayer helmet, salve amulet …), ook aan een stukje van de naam
 (Virtus: `includes('Virtus')`; lijst via `npm run engine-items`), rekent het altijd volledig door.
-Een test vergelijkt de uitkomst met alles uitproberen. De prayer-levels (bijv. 74 voor Rigour) en
-Herblore-levels voor potions komen van de OSRS Wiki.
+Een test vergelijkt de uitkomst met alles uitproberen. Bij gelijke winst staat het item met de
+betere strength- en aanvalsbonus voorop, en bij een blowpipe stelt het advies alleen darts voor die
+erin passen. De prayer-levels (bijv. 74 voor Rigour) en Herblore-levels voor potions komen van de
+OSRS Wiki.
 
 ## Items die je in de gewone game niet gebruikt
 
@@ -262,6 +292,10 @@ item geen eis, dan vult het script die aan uit een lijst die per item op de OSRS
   dragon hasta en abyssal dagger, de salamanders, de blessed d'hide bodies, granite body en boots,
   de Slayer helmet en de steel- tot adamant full helm, en een paar Bounty Hunter-wapens (bh).
 
+Ook skillcapes en max capes hebben hun eis niet in de cache; het script leidt die af uit de naam
+(`capeRequirements`): een skillcape en de hood vragen 99 in die skill, een max cape en de max hood
+99 in alle skills. Zo stelt de beste setup geen Dizana's max cape voor aan wie 66 Ranged heeft.
+
 Geeft de cache na een sync zelf een eis, dan wint de cache. De lege Camphor-, Ironwood- en
 Rosewood-blowpipe krijgen geen eis: die kun je niet dragen. De Sanguinesti staff (uncharged) heeft
 ook geen eis: volgens de wiki kun je die niet dragen, al noemt dezelfde pagina wel de optie Wield.
@@ -269,7 +303,7 @@ ook geen eis: volgens de wiki kun je die niet dragen, al noemt dezelfde pagina w
 Een tweede automatische bron is er niet. De wiki heeft de eisen niet als gestructureerde data (geen
 veld in een Bucket of infobox, alleen tekst op de itempagina's), en osrsreboxed-db (eisen per item)
 is sinds 2024 niet bijgewerkt: waar het en de cache allebei een eis geven, is maar 84% gelijk.
-Daardoor hebben nog 3.417 van de 4.746 items buiten minigames en spelmodi geen eis. Veel daarvan
+Daardoor hebben nog 3.287 van de 4.726 items buiten minigames en spelmodi geen eis. Veel daarvan
 hebben ook echt geen eis (de meeste ringen en amuletten, bronze- en iron-uitrusting, de Fire cape),
 maar de app controleert bijvoorbeeld niet: steel- tot adamant-wapens en -armour behalve de full
 helms (Mithril scimitar 20 Attack, Adamant platebody 30 Defence), de god-versies van rune armour
@@ -299,11 +333,19 @@ en de basis-XP van spells zitten nog niet in de data.
   De verwachte waarden komen uit de referentieroute van de wiki (hun eigen testhulpmiddelen);
   de tests controleren dat onze publieke API met onze eigen typen exact hetzelfde uitrekent.
 - **Unit tests** per formule (`src/engine/formulas.test.ts`) en voor de koppeling.
+- **Alle monsters** (`tests/golden/all-monsters.test.ts`): elk van de 2.927 monsters (elke versie)
+  met een wisselende setup (melee, ranged, magic, met o.a. scythe, fang, dragon hunter crossbow,
+  salve amulet, slayer helm op taak, Tumeken's shadow, Ice Barrage; ToA op raid level 300, CoX met
+  drie spelers, de eerste fase waar die bestaat). Max hit, accuracy en DPS zijn exact gelijk aan de
+  referentieroute van de wiki. Deze test vond één verschil: Jhallan staat twee keer in de data met
+  dezelfde naam, id en versie maar andere stats; de app rekent nu met dezelfde (de eerste) die hij
+  toont.
 - **Upgrade-advies** (`tests/golden/upgrades.test.ts`): het overslaan van items verandert het beste
   item per slot niet (vergeleken met alles uitproberen).
 - **Browsertests** (`tests/e2e/`, `npm run e2e`): de gebouwde app in Chromium op desktop en
   telefoon, inclusief een axe-controle op toegankelijkheid; op een smalle telefoon (360 px) alleen de
   tests waarbij de breedte uitmaakt (opmaak, meelopende balk, toegankelijkheid). Naast de
   hoofdroutes (`app.spec.ts`) zijn er tests voor links en opslag (`links.spec.ts`), invoervelden en
-  zoeken (`inputs.spec.ts`) en de kaarten met uitkomst, bank, optimizer en ranglijst
-  (`cards.spec.ts`).
+  zoeken (`inputs.spec.ts`), de kaarten met uitkomst, bank, optimizer en ranglijst
+  (`cards.spec.ts`), monsterversies (`monsters.spec.ts`) en de skill calculator en
+  trainingsplanner (`skills.spec.ts`).

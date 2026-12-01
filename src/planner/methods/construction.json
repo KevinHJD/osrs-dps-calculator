@@ -1,0 +1,414 @@
+{
+  "skill": "construction",
+  "summaryIronman": "Begin met Daddy's Home (player-owned house en een krat bouwmaterialen) en Tower of Life, en pak passieve XP bij Wintertodt en Tempoross (train Construction eerst naar ~20 voor meer XP per reparatie). De ironman-gids bouwt daarna met oak planks crafting tables (16) en oak larders (33), met teak planks teak tables (38) en teak garden benches (66), en met mahogany planks mahogany bookcases (40) en mahogany tables (52); na Dragon Slayer II zijn mounted mythical capes (50) zuinig met teak planks. Mahogany Homes (1-99) geeft de meeste XP per plank maar is trager, dus koop zo snel mogelijk de plank sack. Planks komen van plank-spawns (Barbarian Outpost, Port Khazard), Tempoross, shipwreck salvaging (met sawmill coupons), Managing Miscellania (teak/mahogany logs), Wintertodt-crates en gangsters, maar vooral van zelf gehakte logs die je laat zagen bij een sawmill (Auburnvale, Woodcutting Guild, Prifddinas), via de (demon) butler of met Plank Make.",
+  "summaryMain": "Quests (Daddy's Home) en eventueel Mahogany Homes of de Fishing Trawler dekken de eerste levels; bouw tot 33 gewone en oak meubels. Daarna oak larders (33-52, ~460-490k/u vanaf 50 met demon butler) en vanaf 52 mahogany tables (~800-900k/u) of gnome benches (77+, ~1m/u) als snelste maar duurste route (~13 gp/xp). Goedkopere alternatieven zijn mounted mythical capes (~7 gp/xp), oak dungeon doors (74+), teak garden benches (66+) en Mahogany Homes (~1,5-5,4 gp/xp, trager maar minder klikwerk).",
+  "methods": [
+    {
+      "id": "construction-beginner-furniture",
+      "skill": "construction",
+      "name": "Beginnersmeubels bouwen (planks en oak planks)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 33,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 35000
+        },
+        {
+          "level": 16,
+          "xpPerHour": 75000
+        }
+      ],
+      "xpPerAction": 60,
+      "actionLabel": "oak plank",
+      "intensity": 3,
+      "requirements": {
+        "other": "Player-owned house, saw en hammer; steel nails voor gewone planks. Noted planks laten unnoten bij Phials in Rimmington."
+      },
+      "main": {
+        "gpPerXp": 8.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Gewone planks van spawns (Barbarian Outpost, Port Khazard) en de Daddy's Home-krat; oak planks van Tempoross, shipwreck salvaging of zelf gehakte oak logs via een sawmill."
+      },
+      "consumes": "planks + steel nails (1-15), daarna oak planks",
+      "needsFrom": ["woodcutting", "smithing"],
+      "notes": "Wiki-route: crude wooden chairs, wooden bookcases en wooden larders tot 15, daarna repair bench, crafting table 1, oak dining table en carved oak table met oak planks (29 resp. 60 XP per plank). De wiki geeft hier geen XP/u; afgeleid uit XP per inventory en ~50-55 inventories per uur met Phials.",
+      "source": "Construction training#Levels 1–33: Starting off; Construction training#Phials; Ironman Guide/Construction#Levels 16+: Oak planks"
+    },
+    {
+      "id": "construction-oak-larders-doors",
+      "skill": "construction",
+      "name": "Oak larders / oak dungeon doors",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 33,
+      "rates": [
+        {
+          "level": 33,
+          "xpPerHour": 110000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 250000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 460000
+        },
+        {
+          "level": 74,
+          "xpPerHour": 500000
+        }
+      ],
+      "xpPerAction": 480,
+      "actionLabel": "oak larder",
+      "intensity": 3,
+      "requirements": {
+        "other": "Kitchen in je POH; butler vanaf 40 en demon butler vanaf 50 (twee bedrooms nodig). Oak dungeon doors vereisen 74 Construction en een dungeon-kamer."
+      },
+      "main": {
+        "gpPerXp": 9.2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Oak logs zijn overal te hakken; laat ze zagen bij een sawmill (Woodcutting Guild, Varrock, Auburnvale) of door de demon butler (bijv. vanuit Rimmington)."
+      },
+      "consumes": "oak planks (8 per larder, 10 per door)",
+      "needsFrom": ["woodcutting"],
+      "notes": "Snelste methode met de goedkoopste planks (~8-9 gp/xp): vanaf 50 met demon butler 480-490k/u met af en toe een fout, en vanaf 74 iets sneller en minder klikintensief met oak dungeon doors (~500k+/u). De rates op 33 (Phials) en 40 (butler) zijn afgeleid; de wiki noemt alleen de rate vanaf 50.",
+      "source": "Construction training#Levels 33–52/74: Oak larders; Construction training#Levels 74–99: Oak doors; Ironman Guide/Construction#Levels 16+: Oak planks"
+    },
+    {
+      "id": "construction-teak-furniture",
+      "skill": "construction",
+      "name": "Teak-meubels (teak tables / teak garden benches)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 38,
+      "rates": [
+        {
+          "level": 38,
+          "xpPerHour": 100000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 400000
+        },
+        {
+          "level": 66,
+          "xpPerHour": 550000
+        }
+      ],
+      "xpPerAction": 90,
+      "actionLabel": "teak plank",
+      "intensity": 3,
+      "requirements": {
+        "other": "Dining room voor teak tables (38); superior garden voor teak garden benches (66); demon butler aanbevolen."
+      },
+      "main": {
+        "gpPerXp": 10
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Teak logs hakken op Ape Atoll, Fossil Island of in Prifddinas, of verzamelen via Managing Miscellania; zagen bij een sawmill, de demon butler of met Plank Make."
+      },
+      "consumes": "teak planks",
+      "needsFrom": ["woodcutting"],
+      "notes": "Teak garden benches (66+) halen bij goede uitvoering 500-600k/u (max ~700k) en zijn goedkoper dan mahogany. Teak tables (38+) zijn de tussenstap uit de ironman-gids; de rates op 38 en 50 zijn afgeleid uit de cyclus met Phials resp. demon butler.",
+      "source": "Construction training#Levels 66–74/99: Teak garden benches; Ironman Guide/Construction#Levels 38+: Teak planks"
+    },
+    {
+      "id": "construction-mahogany-furniture",
+      "skill": "construction",
+      "name": "Mahogany tables / gnome benches",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 52,
+      "rates": [
+        {
+          "level": 52,
+          "xpPerHour": 800000
+        },
+        {
+          "level": 77,
+          "xpPerHour": 1000000
+        }
+      ],
+      "xpPerAction": 840,
+      "actionLabel": "mahogany table / gnome bench",
+      "intensity": 3,
+      "requirements": {
+        "other": "Dining room en demon butler (50); superior garden voor gnome benches (77)."
+      },
+      "main": {
+        "gpPerXp": 13.6
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Mahogany logs in grote aantallen: hakken op Fossil Island of in Prifddinas, of via Managing Miscellania; zagen met de demon butler, een sawmill of Plank Make."
+      },
+      "consumes": "mahogany planks (6 per table/bench)",
+      "needsFrom": ["woodcutting"],
+      "notes": "Snelste Construction-training: tot ~900k/u met tables en ruim 1,1m/u met gnome benches bij perfecte uitvoering; 52-77 kan in ~2 uur. Ook de duurste route (~13 gp/xp); voor ironmen is het hakken van genoeg mahogany de bottleneck.",
+      "source": "Construction training#Levels 52–99: Mahogany furniture; Ironman Guide/Construction#Levels 40+: Mahogany planks"
+    },
+    {
+      "id": "construction-mythical-capes",
+      "skill": "construction",
+      "name": "Mounted mythical capes",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 380000
+        }
+      ],
+      "xpPerAction": 370,
+      "actionLabel": "mounted mythical cape",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Dragon Slayer II"],
+        "other": "Mythical cape en een Quest hall in je POH; demon butler aanbevolen."
+      },
+      "main": {
+        "gpPerXp": 7.3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Teak planks (3 per cape): teak logs hakken of via Managing Miscellania, daarna zagen."
+      },
+      "consumes": "teak planks",
+      "needsFrom": ["woodcutting"],
+      "notes": "Geeft ~123 XP per teak plank in plaats van 90, dus veel minder planks nodig; tot ~430k/u bij maximale efficiëntie. Zorg voor een vrije inventory-plek, anders kun je de cape niet verwijderen.",
+      "source": "Construction training#Levels 50–99: Mounted mythical capes; Ironman Guide/Construction#Levels 50-99: Mounted mythical capes"
+    },
+    {
+      "id": "construction-mahogany-homes",
+      "skill": "construction",
+      "name": "Mahogany Homes",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 35000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 80000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 140000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 185000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Player-owned house; hammer, saw en steel bars; teleports naar Varrock, Falador, East Ardougne en Hosidius (bijv. Xeric's talisman)."
+      },
+      "main": {
+        "gpPerXp": 3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Eigen planks per contracttype (beginner: planks, novice: oak, adept: teak, expert: mahogany) en steel bars uit Smithing."
+      },
+      "consumes": "planks, oak-, teak- of mahogany planks (per tier) en steel bars",
+      "yields": "carpenter points voor de plank sack, het Carpenter's outfit (+2,5% XP) en supply crates",
+      "needsFrom": ["woodcutting", "smithing"],
+      "notes": "Goedkoopste en minst klikintensieve methode met de meeste XP per plank (adept ~288 XP per teak plank tegenover 90 in je POH). Met een plank sack, Astral Contact en goede teleports kan het 20-30% sneller; veel spelers blijven na 70 adept-contracten doen vanwege de kosten.",
+      "source": "Construction training#Levels 1–99: Mahogany Homes; Mahogany Homes#Experience rates; Ironman Guide/Construction#Levels 1–99: Mahogany Homes"
+    },
+    {
+      "id": "construction-shipwrights-workbench",
+      "skill": "construction",
+      "name": "Hull parts / repair kits (shipwrights' workbench)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 72500
+        },
+        {
+          "level": 8,
+          "xpPerHour": 150000
+        },
+        {
+          "level": 23,
+          "xpPerHour": 225000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 350000
+        },
+        {
+          "level": 53,
+          "xpPerHour": 400000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 437500
+        },
+        {
+          "level": 84,
+          "xpPerHour": 475000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Pandemonium"],
+        "other": "Shipwrights' workbench bij een bank: Port Khazard zonder Sailing-eisen, Red Rock na The Red Reef, Deepfin Point voor hull parts."
+      },
+      "main": {
+        "gpPerXp": 13
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Vraagt per XP twee keer zoveel planks als POH-training; de producten kun je gebruiken voor Sailing of alchen om wat geld terug te krijgen."
+      },
+      "consumes": "planks van het betreffende tier (bijv. 5 mahogany planks per mahogany hull part)",
+      "yields": "repair kits en hull parts voor Sailing (of om te verkopen/alchen)",
+      "feeds": ["sailing"],
+      "needsFrom": ["woodcutting"],
+      "notes": "Planks geven hier maar ongeveer de helft van de XP, maar de producten zijn verkoopbaar en nuttig voor Sailing, en het is rustiger (tot ~29 s idle per inventory). Rates gelden voor hull parts bij hoge efficiëntie (~1.000 per uur); repair kits zijn iets trager maar goedkoper.",
+      "source": "Construction training#Levels 1–99: Shipwrights' workbench; Ironman Guide/Construction#Repair Kits and Hull Parts"
+    },
+    {
+      "id": "construction-fishing-cranes",
+      "skill": "construction",
+      "name": "Fishing Cranes repareren (Port Piscarilius)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 42000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 54000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "crafting",
+            "level": 30
+          }
+        ],
+        "other": "Hammer, 3 gewone planks en ~9+ nails (bronze volstaat) per reparatie."
+      },
+      "main": {
+        "gpPerXp": 1.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Gewone planks (spawns, Tempoross, sawmill) en bronze nails uit Smithing."
+      },
+      "consumes": "gewone planks en nails",
+      "needsFrom": ["woodcutting", "smithing"],
+      "alsoXp": {
+        "crafting": 30000
+      },
+      "notes": "Goedkope, rustige methode die tegelijk Crafting-XP geeft: elke reparatie levert 4x je level op in beide skills, en een crane breekt 30-60 s na reparatie opnieuw. De wiki geeft geen XP/u; afgeleid uit ~150 reparaties per uur.",
+      "source": "Construction training#Levels 30–99 Fishing crane repair; Fishing Crane"
+    },
+    {
+      "id": "construction-wintertodt-passive",
+      "skill": "construction",
+      "name": "Wintertodt / Tempoross (passief repareren)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 200
+        },
+        {
+          "level": 10,
+          "xpPerHour": 2000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 4000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 6100
+        },
+        {
+          "level": 50,
+          "xpPerHour": 10100
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "firemaking",
+            "level": 50
+          }
+        ],
+        "other": "Een player-owned house is nodig om Construction-XP te krijgen; hammer mee. Tempoross vereist 35 Fishing."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen extra supplies; je doet de minigame toch al voor Firemaking of Fishing."
+      },
+      "consumes": "niets extra",
+      "yields": "Wintertodt-crates (logs, seeds, ores, gems) en Tempoross-beloningen (o.a. planks en vis)",
+      "feeds": ["farming", "crafting", "smithing", "fletching", "cooking"],
+      "alsoXp": {
+        "firemaking": 150000,
+        "woodcutting": 7500
+      },
+      "notes": "Elke brazier-reparatie bij Wintertodt (en elke totem/mast bij Tempoross) geeft 4x je Construction-level aan XP. Solo Wintertodt geeft tot ~20k Construction-XP/u op level 99 (rates hier geschaald naar je level), op massawerelden veel minder; vooral effectief tot ~27.",
+      "source": "Construction training#Passive experience; Ironman Guide/Construction#Passive training: Wintertodt; Wintertodt/Strategies"
+    }
+  ]
+}

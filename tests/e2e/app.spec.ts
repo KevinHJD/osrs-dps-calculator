@@ -38,6 +38,19 @@ test('rekent opnieuw na een ander monster, met de kill-tijdgrafiek', async ({ pa
   await expect(page.locator('.ttk-sum')).toContainText('De helft van je kills');
 });
 
+test('de ranglijst zegt welk sterker wapen verborgen is en welk level je mist', async ({
+  page,
+}) => {
+  // Startwaarde 66 Ranged: sterkere crossbows en de twisted bow vragen meer.
+  await open(page);
+  await chooseMonster(page, 'Vorkath');
+  const first = page.locator('.hiddenbetter li').first();
+  await expect(first).toContainText(/vereist \d+ Ranged/, { timeout: 20_000 });
+  const name = ((await first.textContent()) ?? '').split(':')[0] ?? '';
+  await page.getByRole('button', { name: 'Toon ook wat ik nog niet kan dragen' }).click();
+  await expect(page.locator('.rank ol li .nm b', { hasText: name }).first()).toBeVisible();
+});
+
 test('de ranglijst zet een ander wapen in de setup', async ({ page }) => {
   await open(page);
   const rows = page.locator('.rank ol li button.row');
@@ -113,6 +126,62 @@ test('inventaris: met één klik wisselen tussen twee wapens; de ranglijst volgt
   });
   await old.click();
   await expect(page.locator('.hero h2')).toHaveText(new RegExp(`^${start.split(' + ')[0]}`));
+});
+
+test('best in slot voor je levels: zoeken en overnemen', async ({ page }) => {
+  await open(page);
+  const start = await dps(page);
+  await page.getByRole('button', { name: 'Voor mijn levels' }).click();
+  await expect(page.locator('.optim .proposal')).toContainText('Best in slot voor je levels', {
+    timeout: 45_000,
+  });
+  await page.getByRole('button', { name: 'Overnemen' }).click();
+  await expect.poll(() => dps(page)).toBeGreaterThan(start);
+});
+
+test('hiscores: ook levels zonder rank (buiten de top 2 miljoen) worden ingevuld', async ({
+  page,
+}) => {
+  // Nagebootste hiscores: Ranged, Prayer en Magic hebben rank -1, maar wel een level en XP.
+  const rows: [string, number, number, number][] = [
+    ['Overall', -1, 1149, 9_000_000],
+    ['Attack', 1_500_000, 80, 2_000_000],
+    ['Defence', 1_600_000, 75, 1_300_000],
+    ['Strength', 1_200_000, 88, 4_500_000],
+    ['Hitpoints', 1_700_000, 83, 2_700_000],
+    ['Ranged', -1, 60, 273_742],
+    ['Prayer', -1, 49, 86_000],
+    ['Magic', -1, 66, 496_254],
+  ];
+  const skills = rows.map(([name, rank, level, xp], id) => ({ id, name, rank, level, xp }));
+  await page.route(/\/cors\/m=hiscore_oldschool[a-z_]*\/index_lite\.json/, (route) =>
+    route.request().url().includes('/m=hiscore_oldschool/')
+      ? route.fulfill({ json: { name: 'Testspeler', skills, activities: [] } })
+      : route.fulfill({ status: 404, body: '' }),
+  );
+  await open(page);
+  await page.getByRole('button', { name: 'Uit de hiscores' }).click();
+  await page.locator('.hiscores input').fill('Testspeler');
+  await page.getByRole('button', { name: 'Levels ophalen' }).click();
+  await expect(page.locator('.hiscores [role="status"]')).toHaveText(
+    'Levels van Testspeler opgehaald.',
+  );
+  // Het veld heet bijv. "Ranged +10" als er een potion-boost bij staat.
+  const level = (name: string) => page.getByRole('spinbutton', { name: new RegExp(`^${name}`) });
+  await expect(level('Ranged')).toHaveValue('60');
+  await expect(level('Prayer')).toHaveValue('49');
+  await expect(level('Magic')).toHaveValue('66');
+  await expect(level('Attack')).toHaveValue('80');
+});
+
+test('"Uit mijn bank" zonder bank opent Mijn bank om te importeren', async ({ page }) => {
+  await open(page);
+  const bank = page.locator('#mijn-bank');
+  await expect(bank).not.toHaveAttribute('open', '');
+  await page.getByRole('button', { name: 'Uit mijn bank' }).click();
+  await expect(bank).toHaveAttribute('open', '');
+  await expect(page.locator('.optim [role="status"]')).toContainText('Importeer eerst je bank');
+  await expect(page.locator('#bank-text')).toBeFocused();
 });
 
 test('bank en loadouts staan dicht zolang je ze niet gebruikt', async ({ page }) => {

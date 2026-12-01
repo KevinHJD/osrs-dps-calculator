@@ -1,0 +1,679 @@
+{
+  "skill": "hunter",
+  "summaryIronman": "Begin met de Natural History Quiz (1 naar 9) en quests als The Birds and the Wasps, Sheep Herder en The Ascent of Arceuus, en doe vanaf dan op alle levels bird house runs op Fossil Island (Bone Voyage): die leveren bird nests voor Herblore en boomzaden voor Farming. Actief train je volgens de Ironman Guide met Feldip weasels (9–13), desert devils (13–25), sapphire glacialis (25–39), embertailed jerboas (39–43) en falconry (43–60). Vanaf 46 kun je Hunters' Rumours doen in de Hunter Guild in Varlamore (Children of the Sun; master-rumours vereisen At First Light); de loot sacks leveren herbs, logs, hunter meat, bird nests en botten. Vanaf 63/73/80 vang je chinchompas als Ranged-munitie (black chinchompas in de Wilderness zijn niets voor hardcore ironmen; haal voor red chinchompas eerst 80 voor vijf traps), en vanaf 80 is herbiboar een rustig alternatief dat herbs oplevert. Belangrijke unlocks zijn Eagles' Peak (box traps), Bone Voyage en Children of the Sun; de benodigdheden zijn vooral logs, clockworks en zaden voor de bird houses en stamina potions.",
+  "summaryMain": "Ook een normaal account slaat de eerste levels over met de Natural History Quiz en quests en doet daarna bird house runs (sinds augustus 2026 minder XP, maar circa 50% meer bird nests). De snelste actieve route is red crabs (21–39), embertailed jerboas (39–43), falconry (43–49), razor-backed kebbits (49–73, tot circa 130k XP/u) en daarna black chinchompas in de Wilderness (73–99, ook zeer winstgevend). Wie de Wilderness wil vermijden doet Hunters' Rumours (vergelijkbare XP vanaf 72), carnivorous chinchompas of herbiboar; drift net fishing is de efficiëntste manier om Hunter en Fishing tegelijk te trainen.",
+  "methods": [
+    {
+      "id": "hunter-kebbit-tracking",
+      "skill": "hunter",
+      "name": "Kebbits tracken (polar kebbit, Feldip weasel, desert devil)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 25,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 6000
+        },
+        {
+          "level": 9,
+          "xpPerHour": 13000
+        },
+        {
+          "level": 13,
+          "xpPerHour": 18500
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Noose wand; rings of pursuit (opal ring met Lvl-1 Enchant) sterk aanbevolen; waterskins voor desert devils bij Uzer"
+      },
+      "main": {
+        "gpPerXp": 2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Noose wand uit een hunter shop; rings of pursuit maak je van opal rings met Lvl-1 Enchant (10 charges per ring); waterskins voor de woestijn."
+      },
+      "consumes": "rings of pursuit (optioneel)",
+      "yields": "bones, furs en raw beast meat",
+      "notes": "Polar kebbits (level 1, Rellekka Hunter area) zijn de enige tracking-optie vóór 7–9; daarna Feldip weasels (9–13, circa 13k XP/u) en desert devils bij Uzer (13–25, circa 18,5k XP/u). De rate op level 1 is afgeleid (30 XP per kebbit × circa 200 vangsten per uur); de wiki raadt voor 1–9 de Natural History Quiz aan.",
+      "source": "Ironman Guide/Hunter#Levels 9–13/25: Feldip weasels; Ironman Guide/Hunter#Levels 13–25: Desert devils; Hunter training#Levels 9–15: Feldip weasels; Polar kebbit"
+    },
+    {
+      "id": "hunter-bird-house-trapping",
+      "skill": "hunter",
+      "name": "Bird house runs (Fossil Island)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 5,
+      "rates": [
+        {
+          "level": 5,
+          "xpPerHour": 20160
+        },
+        {
+          "level": 14,
+          "xpPerHour": 30240
+        },
+        {
+          "level": 24,
+          "xpPerHour": 40320
+        },
+        {
+          "level": 34,
+          "xpPerHour": 50400
+        },
+        {
+          "level": 44,
+          "xpPerHour": 66420
+        },
+        {
+          "level": 49,
+          "xpPerHour": 86400
+        },
+        {
+          "level": 59,
+          "xpPerHour": 110160
+        },
+        {
+          "level": 74,
+          "xpPerHour": 174420
+        },
+        {
+          "level": 89,
+          "xpPerHour": 216000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "crafting",
+            "level": 5
+          }
+        ],
+        "quests": ["Bone Voyage"],
+        "other": "Crafting 5–90 voor de bird house-tiers; digsite pendants (ruby necklace met Lvl-3 Enchant) voor snel transport"
+      },
+      "main": {
+        "gpPerXp": -10
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Per run 4 logs (Woodcutting) en 40 zaden (bijv. van Amelia's Seed Shop in de Farming Guild); clockworks maak je zelf met een steel bar aan een crafting table 2 (25 Construction); digsite pendants uit ruby necklaces."
+      },
+      "consumes": "logs, zaden (10 per bird house)",
+      "yields": "bird nests (boom- en fruitboomzaden voor Farming, gecrushte nests voor Herblore), feathers, Crafting-XP",
+      "feeds": ["farming", "herblore", "fletching"],
+      "needsFrom": ["woodcutting", "construction"],
+      "alsoXp": {
+        "crafting": 5000
+      },
+      "notes": "Effectieve XP per uur over de bestede tijd: een run van vier bird houses kost circa 80 seconden en kan elke 50 minuten; bouw altijd de hoogste bird house die je kunt maken. Sinds de Summer Sweep-Up (augustus 2026) geven lagere tiers 40–60% minder XP maar circa 50% meer bird nests, dus het is nu vooral een bron van nests en zaden.",
+      "source": "Hunter training#Levels 9–44/80/99: Bird house trapping; Bird house trapping/Table; Ironman Guide/Hunter#Levels 9+: Bird house trapping; Update:Summer Sweep Up - Hunter & Skilling"
+    },
+    {
+      "id": "hunter-red-crabs",
+      "skill": "hunter",
+      "name": "Red crabs (crab trapping op The Pandemonium)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 21,
+      "rates": [
+        {
+          "level": 21,
+          "xpPerHour": 31000
+        }
+      ],
+      "xpPerAction": 64,
+      "actionLabel": "red crab",
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "construction",
+            "level": 10
+          }
+        ],
+        "quests": ["Pandemonium"],
+        "other": "Pandemonium hoeft maar gedeeltelijk voltooid te zijn; eenmalig 2 crab traps bouwen (hammer, saw, 2 planks, 4 nails, 2 buckets)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Fish offcuts als aas (vis snijden met een knife); planks, nails en buckets voor de traps."
+      },
+      "consumes": "fish offcuts",
+      "yields": "red crabs: raw red crab meat (Cooking) of crab paste (Herblore-secondary voor anti-odour salt en super hunter potions)",
+      "feeds": ["cooking", "herblore"],
+      "needsFrom": ["fishing"],
+      "notes": "Snelste actieve methode van 21 tot 39 voor een normaal account (circa 31k XP/u met twee traps); de Ironman Guide voor Sailing noemt het als vroege Hunter-training. Er is veel wachttijd, dus combineer het met darts, alchs of glassblowing.",
+      "source": "Hunter training#Levels 21–39: Red crabs; Ironman Guide/Sailing#Overview of notable Sailing unlocks; Red crab (Hunter)"
+    },
+    {
+      "id": "hunter-sapphire-glacialis",
+      "skill": "hunter",
+      "name": "Sapphire glacialis (butterfly netting)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 25,
+      "rates": [
+        {
+          "level": 25,
+          "xpPerHour": 28500
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Insect net; Rellekka Hunter area (fairy ring DKS), Farming Guild of Mons Gratia"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Alleen een insect net uit een hunter shop."
+      },
+      "notes": "Aanrader van de Ironman Guide van 25 tot 39. Vang vanaf 35 ook snowy knights en zet tussendoor bird snares voor cerulean twitches voor iets hogere XP; vang vanaf 35 zonder net in de hand (tenzij je een magic insect net hebt).",
+      "source": "Ironman Guide/Hunter#Levels 25–39: Sapphire glacialis; Hunter training#Levels 25–39: Sapphire glacialis"
+    },
+    {
+      "id": "hunter-embertailed-jerboas",
+      "skill": "hunter",
+      "name": "Embertailed jerboas (box traps)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 39,
+      "rates": [
+        {
+          "level": 39,
+          "xpPerHour": 50000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Eagles' Peak", "Children of the Sun"],
+        "other": "Eagles' Peak gedeeltelijk (box traps); Avium Savannah bij Locus Oasis in Varlamore (fairy ring AJP)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Box traps uit een hunter shop."
+      },
+      "yields": "jerboa tails",
+      "notes": "Kort tussenstation van 39 tot 43 met drie box traps (circa 50k XP/u). Stap daarna over op falconry.",
+      "source": "Hunter training#Levels 39–43: Embertailed jerboas; Ironman Guide/Hunter#Levels 39–43: Embertailed jerboas; Embertailed jerboa"
+    },
+    {
+      "id": "hunter-falconry",
+      "skill": "hunter",
+      "name": "Falconry (spotted, dark en dashing kebbits)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 43,
+      "rates": [
+        {
+          "level": 43,
+          "xpPerHour": 70000
+        },
+        {
+          "level": 57,
+          "xpPerHour": 77500
+        },
+        {
+          "level": 69,
+          "xpPerHour": 90000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "500 coins voor de gyr falcon; wapen-, schild- en handschoenslot leeg; Piscatoris falconry area (fairy ring AKQ)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Alleen 500 coins; weight-reducing clothing en een stamina potion helpen."
+      },
+      "yields": "kebbit furs (o.a. voor Golem crafting op Wyrmscraig), bones, dashing kebbit meat",
+      "feeds": ["prayer", "crafting"],
+      "notes": "Snelste ironman-methode van 43 tot 60: spotted kebbits (60–87k XP/u) en dark kebbits vanaf 57 (75–80k). Sinds augustus 2026 sta je niet meer vast terwijl de valk jaagt en kun je met een volle inventaris vangen; een bonecrusher begraaft de botten.",
+      "source": "Hunter training#Levels 43–49: Falconry; Ironman Guide/Hunter#Levels 43–60: Falconry"
+    },
+    {
+      "id": "hunter-drift-net-fishing",
+      "skill": "hunter",
+      "name": "Drift net fishing",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 44,
+      "rates": [
+        {
+          "level": 44,
+          "xpPerHour": 60145
+        },
+        {
+          "level": 50,
+          "xpPerHour": 71875
+        },
+        {
+          "level": 55,
+          "xpPerHour": 82225
+        },
+        {
+          "level": 60,
+          "xpPerHour": 93150
+        },
+        {
+          "level": 65,
+          "xpPerHour": 104650
+        },
+        {
+          "level": 70,
+          "xpPerHour": 116725
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "fishing",
+            "level": 47
+          }
+        ],
+        "quests": ["Bone Voyage"],
+        "other": "Fishbowl helmet en diving apparatus (Recipe for Disaster: Freeing Pirate Pete) of medallion of the deep sterk aanbevolen; flippers; 200 numulites per dag of 20.000 voor permanente toegang"
+      },
+      "main": {
+        "gpPerXp": 3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Drift nets zelf maken: 2 jute fibre per net op een loom (26 Crafting); jute kweek je in hops patches. Je verbruikt 80–115 nets per uur."
+      },
+      "consumes": "drift nets (80–115 per uur)",
+      "yields": "vis (o.a. lobsters vanaf 50 Fishing), numulites bij het banken",
+      "feeds": ["cooking"],
+      "needsFrom": ["crafting", "farming"],
+      "alsoXp": {
+        "fishing": 70000
+      },
+      "notes": "Traint Hunter en Fishing tegelijk (samen 113k–205k XP/u), maar is voor Hunter alleen niet de snelste methode; stop zodra Fishing klaar is. De XP per schol stijgt tot level 70 Hunter en Fishing; stamina potions en een merfolk trident of dragon harpoon verhogen de rates.",
+      "source": "Hunter training#Levels 44–99: Drift net fishing; Drift net fishing#Requirements; Drift net#Creation"
+    },
+    {
+      "id": "hunter-razor-backed-kebbits",
+      "skill": "hunter",
+      "name": "Razor-backed kebbits (tracking)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 49,
+      "rates": [
+        {
+          "level": 49,
+          "xpPerHour": 115000
+        }
+      ],
+      "xpPerAction": 348.5,
+      "actionLabel": "razor-backed kebbit",
+      "intensity": 3,
+      "requirements": {
+        "other": "Noose wand en rings of pursuit; stamina potions; Piscatoris hunter area (fairy ring AKQ)"
+      },
+      "main": {
+        "gpPerXp": 0.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Rings of pursuit (opal ring met Lvl-1 Enchant; circa 35 per uur) en stamina potions (Herblore met amylase crystals)."
+      },
+      "consumes": "rings of pursuit, stamina potions",
+      "yields": "long kebbit spikes (long kebbit bolts voor Fletching), bones",
+      "feeds": ["fletching", "prayer"],
+      "needsFrom": ["crafting", "magic", "herblore"],
+      "notes": "Snelste methode van 49 tot 73: tot circa 130k XP/u met stamina potions, zonder stamina potions circa 100k. Zet 'attack' als standaardklik op de bushes en fletch onderweg long kebbit bolts met een chisel.",
+      "source": "Hunter training#Levels 49–73: Razor-backed kebbits"
+    },
+    {
+      "id": "hunter-salamanders",
+      "skill": "hunter",
+      "name": "Salamanders (orange, red, black)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 47,
+      "rates": [
+        {
+          "level": 47,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 82500
+        },
+        {
+          "level": 67,
+          "xpPerHour": 102500
+        },
+        {
+          "level": 73,
+          "xpPerHour": 112500
+        },
+        {
+          "level": 80,
+          "xpPerHour": 135000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Small fishing nets en ropes (net traps); orange bij Uzer of Necropolis (Beneath Cursed Sands) met waterskins, red bij de Ourania Cave (59), black in de Bone Yard in de Wilderness (67)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Ropes en small fishing nets (shops), waterskins of een circlet of water voor de woestijn."
+      },
+      "notes": "Net-trapping met oplopende soorten: orange (47–59, 40–63k XP/u), red (60–67, 80–105k) en black in de Wilderness (67+, 90–125k; tot circa 150k op 80 met zes traps). Orange salamanders bij Necropolis met vier traps zijn volgens de Ironman Guide ook een rustige optie (40k+ XP/u met weinig aandacht).",
+      "source": "Hunter training#Levels 47–59: Orange salamanders; Hunter training#Levels 60–67: Red salamanders; Hunter training#Levels 67–73: Black salamanders; Ironman Guide/Hunter#Level 60+: Orange salamanders"
+    },
+    {
+      "id": "hunter-maniacal-monkeys",
+      "skill": "hunter",
+      "name": "Maniacal monkeys (AFK)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 51000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 59000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 66000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 74000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 82000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 89000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 96000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 104000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 110000
+        }
+      ],
+      "xpPerAction": 1000,
+      "actionLabel": "maniacal monkey",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Monkey Madness II"],
+        "other": "Kruk monkey greegree; Kruk's Dungeon op Ape Atoll"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Bananas als aas, liefst in baskets of bananas (een inventaris gaat circa 50 minuten mee); bananas pluk of kweek je zelf."
+      },
+      "consumes": "bananas",
+      "yields": "damaged monkey tails, zeldzaam een monkey tail",
+      "notes": "Laag-intensief: één interactie per 25–30 seconden met een deadfall trap op een boulder en een banana als aas, 1.000 XP per vangst. Bank elke 50 minuten voor nieuwe baskets of bananas.",
+      "source": "Hunter training#Levels 60–99: Maniacal monkeys"
+    },
+    {
+      "id": "hunter-hunters-rumours",
+      "skill": "hunter",
+      "name": "Hunters' Rumours (Hunter Guild)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 72,
+      "rates": [
+        {
+          "level": 72,
+          "xpPerHour": 160000
+        },
+        {
+          "level": 91,
+          "xpPerHour": 195000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 250000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Children of the Sun"],
+        "other": "Rumours zijn er vanaf 46 (novice) en 57 (adept), expert vanaf 72; master-rumours (91) vereisen At First Light; Eagles' Peak en Bone Voyage bepalen welke opdrachten je kunt krijgen"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Diverse trap-benodigdheden (box traps, net traps, noose wand, insect net) uit shops; quetzal whistle en goede teleports."
+      },
+      "yields": "Hunters' loot sacks (herbs, logs, hunter meat, bird nests, bones), guild hunter outfit, huntsman's kit, quetzal whistle",
+      "feeds": ["herblore", "prayer", "cooking", "farming"],
+      "notes": "Haal opdrachten bij de Guild Hunters in de Hunter Guild en jaag tot je het rare creature part vindt; met een goede block list, back-to-back rumours en de guild hunter outfit circa 160k XP/u op 72. Novice- en adept-rumours geven relatief weinig XP maar wel loot sacks; vanaf 72 zijn expert-rumours het beste en een veilig alternatief voor black chinchompas.",
+      "source": "Hunter training#Levels 72/91–99: Hunters' Rumours; Ironman Guide/Hunter#Levels 46/57/72/91+: Hunters' Rumours; Hunters' Rumours/Strategies"
+    },
+    {
+      "id": "hunter-black-chinchompas",
+      "skill": "hunter",
+      "name": "Black chinchompas (Wilderness)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 73,
+      "rates": [
+        {
+          "level": 73,
+          "xpPerHour": 145000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 151000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 167000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 182000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 197000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 213000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 225000
+        }
+      ],
+      "xpPerAction": 315,
+      "actionLabel": "black chinchompa",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Eagles' Peak"],
+        "other": "Eagles' Peak gedeeltelijk (box traps); Wilderness Hunter area (level 32–36 Wilderness, PK-hotspot); Hard Wilderness Diary aanbevolen voor snelle toegang"
+      },
+      "main": {
+        "gpPerXp": -12
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Box traps; voor tick manipulation een knife met teak- of mahogany logs. Niet realistisch voor hardcore ironmen."
+      },
+      "yields": "black chinchompas (sterke Ranged-munitie, circa 3.800 gp per stuk)",
+      "feeds": ["ranged"],
+      "notes": "Snelste Hunter-XP vanaf 73 en zeer winstgevend (circa 2,4M gp/u), maar in een populaire PK-zone; de rates gaan uit van tick manipulation en solo jagen. Wie de Wilderness of tick manipulation wil vermijden kiest Hunters' Rumours.",
+      "source": "Hunter training#Levels 73–99: Black chinchompas; Ironman Guide/Hunter#Levels 63/73/80+: Chinchompas"
+    },
+    {
+      "id": "hunter-carnivorous-chinchompas",
+      "skill": "hunter",
+      "name": "Carnivorous chinchompas (red chinchompas)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 63,
+      "rates": [
+        {
+          "level": 63,
+          "xpPerHour": 73000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 86000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 139000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 164500
+        },
+        {
+          "level": 99,
+          "xpPerHour": 187500
+        }
+      ],
+      "xpPerAction": 265,
+      "actionLabel": "red chinchompa",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Eagles' Peak", "Children of the Sun"],
+        "other": "Eagles' Peak gedeeltelijk (box traps); beste plek is de Tlati Rainforest bij Tal Teklan (quetzal na Twilight's Promise)"
+      },
+      "main": {
+        "gpPerXp": -4.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Box traps uit een hunter shop."
+      },
+      "yields": "red chinchompas (Ranged-munitie)",
+      "feeds": ["ranged"],
+      "notes": "Veilig en winstgevend alternatief voor black chinchompas; vóór 80 (vier traps) zijn XP en winst laag, dus de Ironman Guide raadt aan eerst 80 te halen. De rates zijn het midden tussen spelen met en zonder tick manipulation.",
+      "source": "Hunter training#Levels 63/80–99: Carnivorous chinchompas; Ironman Guide/Hunter#Levels 63/73/80+: Chinchompas"
+    },
+    {
+      "id": "hunter-herbiboar",
+      "skill": "hunter",
+      "name": "Herbiboar (Fossil Island)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 80,
+      "rates": [
+        {
+          "level": 80,
+          "xpPerHour": 125000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 134000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 143000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 151000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 156000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "herblore",
+            "level": 31
+          }
+        ],
+        "quests": ["Bone Voyage"],
+        "other": "Stamina potions en een herb sack aanbevolen; magic secateurs voor een extra herb"
+      },
+      "main": {
+        "gpPerXp": -2.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Stamina potions (Herblore met amylase crystals) en een herb sack; verder niets."
+      },
+      "consumes": "stamina potions",
+      "yields": "grimy herbs (kwaliteit stijgt met je Herblore-level), numulites, fossils",
+      "feeds": ["herblore"],
+      "needsFrom": ["herblore"],
+      "alsoXp": {
+        "herblore": 3300
+      },
+      "notes": "Rustig alternatief voor chinchompas: volg de sporen over Fossil Island, schop de burrow en oogst de herbiboar voor 1–3 herbs (2–4 met magic secateurs). Je rent veel, dus stamina potions, gewicht van 0 kg of lager en een herb sack zijn belangrijk; de rates gaan uit van circa 62 vangsten per uur.",
+      "source": "Hunter training#Levels 80–99: Herbiboar; Ironman Guide/Hunter#Level 80+: Herbiboar; Herbiboar#Experience and harvesting"
+    }
+  ]
+}

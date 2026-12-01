@@ -1,3 +1,4 @@
+import { dartFitsBlowpipe, isBlowpipe, isDart } from './blowpipe';
 import {
   combatStylesFor,
   prepareEncounter,
@@ -13,9 +14,11 @@ import type {
   EquipmentPiece,
   Player,
   RankingRow,
+  Spell,
   WeaponCategory,
 } from './types';
 import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
+import { spellsData } from './wiki/shims/data';
 
 export type RankingStyle = 'ranged' | 'melee' | 'magic';
 
@@ -26,8 +29,15 @@ const RANGED_CATEGORIES: readonly WeaponCategory[] = [
   'Chinchompas',
   'Salamander',
 ];
-const CAST_STANCES = new Set(['Autocast', 'Defensive Autocast', 'Manual Cast']);
+/** Stances waarbij je een spell gebruikt (autocast of handmatig). */
+export const CAST_STANCES: ReadonlySet<string> = new Set([
+  'Autocast',
+  'Defensive Autocast',
+  'Manual Cast',
+]);
 const MELEE_TYPES = new Set(['stab', 'slash', 'crush']);
+/** Verschillen in DPS kleiner dan dit tellen als gelijk (afronding). */
+const DPS_EPSILON = 1e-9;
 
 export interface RankOptions {
   /** Welke vechtstijl: ranged (standaard), melee of magic. */
@@ -86,11 +96,6 @@ export function candidates(
   );
 }
 
-const isBlowpipe = (weapon: EquipmentPiece): boolean => /blowpipe/i.test(weapon.name);
-
-const isDart = (item: EquipmentPiece): boolean =>
-  item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name);
-
 /** Ammo en losse darts waaruit de ranglijst kiest (alles, of alleen wat in je bank zit). */
 interface AmmoPools {
   ammo: EquipmentPiece[];
@@ -98,21 +103,37 @@ interface AmmoPools {
 }
 
 /**
- * De ammo waarmee de ranglijst een wapen probeert (bij een blowpipe de darts): [null] als het
- * wapen geen ammo gebruikt, en niets als het niet kan schieten. Zonder passende ammo in `pools`
- * (bijvoorbeeld in je bank) telt de ammo uit je setup als die past. Bij een blowpipe telt dan de
- * dart uit je setup: die zit in de blowpipe en staat dus niet in een bankexport.
+ * De ammo waarmee de ranglijst een wapen probeert (bij een blowpipe de darts): [null] als het wapen
+ * geen ammo gebruikt, en niets als het niet kan schieten. Zonder passende ammo in `pools`
+ * (bijvoorbeeld in je bank) telt de ammo uit je setup als die past.
  */
 function ammoChoices(
   base: Player,
   weapon: EquipmentPiece,
   pools: AmmoPools,
 ): (EquipmentPiece | null)[] {
-  if (isBlowpipe(weapon)) {
-    if (pools.darts.length > 0) return pools.darts;
-    const dart = base.blowpipeDartId === null ? null : registeredItem(base.blowpipeDartId);
-    return dart ? [dart] : [];
-  }
+  if (isBlowpipe(weapon)) return dartChoices(base, weapon, pools);
+  return slotAmmoChoices(base, weapon, pools);
+}
+
+/**
+ * De darts die in deze blowpipe passen (bijv. geen dragon darts in een rosewood blowpipe). Zonder
+ * passende losse darts in `pools` telt de dart uit je setup, als die past: die zit in de blowpipe en
+ * staat dus niet in een bankexport.
+ */
+function dartChoices(base: Player, blowpipe: EquipmentPiece, pools: AmmoPools): EquipmentPiece[] {
+  const fitting = pools.darts.filter((dart) => dartFitsBlowpipe(blowpipe, dart));
+  if (fitting.length > 0) return fitting;
+  const dart = base.blowpipeDartId === null ? null : registeredItem(base.blowpipeDartId);
+  return dart && dartFitsBlowpipe(blowpipe, dart) ? [dart] : [];
+}
+
+/** De ammo voor het ammo-slot (pijlen, bolts, tar …), zie ammoChoices. */
+function slotAmmoChoices(
+  base: Player,
+  weapon: EquipmentPiece,
+  pools: AmmoPools,
+): (EquipmentPiece | null)[] {
   // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Rune crossbow (or)).
   const weaponId = canonicalItemId(weapon.id);
   if (ammoApplicability(weaponId, undefined) === AmmoApplicability.ALLOWED) return [null];
@@ -157,8 +178,8 @@ function attemptWith(
 
 /**
  * Ranged: elk wapen met elk van zijn ranged-stijlen en alle ammo die het kan gebruiken (blowpipes
- * met alle darts). Per wapen en ammo telt de beste stijl, net als bij melee: de stance van het
- * huidige wapen zegt niets als dat een melee- of magic-wapen is.
+ * met de darts die erin passen). Per wapen en ammo telt de beste stijl, net als bij melee: de stance
+ * van het huidige wapen zegt niets als dat een melee- of magic-wapen is.
  */
 function rangedAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools): Attempt[] {
   const attempts: Attempt[] = [];
@@ -196,28 +217,73 @@ function meleeAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools)
   return attempts;
 }
 
+/** Standaard elementaire spells met hun Magic-level (OSRS Wiki). */
+const ELEMENTAL_SPELLS: readonly (readonly [name: string, level: number])[] = [
+  ['Wind Strike', 1],
+  ['Water Strike', 5],
+  ['Earth Strike', 9],
+  ['Fire Strike', 13],
+  ['Wind Bolt', 17],
+  ['Water Bolt', 23],
+  ['Earth Bolt', 29],
+  ['Fire Bolt', 35],
+  ['Wind Blast', 41],
+  ['Water Blast', 47],
+  ['Earth Blast', 53],
+  ['Fire Blast', 59],
+  ['Wind Wave', 62],
+  ['Water Wave', 65],
+  ['Earth Wave', 70],
+  ['Fire Wave', 75],
+  ['Wind Surge', 81],
+  ['Water Surge', 85],
+  ['Earth Surge', 90],
+  ['Fire Surge', 95],
+];
+
+/**
+ * Zonder gekozen spell: per element de sterkste standaard-spell die je met je Magic-level kunt
+ * casten (een monster kan zwak zijn tegen één element).
+ *
+ * Volgorde: wind, water, earth, fire. Alle elementen van hetzelfde niveau raken even hard (de max
+ * hit van het hoogste element dat je kunt casten), dus zonder zwakte is de DPS gelijk. Dan wint de
+ * eerste: wind, want die heeft alleen air runes en een catalytic rune nodig.
+ */
+export function defaultSpells(magicLevel: number): Spell[] {
+  // Een Map houdt de volgorde van de eerste keer toevoegen aan: wind, water, earth, fire.
+  const best = new Map<string, string>();
+  for (const [name, level] of ELEMENTAL_SPELLS) {
+    if (level <= magicLevel) best.set(name.split(' ')[0] ?? name, name);
+  }
+  const all = spellsData as unknown as Spell[];
+  return [...best.values()].flatMap((name) => all.filter((spell) => spell.name === name));
+}
+
 /**
  * Magic: powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
- * de speler heeft gekozen (zonder gekozen spell alleen de powered staves). Een wapen dat ammo
- * gebruikt (een salamander met tar) krijgt die erbij.
+ * de speler heeft gekozen; zonder gekozen spell met de sterkste standaard-spell per element. Een
+ * wapen dat ammo gebruikt (een salamander met tar) krijgt die erbij.
  */
 function magicAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools): Attempt[] {
+  const spells = base.spell ? [base.spell] : defaultSpells(base.skills.magic);
   const attempts: Attempt[] = [];
   for (const weapon of usable) {
     if (weapon.slot !== 'weapon') continue;
     const styles = combatStylesFor(weapon).filter(
       (style) =>
-        style.type === 'magic' &&
-        (!CAST_STANCES.has(style.stance) || (!!base.spell && style.stance === 'Autocast')),
+        style.type === 'magic' && (!CAST_STANCES.has(style.stance) || style.stance === 'Autocast'),
     );
     if (styles.length === 0) continue;
     const choices = ammoChoices(base, weapon, pools);
     for (const style of styles) {
+      // Zonder cast-stijl gebruikt het wapen zijn eigen spell (powered staff) of geen spell.
+      const casts = CAST_STANCES.has(style.stance) ? spells : [null];
       for (const ammo of choices) {
-        const next = attemptWith(base, weapon, style, ammo);
-        // Zonder cast-stijl gebruikt het wapen zijn eigen spell (powered staff) of geen spell.
-        if (!CAST_STANCES.has(style.stance)) next.player.spell = null;
-        attempts.push(next);
+        for (const spell of casts) {
+          const next = attemptWith(base, weapon, style, ammo);
+          next.player.spell = spell;
+          attempts.push(next);
+        }
       }
     }
   }
@@ -245,8 +311,8 @@ export function rankingAttempts(
 
 /**
  * Alle wapencombinaties voor een vechtstijl tegen het monster, van hoog naar laag op DPS. Per
- * wapen (en ammo) telt de beste aanvalsstijl. De rest van de uitrusting, de levels, prayers en
- * potions blijven zoals in `base`.
+ * wapen (en ammo) telt de beste aanvalsstijl (en bij autocast de beste spell). De rest van de
+ * uitrusting, de levels, prayers en potions blijven zoals in `base`.
  */
 export function rankCombos(
   base: Player,
@@ -275,7 +341,8 @@ export function rankPrepared(
     if (calc.dps <= 0) continue;
     const key = `${attempt.weapon.id}|${attempt.ammo?.id ?? ''}`;
     const current = best.get(key);
-    if (current && current.calc.dps >= calc.dps) continue;
+    // Bij gelijke DPS blijft de eerste poging staan (bijv. de goedkoopste spell).
+    if (current && current.calc.dps >= calc.dps - DPS_EPSILON) continue;
     best.set(key, { attempt, calc });
   }
   return [...best.values()]
@@ -283,12 +350,24 @@ export function rankPrepared(
       weapon: attempt.weapon,
       ammo: attempt.ammo,
       style: attempt.style,
+      // Bij ranged en melee doet de spell niet mee.
+      spell: attempt.style.type === 'magic' ? attempt.player.spell : null,
       result: calc.result(),
       requirements: options.requirements
         ? combinedRequirements([attempt.weapon.id, attempt.ammo?.id], options.requirements)
         : [],
     }))
-    .sort((a, b) => b.result.dps - a.result.dps);
+    .sort(byDpsThenOriginal);
+}
+
+/**
+ * Hoogste DPS eerst. Bij gelijke DPS (bijv. dragon arrows en dragon fire arrows, met dezelfde
+ * stats) eerst het gewone, oudste item: het laagste item-nummer.
+ */
+export function byDpsThenOriginal(a: RankingRow, b: RankingRow): number {
+  const diff = b.result.dps - a.result.dps;
+  if (Math.abs(diff) > DPS_EPSILON) return diff;
+  return (a.ammo?.id ?? 0) - (b.ammo?.id ?? 0) || a.weapon.id - b.weapon.id;
 }
 
 /** Ranglijst voor ranged (bestaande naam, blijft werken). */

@@ -1,0 +1,679 @@
+{
+  "skill": "runecraft",
+  "summaryIronman": "De ironman-gids begint met Rune Mysteries, Enter the Abyss (level 11) en Temple of the Eye, wat genoeg XP geeft voor level 27 en Guardians of the Rift; die minigame is de aanbevolen hoofdmethode van 27 tot 99 omdat je geen essence nodig hebt en de Raiments of the Eye, de colossal pouch en runes verdient. Quest-minimalisten kunnen tot 77 ook de Arceuus Library gebruiken. Vanaf 77 craft je blood runes in Arceuus (soul runes op 90): rustig, winstgevend, zonder essence, en de blood runes houd je voor barrage-Slayer. Voor essence-methodes moet je zelf essence verzamelen: de rune essence mine, de Daeyalt mine (Sins of the Father), de Scar essence mine (Desert Treasure II), Temple Trekking, Soul Wars, Wizard Cromperty (Ardougne Diary) of drops van Slayer en bossing. Met die essence zijn de Ourania Altar (Lunar Diplomacy, 71 Magic), lava runes met Magic Imbue (82 Magic), astral runes (85+) en wrath runes (95+, Dragon Slayer II) goede opties.",
+  "summaryMain": "Sla de eerste levels over met quests (Rune Mysteries tot en met The Slug Menace, daarna What Lies Below) of maak talisman tiaras tot 50 als je snel en duur wilt trainen. Daarna zijn solo lava runes de snelste solo-methode, terwijl essence runners met lava- of aether runes de absolute snelste maar zeer dure route zijn (~170 gp/xp). Winstgevende en rustigere alternatieven zijn Guardians of the Rift, de Ourania Altar, combinatierunen, blood/soul runes in Arceuus en op hoge levels double nature-, astral- en wrath runes.",
+  "methods": [
+    {
+      "id": "runecraft-f2p-altars",
+      "skill": "runecraft",
+      "name": "Air/earth/fire/body runes craften (F2P)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 7000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 20000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Rune Mysteries"],
+        "other": "De 20k/u voor body runes vereist een imbued skull sceptre, teleport-runes en energy potions."
+      },
+      "main": {
+        "gpPerXp": -1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Rune/pure essence zelf minen in de rune essence mine (na Rune Mysteries)."
+      },
+      "consumes": "rune- of pure essence",
+      "yields": "air, earth, fire of body runes voor Magic-training",
+      "feeds": ["magic"],
+      "needsFrom": ["mining"],
+      "notes": "Langzame maar licht winstgevende F2P-route: air runes tot 9, earth runes (~6.900/u) tot 14/20 en daarna body runes. De 7.000/u op level 1 is afgeleid (140 XP per inventory, ~50 trips/u); voor members zijn quests en Guardians of the Rift veel sneller.",
+      "source": "Free-to-play Runecraft training#Levels 1–9/14/20: Air runes; Free-to-play Runecraft training#Levels 20–99: Body runes"
+    },
+    {
+      "id": "runecraft-talisman-tiaras",
+      "skill": "runecraft",
+      "name": "Talisman tiaras maken",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 50,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 36300
+        },
+        {
+          "level": 5,
+          "xpPerHour": 43500
+        },
+        {
+          "level": 9,
+          "xpPerHour": 47100
+        },
+        {
+          "level": 14,
+          "xpPerHour": 50800
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Ring of the elements en amulet of glory voor de getoonde rates (ring of dueling bij het Fire Altar kan ook)."
+      },
+      "main": {
+        "gpPerXp": 9.4
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Talismans en tiaras (silver bars) zijn voor ironmen niet in bulk te krijgen."
+      },
+      "consumes": "tiaras en talismans",
+      "yields": "elemental tiaras",
+      "needsFrom": ["crafting"],
+      "notes": "Snelste methode tot 50 zonder quest- of skilleisen, maar klikintensief en duur: air tiaras ~9 gp/xp, fire tiaras ~59 gp/xp. Vanaf 50 zijn lava runes sneller.",
+      "source": "Runecraft training#Levels 1–50: Making talisman tiaras"
+    },
+    {
+      "id": "runecraft-arceuus-library",
+      "skill": "runecraft",
+      "name": "Arceuus Library (boeken zoeken)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 600
+        },
+        {
+          "level": 10,
+          "xpPerHour": 6000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 12000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 24000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 36000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 42000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 48000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 54000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 59400
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Toegang tot Arceuus (Great Kourend); RuneLite-plugin voor boeklocaties sterk aanbevolen."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen essence nodig; optioneel stamina potions en een explorer's ring."
+      },
+      "consumes": "niets (optioneel stamina/energy potions)",
+      "yields": "Book of arcane knowledge: kies Runecraft- of Magic-XP",
+      "notes": "Geen essence of quests nodig: elk boek geeft 5x je Runecraft-level aan XP (rates bij ~120 boeken/u). Haal eerst ~20-27 via quests; de ironman-gids noemt het een optie voor quest-minimalisten tot 77.",
+      "source": "Runecraft training#Levels 1–99: Arceuus Library; Ironman Guide/Runecraft#Levels 1–77: Arceuus Library"
+    },
+    {
+      "id": "runecraft-combination-runes",
+      "skill": "runecraft",
+      "name": "Combinatierunen craften (mist/mud/smoke/steam)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 6,
+      "rates": [
+        {
+          "level": 6,
+          "xpPerHour": 37600
+        },
+        {
+          "level": 13,
+          "xpPerHour": 41100
+        },
+        {
+          "level": 25,
+          "xpPerHour": 45400
+        },
+        {
+          "level": 50,
+          "xpPerHour": 54900
+        },
+        {
+          "level": 75,
+          "xpPerHour": 61600
+        },
+        {
+          "level": 85,
+          "xpPerHour": 76900
+        },
+        {
+          "level": 99,
+          "xpPerHour": 92100
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Talismans en elementaire runes, binding necklaces en essence pouches; met 82 Magic en Lunar Diplomacy vervangt Magic Imbue de talisman."
+      },
+      "main": {
+        "gpPerXp": -7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Pure essence zelf verzamelen, talismans uit Guardians of the Rift (of Magic Imbue), binding necklaces zelf maken (emerald jewellery + Lvl-2 Enchant)."
+      },
+      "consumes": "pure essence, elementaire runes, talismans, binding necklaces, stamina potions",
+      "yields": "combination runes (mist, dust, mud, smoke, steam) voor Magic",
+      "feeds": ["magic"],
+      "needsFrom": ["mining", "crafting", "magic"],
+      "notes": "Winstgevend alternatief voor lava runes dat al vanaf level 6 (mist) kan; mud runes bij het Water Altar geven de beste rates. Getoonde rates zijn zonder Magic Imbue; met Imbue iets sneller en geen talismans nodig. Zonder Raiments of the Eye ~7 gp/xp winst, met outfit bijna het dubbele.",
+      "source": "Runecraft training#Levels 6–99: Other combination runes"
+    },
+    {
+      "id": "runecraft-lava-runes",
+      "skill": "runecraft",
+      "name": "Lava runes craften (solo)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 23,
+      "rates": [
+        {
+          "level": 23,
+          "xpPerHour": 42400
+        },
+        {
+          "level": 25,
+          "xpPerHour": 47200
+        },
+        {
+          "level": 50,
+          "xpPerHour": 57300
+        },
+        {
+          "level": 75,
+          "xpPerHour": 64800
+        },
+        {
+          "level": 85,
+          "xpPerHour": 100800
+        },
+        {
+          "level": 99,
+          "xpPerHour": 102100
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Fire tiara of Hat of the Eye, earth talismans of Magic Imbue (82 Magic, Lunar Diplomacy), binding necklaces, essence pouches, ring of the elements of ring of dueling."
+      },
+      "main": {
+        "gpPerXp": -2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Pure essence zelf verzamelen, binding necklaces zelf maken; zonder Magic Imbue zijn earth talismans lastig in bulk te krijgen, dus de gids raadt dan de Ourania Altar aan."
+      },
+      "consumes": "pure essence, earth runes, binding necklaces, earth talismans of astral runes (Magic Imbue), stamina potions",
+      "yields": "lava runes",
+      "feeds": ["magic"],
+      "needsFrom": ["mining", "crafting", "magic"],
+      "alsoXp": {
+        "magic": 20000
+      },
+      "notes": "De snelste solo-methode, maar vraagt nauwkeurig klikken en snel banken. Rates tot 75 zijn zonder Magic Imbue (met talismans), vanaf 85 met Magic Imbue en colossal pouch; Magic-XP komt alleen van Magic Imbue. Met Raiments of the Eye wordt het duidelijk winstgevender.",
+      "source": "Runecraft training#Levels 23–99: Lava runes; Ironman Guide/Runecraft#Levels 23–99: Lava runes"
+    },
+    {
+      "id": "runecraft-ourania-altar",
+      "skill": "runecraft",
+      "name": "Ourania Altar (ZMI)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 20400
+        },
+        {
+          "level": 10,
+          "xpPerHour": 22900
+        },
+        {
+          "level": 20,
+          "xpPerHour": 24700
+        },
+        {
+          "level": 25,
+          "xpPerHour": 28800
+        },
+        {
+          "level": 30,
+          "xpPerHour": 31200
+        },
+        {
+          "level": 40,
+          "xpPerHour": 32800
+        },
+        {
+          "level": 50,
+          "xpPerHour": 42100
+        },
+        {
+          "level": 60,
+          "xpPerHour": 42600
+        },
+        {
+          "level": 70,
+          "xpPerHour": 45600
+        },
+        {
+          "level": 75,
+          "xpPerHour": 57300
+        },
+        {
+          "level": 80,
+          "xpPerHour": 58500
+        },
+        {
+          "level": 85,
+          "xpPerHour": 72500
+        },
+        {
+          "level": 90,
+          "xpPerHour": 74700
+        },
+        {
+          "level": 99,
+          "xpPerHour": 77100
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 71
+          }
+        ],
+        "quests": ["Lunar Diplomacy"],
+        "other": "Ourania Teleport en Astral Contact op het Lunar spellbook; medium Ardougne Diary aanbevolen voor extra runes."
+      },
+      "main": {
+        "gpPerXp": -5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Pure of daeyalt essence uit de essence mines, Temple Trekking, Soul Wars of Slayer-drops; law- en astral runes voor de teleport."
+      },
+      "consumes": "pure of daeyalt essence, law- en astral runes (Ourania Teleport), stamina potions",
+      "yields": "een willekeurige mix van runes (o.a. nature, law, death, blood en soul runes op hogere levels)",
+      "feeds": ["magic"],
+      "needsFrom": ["mining"],
+      "notes": "Rustiger en winstgevend alternatief voor lava runes (~350-400k gp/u op hoge levels); de rune-mix is erg nuttig voor ironmen. Daeyalt essence geeft 50% extra XP. Zonder 71 Magic is de route traag (teleport tablets of lopen).",
+      "source": "Runecraft training#Levels 1–99: Ourania Altar; Ironman Guide/Runecraft#Levels 23–99: Ourania Altar (ZMI Altar)"
+    },
+    {
+      "id": "runecraft-guardians-of-the-rift",
+      "skill": "runecraft",
+      "name": "Guardians of the Rift",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 27,
+      "rates": [
+        {
+          "level": 27,
+          "xpPerHour": 25000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 50000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 65000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 70000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Temple of the Eye"],
+        "other": "Pickaxe en chisel. Handig: Lunar Diplomacy (Astral Contact), Lost City (cosmic), Troll Stronghold (law), Mourning's End Part II (death), Sins of the Father (blood)."
+      },
+      "main": {
+        "gpPerXp": -15
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig: de essence wordt in de minigame zelf gemined."
+      },
+      "consumes": "niets (guardian essence wordt in de minigame gemined)",
+      "yields": "runes, Raiments of the Eye (+60% runes), abyssal needle (colossal pouch), talismans, abyssal lantern en abyssal pearls",
+      "feeds": ["magic", "crafting", "mining"],
+      "alsoXp": {
+        "crafting": 3700,
+        "mining": 2000
+      },
+      "notes": "Door de ironman-gids aanbevolen hoofdmethode: geen essence nodig, winstgevend (~1,1m gp/u op 77+) en levert de beste Runecraft-uitrusting op. Vanaf 85 gaan de rates uit van kleine, gecoördineerde teams.",
+      "source": "Runecraft training#Levels 27–99: Guardians of the Rift; Ironman Guide/Runecraft#Levels 10–99: Guardians of the Rift; Guardians of the Rift#Money making"
+    },
+    {
+      "id": "runecraft-abyss-double-runes",
+      "skill": "runecraft",
+      "name": "Double cosmic/nature runes (Abyss of fairy ring)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 59,
+      "rates": [
+        {
+          "level": 59,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 75,
+          "xpPerHour": 22000
+        },
+        {
+          "level": 91,
+          "xpPerHour": 31700
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Enter the Abyss", "Lost City"],
+        "other": "Lost City voor cosmic runes (Zanaris); voor nature runes de Abyss, fairy ring CKR of Karamja gloves 3/4 (79 Agility voor de shortcut)."
+      },
+      "main": {
+        "gpPerXp": -25
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Veel pure essence nodig (essence mines, Slayer-drops); de Abyss ligt in de Wilderness, dus pas op als hardcore ironman."
+      },
+      "consumes": "pure essence, stamina potions, amulets of glory of andere teleports",
+      "yields": "cosmic- of nature runes (twee per essence)",
+      "feeds": ["magic"],
+      "needsFrom": ["mining"],
+      "notes": "Trage XP maar zeer winstgevend door dubbele runes; double nature runes vanaf 91 behoren tot de beste geldmakers (met de Achievement diary cape ~69k/u). Voor ironmen vooral een manier om zelf nature-, cosmic- of law runes te maken; de ironman-gids noemt de Abyss trager voor XP.",
+      "source": "Runecraft training#Levels 59–82/91: Double cosmic runes; Runecraft training#Levels 91–95/99: Double nature runes; Ironman Guide/Runecraft#Level 1+: Abyssal runecrafting"
+    },
+    {
+      "id": "runecraft-blood-soul-arceuus",
+      "skill": "runecraft",
+      "name": "Blood/soul runes in Arceuus",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 77,
+      "rates": [
+        {
+          "level": 77,
+          "xpPerHour": 36000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 44000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "mining",
+            "level": 38
+          },
+          {
+            "skill": "crafting",
+            "level": 38
+          }
+        ],
+        "other": "Chisel en een pickaxe (type maakt niet uit); 73 Agility voor de westelijke shortcut en medium Kourend & Kebos Diary aanbevolen."
+      },
+      "main": {
+        "gpPerXp": -13
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies: dense essence wordt ter plekke gemined."
+      },
+      "consumes": "niets (dense essence wordt ter plekke gemined)",
+      "yields": "blood runes (77) of soul runes (90)",
+      "feeds": ["magic"],
+      "alsoXp": {
+        "crafting": 5700,
+        "mining": 4200
+      },
+      "notes": "Rustige, winstgevende methode zonder essence, met passieve Mining- en Crafting-XP. Blood runes leveren meer winst, soul runes meer XP. Ironmen houden de blood runes voor Ice/Blood Barrage op Slayer-taken en voor Sanguinesti staff of scythe.",
+      "source": "Runecraft training#Levels 77–99: Crafting blood/soul runes in Arceuus; Ironman Guide/Runecraft#Levels 77–99: Crafting blood/soul runes in Arceuus"
+    },
+    {
+      "id": "runecraft-astral-runes",
+      "skill": "runecraft",
+      "name": "Double astral runes",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 82,
+      "rates": [
+        {
+          "level": 82,
+          "xpPerHour": 42000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 53000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 55000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 70
+          }
+        ],
+        "quests": ["Lunar Diplomacy"],
+        "other": "Tele Group Moonclan en Astral Contact; dust battlestaff en rune pouch."
+      },
+      "main": {
+        "gpPerXp": -32
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Grote hoeveelheden pure essence nodig (Scar/Daeyalt mine, Slayer-drops)."
+      },
+      "consumes": "pure essence, astral/law/cosmic runes (teleport en Astral Contact), stamina potions",
+      "yields": "astral runes (voor Lunar spells zoals Plank Make, Magic Imbue en String Jewellery)",
+      "feeds": ["magic"],
+      "needsFrom": ["mining"],
+      "notes": "Zeer winstgevend (~1,3-1,8m gp/u zonder outfit); pas op 85 echt goed door de colossal pouch. De ironman-gids noemt tot ~51k/u met pure essence.",
+      "source": "Runecraft training#Levels 82–99: Double astral runes; Ironman Guide/Runecraft#Levels 85-99: Astral runes"
+    },
+    {
+      "id": "runecraft-aether-runes",
+      "skill": "runecraft",
+      "name": "Aether runes craften",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 90,
+      "rates": [
+        {
+          "level": 90,
+          "xpPerHour": 99000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 102000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 82
+          },
+          {
+            "skill": "agility",
+            "level": 66
+          }
+        ],
+        "quests": ["Lunar Diplomacy", "Lost City"],
+        "other": "Soul runes en aether catalyst, binding necklaces, colossal pouch en snelle fairy ring-toegang (POH of quest point cape)."
+      },
+      "main": {
+        "gpPerXp": -4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Soul runes (Arceuus), aether catalysts, pure essence en binding necklaces moeten allemaal zelf verzameld worden."
+      },
+      "consumes": "soul runes, aether catalyst, pure essence, binding necklaces, runes voor Magic Imbue en Astral Contact",
+      "yields": "aether runes",
+      "feeds": ["magic"],
+      "needsFrom": ["mining", "crafting"],
+      "alsoXp": {
+        "magic": 20000
+      },
+      "notes": "Snelste solo-methode vanaf 90 (zonder colossal pouch ~70k/u). Licht winstgevend zonder outfit (~4 gp/xp) en veel winstgevender met Raiments of the Eye.",
+      "source": "Runecraft training#Levels 90–99: Aether runes"
+    },
+    {
+      "id": "runecraft-wrath-runes",
+      "skill": "runecraft",
+      "name": "Wrath runes craften",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 95,
+      "rates": [
+        {
+          "level": 95,
+          "xpPerHour": 42000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Dragon Slayer II"],
+        "other": "Mythical cape, dragonfire-bescherming, wrath tiara of Hat of the Eye (of Runecraft cape) en alle essence pouches."
+      },
+      "main": {
+        "gpPerXp": -42
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 3,
+        "supplies": "Veel noted pure essence uit Slayer; wrath/catalytic talisman of tiara via Guardians of the Rift of drops."
+      },
+      "consumes": "pure essence, stamina potions en wat food",
+      "yields": "wrath runes (voor Surge spells en offering spells voor Prayer)",
+      "feeds": ["magic", "prayer"],
+      "needsFrom": ["mining"],
+      "notes": "Zeer winstgevend (~1,6-1,9m gp/u, meer met Raiments) maar je rent langs high-level dragons, dus gevaarlijk voor hardcore ironmen. Rate is het midden van 75-85 runs per uur.",
+      "source": "Runecraft training#Levels 95–99: Wrath runes; Ironman Guide/Runecraft#Levels 95–99: Wrath runes"
+    },
+    {
+      "id": "runecraft-essence-runners",
+      "skill": "runecraft",
+      "name": "Lava/aether runes met essence runners",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 23,
+      "rates": [
+        {
+          "level": 23,
+          "xpPerHour": 280000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 305000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Betaalde runners (~12-15m coins per runner per uur) of eigen alt-accounts; voor aether runes 90 Runecraft."
+      },
+      "main": {
+        "gpPerXp": 172
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Niet mogelijk voor ironmen (geen ruil met andere spelers)."
+      },
+      "consumes": "pure essence via runners, earth runes of soul runes, binding necklaces",
+      "yields": "lava- of aether runes",
+      "notes": "De absolute snelste Runecraft-XP (lava met 4 runners ~280k/u, aether met 5 runners ~305k/u), maar extreem duur. Let op: essence running-diensten hebben volgens de wiki een verhoogd risico op real-world trading.",
+      "source": "Runecraft training#Levels 23–99: Essence runner methods"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import {
   type RankingRow,
   type RankingStyle,
 } from '../../src/engine';
-import { rankingAttempts, type RankOptions } from '../../src/engine/ranking';
+import { byDpsThenOriginal, rankingAttempts, type RankOptions } from '../../src/engine/ranking';
 import {
   createDefaultSetup,
   findItemByName,
@@ -38,7 +38,11 @@ const item = (name: string): EquipmentPiece => {
 const STYLES: RankingStyle[] = ['ranged', 'melee', 'magic'];
 const NO_STEPS = { killTime: false, steps: false, special: false } as const;
 
-/** De ranglijst zoals vroeger: bij elke poging de volledige berekening met calculate(). */
+/**
+ * De ranglijst zoals vroeger: bij elke poging de volledige berekening met calculate(). Met dezelfde
+ * regels voor gelijke DPS als de ranglijst: de eerste poging blijft staan, en bij het sorteren gaat
+ * het gewone item voor.
+ */
 function plainRanking(
   base: Player,
   encounter: Encounter,
@@ -51,11 +55,12 @@ function plainRanking(
     if (result.dps <= 0) continue;
     const key = `${attempt.weapon.id}|${attempt.ammo?.id ?? ''}`;
     const current = best.get(key);
-    if (current && current.result.dps >= result.dps) continue;
-    const { weapon, ammo, style } = attempt;
-    best.set(key, { weapon, ammo, style, result, requirements: [] });
+    if (current && current.result.dps >= result.dps - 1e-9) continue;
+    const { weapon, ammo, style, player } = attempt;
+    const spell = style.type === 'magic' ? player.spell : null;
+    best.set(key, { weapon, ammo, style, spell, result, requirements: [] });
   }
-  return [...best.values()].sort((a, b) => b.result.dps - a.result.dps);
+  return [...best.values()].sort(byDpsThenOriginal);
 }
 
 /** Wat de ranglijst in de app toont: wapen, ammo, stijl, DPS, max hit, accuracy en XP. */
@@ -64,6 +69,7 @@ const shown = (rows: RankingRow[]) =>
     weapon: row.weapon.id,
     ammo: row.ammo?.id ?? null,
     style: `${row.style.name} (${row.style.stance})`,
+    spell: row.spell?.name ?? null,
     dps: row.result.dps,
     maxHit: row.result.maxHit,
     accuracy: row.result.accuracy,

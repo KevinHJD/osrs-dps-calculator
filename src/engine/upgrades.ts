@@ -1,3 +1,4 @@
+import { dartFitsBlowpipe, isBlowpipe, isDart } from './blowpipe';
 import { prepareEncounter, quickCalculate, weaponUsesAmmo } from './calculate';
 import { canonicalItemId, prayerInfo, registeredItem } from './adapter';
 import { ENGINE_ITEM_NAMES } from './engineItems.generated';
@@ -86,18 +87,26 @@ export interface UpgradeOptions {
 }
 
 type MeleeType = 'stab' | 'slash' | 'crush';
-type StatKeys = {
+export type StatKeys = {
   attack: MeleeType | 'ranged' | 'magic';
   strength: 'str' | 'ranged_str' | 'magic_str';
 };
 
-function statKeys(type: CombatType | null): StatKeys | null {
+/** De twee bonussen die bij deze vechtstijl tellen (aanval en strength); null zonder stijl. */
+export function statKeys(type: CombatType | null): StatKeys | null {
   if (type === 'ranged') return { attack: 'ranged', strength: 'ranged_str' };
   if (type === 'magic') return { attack: 'magic', strength: 'magic_str' };
   if (type === 'stab' || type === 'slash' || type === 'crush')
     return { attack: type, strength: 'str' };
   return null;
 }
+
+/**
+ * Volgorde bij gelijke DPS (bijv. bij een monster met een schadeplafond): eerst de strength-bonus
+ * van de stijl, dan de aanvalsbonus. Zo wint het item dat in het algemeen beter is.
+ */
+export const bonusScore = (item: EquipmentPiece | null, keys: StatKeys): number =>
+  item ? item.bonuses[keys.strength] * 1000 + item.offensive[keys.attack] : -1;
 
 /** Kent de rekenkern dit item (of zijn basisitem) bij naam (een effect naast de bonussen)? */
 function hasEngineEffect(item: EquipmentPiece): boolean {
@@ -112,7 +121,10 @@ function hasEngineEffect(item: EquipmentPiece): boolean {
  * de bijbehorende strength-bonus. Een item dat op beide niet beter is dan een ander gewoon item,
  * kan nooit het beste zijn; die slaan we over. Items met een effect rekenen we altijd door.
  */
-function withoutDominated(items: readonly EquipmentPiece[], keys: StatKeys): EquipmentPiece[] {
+export function withoutDominated(
+  items: readonly EquipmentPiece[],
+  keys: StatKeys,
+): EquipmentPiece[] {
   const plain = items.filter((item) => !hasEngineEffect(item));
   const attack = (item: EquipmentPiece) => item.offensive[keys.attack];
   const strength = (item: EquipmentPiece) => item.bonuses[keys.strength];
@@ -130,9 +142,6 @@ function withoutDominated(items: readonly EquipmentPiece[], keys: StatKeys): Equ
 /** DPS van een speler tegen het gevecht van het advies. */
 type DpsOf = (player: Player) => number;
 
-const isBlowpipe = (weapon: EquipmentPiece | null): boolean =>
-  weapon !== null && /blowpipe/i.test(weapon.name);
-
 function slotUpgrades(
   player: Player,
   dpsOf: DpsOf,
@@ -147,10 +156,8 @@ function slotUpgrades(
     if (slot === 'shield' && weapon?.isTwoHanded) continue;
     let options: ItemUpgrade[] = [];
     if (slot === 'ammo' && isBlowpipe(weapon)) {
-      // Bij een blowpipe telt de dart, niet het ammo-slot.
-      const darts = usable.filter(
-        (item) => item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name),
-      );
+      // Bij een blowpipe telt de dart, niet het ammo-slot; alleen darts die erin passen.
+      const darts = usable.filter((item) => isDart(item) && dartFitsBlowpipe(weapon, item));
       for (const dart of darts) {
         if (dart.id === player.blowpipeDartId) continue;
         const dps = dpsOf({ ...player, blowpipeDartId: dart.id });
@@ -174,7 +181,12 @@ function slotUpgrades(
     }
     options = options
       .filter((option) => option.gain > EPSILON)
-      .sort((a, b) => b.gain - a.gain || a.item.name.localeCompare(b.item.name))
+      .sort(
+        (a, b) =>
+          (Math.abs(b.gain - a.gain) > EPSILON ? b.gain - a.gain : 0) ||
+          bonusScore(b.item, keys) - bonusScore(a.item, keys) ||
+          a.item.id - b.item.id,
+      )
       .slice(0, perSlot);
     // De dart in de blowpipe staat niet per se tussen de items (bijv. niet in je bank).
     const current =

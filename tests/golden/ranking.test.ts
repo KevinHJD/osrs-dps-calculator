@@ -12,7 +12,7 @@ import {
   type RankingStyle,
 } from '../../src/engine';
 import { canonicalItemId } from '../../src/engine/adapter';
-import { candidates } from '../../src/engine/ranking';
+import { candidates, defaultSpells } from '../../src/engine/ranking';
 import { getCanonicalItemId } from '../../src/engine/wiki/lib/Equipment';
 import {
   createDefaultSetup,
@@ -149,19 +149,74 @@ describe('ranglijst voor melee en magic', { timeout: 30_000 }, () => {
     expect(['stab', 'slash', 'crush']).toContain(whip.style.type);
   });
 
-  it('magic: powered staves altijd, gewone staves alleen met een gekozen spell', () => {
+  it('magic: powered staves altijd, gewone staves zonder gekozen spell met de sterkste standaard-spells', () => {
     const without = rankCombos(base, encounter, equipment, { style: 'magic' });
     expect(without.some((r) => r.weapon.name === 'Sanguinesti staff')).toBe(true);
-    expect(without.some((r) => r.style.stance === 'Autocast')).toBe(false);
-    const withSpell = rankCombos(
-      { ...base, spell: spells.find((s) => s.name === 'Fire Surge')! },
-      encounter,
-      equipment,
-      {
-        style: 'magic',
-      },
-    );
-    expect(withSpell.some((r) => r.style.stance === 'Autocast')).toBe(true);
+    const autocast = without.filter((r) => r.style.stance === 'Autocast');
+    expect(autocast.length).toBeGreaterThan(0);
+    // Met 99 Magic: per element de surge-spell.
+    const defaults = defaultSpells(base.skills.magic).map((s) => s.name);
+    expect(defaults).toEqual(['Wind Surge', 'Water Surge', 'Earth Surge', 'Fire Surge']);
+    for (const row of autocast) expect(defaults).toContain(row.spell?.name);
+    // Powered staves hebben een ingebouwde spell, dus geen gekozen spell in de regel.
+    expect(without.find((r) => r.weapon.name === 'Sanguinesti staff')!.spell).toBeNull();
+  });
+
+  it('magic: met een gekozen spell rekent autocast alleen met die spell', () => {
+    const fireSurge = spells.find((s) => s.name === 'Fire Surge')!;
+    const withSpell = rankCombos({ ...base, spell: fireSurge }, encounter, equipment, {
+      style: 'magic',
+    });
+    const autocast = withSpell.filter((r) => r.style.stance === 'Autocast');
+    expect(autocast.length).toBeGreaterThan(0);
+    for (const row of autocast) expect(row.spell?.name).toBe('Fire Surge');
+  });
+
+  it('magic: standaard-spells passen bij het Magic-level', () => {
+    expect(defaultSpells(1).map((s) => s.name)).toEqual(['Wind Strike']);
+    expect(defaultSpells(60).map((s) => s.name)).toEqual([
+      'Wind Blast',
+      'Water Blast',
+      'Earth Blast',
+      'Fire Blast',
+    ]);
+    // Op 90: Fire Surge nog niet, dus Fire Wave.
+    expect(defaultSpells(90).map((s) => s.name)).toEqual([
+      'Wind Surge',
+      'Water Surge',
+      'Earth Surge',
+      'Fire Wave',
+    ]);
+  });
+
+  it('magic: zonder zwakte bij gelijke DPS de goedkoopste spell (wind)', () => {
+    const rows = rankCombos(base, encounter, equipment, { style: 'magic' });
+    const staff = rows.find((r) => r.weapon.name === 'Mystic air staff')!;
+    expect(staff.spell?.name).toBe('Wind Surge');
+  });
+
+  it('magic: tegen een monster dat zwak is tegen vuur wint fire', () => {
+    const vorkath = SCENARIOS.find((s) => s.name.includes('Vorkath'))!;
+    const rows = rankCombos(base, buildEncounter(vorkath), equipment, { style: 'magic' });
+    const staff = rows.find((r) => r.weapon.name === 'Mystic air staff')!;
+    expect(staff.spell?.name).toBe('Fire Surge');
+  });
+});
+
+describe('gelijke DPS', () => {
+  it('zet het gewone item vóór een variant met dezelfde stats (dragon vs dragon fire arrows)', () => {
+    const scenario = SCENARIOS.find((s) => s.name.startsWith('Twisted bow, max ranged, Vorkath'))!;
+    const rows = rankCombos(buildPlayer(scenario), buildEncounter(scenario), equipment, {
+      style: 'ranged',
+    });
+    const index = (ammo: string) =>
+      rows.findIndex((row) => row.weapon.name === 'Twisted bow' && row.ammo?.name === ammo);
+    const dragon = index('Dragon arrow');
+    const fire = index('Dragon fire arrow');
+    expect(dragon).toBeGreaterThanOrEqual(0);
+    expect(fire).toBeGreaterThanOrEqual(0);
+    expect(rows[dragon]!.result.dps).toBeCloseTo(rows[fire]!.result.dps, 12);
+    expect(dragon).toBeLessThan(fire);
   });
 });
 
