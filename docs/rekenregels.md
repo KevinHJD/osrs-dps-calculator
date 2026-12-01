@@ -66,23 +66,29 @@ Kandarin diary en zonder de regel "geslaagde hit minimaal 1". De golden tests re
 De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
 
 - **Ranged:** elk ranged wapen met alle ammo die het volgens de wiki-calculator kan gebruiken
-  (`ammoApplicability`), en elke blowpipe met alle darts.
+  (`ammoApplicability`), en elke blowpipe met alle darts. Per wapen telt de beste stijl (meestal
+  rapid).
 - **Melee:** elk wapen met elk van zijn melee-stijlen; per wapen telt de beste stijl. Unarmed-items
   (greegrees, questitems) doen niet mee.
 - **Magic:** powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
-  je bij Speler hebt gekozen.
+  je bij Speler hebt gekozen. Zonder gekozen spell rekenen ze met de sterkste standaard-spell per
+  element die je met je Magic-level kunt casten (op 99: alle vier de surges). Alle elementen van
+  hetzelfde niveau raken even hard, dus alleen een zwakte van het monster maakt verschil (bijv. fire
+  tegen Vorkath). Zonder zwakte kiest de app wind: die heeft alleen air runes en een catalytic rune
+  nodig.
 
-Bij ranged Levels, prayers, potions en de rest van de uitrusting blijven gelijk. De stijl met
-dezelfde stance (bijv. rapid) wordt gekozen. Weggelaten worden: cosmetische varianten, lege of kapotte
-versies en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is HP ÷ DPS,
-zonder overkill; de kill-tijd bovenaan de pagina is exact.
+Levels, prayers, potions en de rest van de uitrusting blijven gelijk. Bij gelijke DPS staat het
+gewone, oudste item (laagste item-nummer) voorop. Weggelaten worden: cosmetische varianten, lege of
+kapotte versies en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is
+HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact.
 
 ## Hiscores
 
 "Levels ophalen" leest de levels uit de officiële OSRS-hiscores, via de proxy van de OSRS Wiki (Jagex
 staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler; de overige levels
-(Slayer, Hunter …) gebruikt de app voor de level-eisen. Skills die te laag zijn om in de hiscores te
-staan, blijven ongewijzigd.
+(Slayer, Hunter …) gebruikt de app voor de level-eisen. Een rank krijgen alleen de beste 2 miljoen
+spelers per skill, maar de hiscores geven het level en de XP ook daarbuiten (met rank −1). De app
+gebruikt die levels gewoon. Alleen een skill zonder XP in de hiscores blijft ongewijzigd.
 
 ## Mijn bank
 
@@ -99,7 +105,9 @@ opladen. Alles is optioneel: levels kun je zelf invullen, uit de hiscores halen 
 De optimizer (`optimizeGear`) zoekt voor één vechtstijl de uitrusting met de hoogste DPS uit je bank
 (en, als je dat aanvinkt, uit wat je zelf kunt maken). Eerst het beste wapen met ammo en stijl uit de
 ranglijst, daarna per slot het beste item, en dat herhaald tot er niets meer verbetert. Alleen items
-waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bonus niet.
+waarvan je de level-eisen haalt, doen mee. Alleen DPS telt; defence en prayer-bonus niet. Een item
+dat geen DPS toevoegt, komt er niet in: zo'n slot blijft leeg (of houdt wat je al droeg). Ammo die
+het gekozen wapen niet gebruikt, gaat eruit, en bij autocast gaat de spell mee.
 
 ## Maak-eisen
 

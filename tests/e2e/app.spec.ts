@@ -125,6 +125,41 @@ test('best in slot voor je levels: zoeken en overnemen', async ({ page }) => {
   await expect.poll(() => dps(page)).toBeGreaterThan(start);
 });
 
+test('hiscores: ook levels zonder rank (buiten de top 2 miljoen) worden ingevuld', async ({
+  page,
+}) => {
+  // Nagebootste hiscores: Ranged, Prayer en Magic hebben rank -1, maar wel een level en XP.
+  const rows: [string, number, number, number][] = [
+    ['Overall', -1, 1149, 9_000_000],
+    ['Attack', 1_500_000, 80, 2_000_000],
+    ['Defence', 1_600_000, 75, 1_300_000],
+    ['Strength', 1_200_000, 88, 4_500_000],
+    ['Hitpoints', 1_700_000, 83, 2_700_000],
+    ['Ranged', -1, 60, 273_742],
+    ['Prayer', -1, 49, 86_000],
+    ['Magic', -1, 66, 496_254],
+  ];
+  const skills = rows.map(([name, rank, level, xp], id) => ({ id, name, rank, level, xp }));
+  await page.route(/\/cors\/m=hiscore_oldschool[a-z_]*\/index_lite\.json/, (route) =>
+    route.request().url().includes('/m=hiscore_oldschool/')
+      ? route.fulfill({ json: { name: 'Testspeler', skills, activities: [] } })
+      : route.fulfill({ status: 404, body: '' }),
+  );
+  await open(page);
+  await page.getByRole('button', { name: 'Uit de hiscores' }).click();
+  await page.locator('.hiscores input').fill('Testspeler');
+  await page.getByRole('button', { name: 'Levels ophalen' }).click();
+  await expect(page.locator('.hiscores [role="status"]')).toHaveText(
+    'Levels van Testspeler opgehaald.',
+  );
+  // Het veld heet bijv. "Ranged +10" als er een potion-boost bij staat.
+  const level = (name: string) => page.getByRole('spinbutton', { name: new RegExp(`^${name}`) });
+  await expect(level('Ranged')).toHaveValue('60');
+  await expect(level('Prayer')).toHaveValue('49');
+  await expect(level('Magic')).toHaveValue('66');
+  await expect(level('Attack')).toHaveValue('80');
+});
+
 test('bank en loadouts staan dicht zolang je ze niet gebruikt', async ({ page }) => {
   await open(page);
   await expect(page.locator('details.bank')).not.toHaveAttribute('open', '');

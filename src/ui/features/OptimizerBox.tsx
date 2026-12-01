@@ -60,6 +60,7 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
       ...s,
       styleName: best.style.name,
       stance: best.style.stance,
+      spellName: best.spell?.name ?? s.spellName,
       dartId: best.blowpipeDartId,
       equipment: Object.fromEntries(
         Object.entries(best.equipment).flatMap(([slot, item]) => (item ? [[slot, item.id]] : [])),
