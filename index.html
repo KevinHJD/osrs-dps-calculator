@@ -33,9 +33,15 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap"
       rel="stylesheet"
     />
-    <!-- De grote databestanden alvast ophalen, tegelijk met de JavaScript. -->
-    <link rel="preload" href="%BASE_URL%data/equipment.json" as="fetch" crossorigin="anonymous" />
-    <link rel="preload" href="%BASE_URL%data/monsters.json" as="fetch" crossorigin="anonymous" />
+    <!--
+      De grote databestanden alvast ophalen, tegelijk met de JavaScript. Het pad begint bewust
+      met /data/, zonder de BASE_URL-placeholder: Vite zet de base (ook die uit BASE_PATH) er in
+      dev en in de build zelf voor; met de placeholder stond die er in dev twee keer.
+      crossorigin="anonymous" geeft dezelfde request-modus als de gewone fetch() in
+      src/data/gameData.ts; anders gebruikt de browser de preload niet.
+    -->
+    <link rel="preload" href="/data/equipment.json" as="fetch" crossorigin="anonymous" />
+    <link rel="preload" href="/data/monsters.json" as="fetch" crossorigin="anonymous" />
     <title>OSRS DPS-calculator</title>
   </head>
   <body>

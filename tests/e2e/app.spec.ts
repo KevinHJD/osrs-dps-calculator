@@ -26,6 +26,26 @@ test('toont max hit, accuracy en DPS van de startinstelling', async ({ page }) =
   await expect(page.locator('.figs dd').nth(1)).toHaveText(/^\d+,\d{2}%$/);
 });
 
+test('de app gebruikt de vooraf opgehaalde equipment.json en monsters.json', async ({ page }) => {
+  await open(page);
+  // index.html haalt ze op met <link rel="preload">. Past de URL of de request-modus niet bij de
+  // fetch() van de app, dan haalt die ze nog een keer op: een tweede meting, initiatorType "fetch".
+  const loads = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .filter((entry) => /\/data\/(equipment|monsters)\.json$/.test(entry.name))
+        .map((entry) => `${(entry as PerformanceResourceTiming).initiatorType} ${entry.name}`)
+        .sort(),
+    );
+  await expect
+    .poll(loads)
+    .toEqual([
+      `link ${new URL('data/equipment.json', page.url()).href}`,
+      `link ${new URL('data/monsters.json', page.url()).href}`,
+    ]);
+});
+
 test('rekent opnieuw na een ander monster, met de kill-tijdgrafiek', async ({ page }) => {
   await open(page);
   await chooseMonster(page, 'Vorkath');
