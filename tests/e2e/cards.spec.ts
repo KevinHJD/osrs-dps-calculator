@@ -151,6 +151,14 @@ async function openWith(
 
 const notes = (page: Page) => page.locator('.hero .notes');
 
+async function pickWeapon(page: Page, name: string) {
+  await page.locator('.worn button.slot-weapon').click();
+  const search = page.getByRole('searchbox', { name: 'Zoek een item voor Wapen' });
+  await search.fill(name);
+  await search.press('Enter');
+  await expect(page.locator('.hero h2')).toHaveText(new RegExp(`^${name}`));
+}
+
 const bankIds = (page: Page) =>
   page.evaluate(
     () =>
@@ -455,5 +463,23 @@ test.describe('beste setup uit mijn bank', () => {
       { timeout: 20_000 },
     );
     await expect(optim.locator('.proposal')).not.toContainText('al de beste');
+  });
+});
+
+test.describe('ranglijst', () => {
+  test('een oude tabkeuze komt niet terug bij een ander wapen', async ({ page }) => {
+    await page.goto('');
+    const tabs = page.locator('section.rank .tabs');
+    await expect(tabs.getByRole('button', { name: 'Ranged' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await tabs.getByRole('button', { name: 'Melee' }).click();
+    await pickWeapon(page, 'Ghrazi rapier');
+    await pickWeapon(page, 'Rune crossbow');
+    await expect(tabs.getByRole('button', { name: 'Ranged' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });

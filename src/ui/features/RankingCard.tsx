@@ -57,9 +57,11 @@ function visibleRows(
 export function RankingCard({ player, encounter }: { player: Player; encounter: Encounter }) {
   const data = useGameData();
   const setup = useSetup();
-  // De tab volgt de vechtstijl van je wapen; met een klik kies je zelf een andere.
+  // De tab volgt de vechtstijl van je wapen; met een klik kies je zelf een andere. Die keuze vervalt
+  // zodra je wapen een andere vechtstijl krijgt, zodat een oude keuze later niet terugkomt.
   const ownStyle = styleOf(player);
   const [chosen, setChosen] = useState<{ style: RankingStyle; for: RankingStyle } | null>(null);
+  if (chosen && chosen.for !== ownStyle) setChosen(null);
   const rankStyle = chosen && chosen.for === ownStyle ? chosen.style : ownStyle;
   const setRankStyle = (style: RankingStyle) => setChosen({ style, for: ownStyle });
   const [onlyWearable, setOnlyWearable] = useState(true);
