@@ -1,0 +1,191 @@
+{
+  "bron": "Referentieberekening van de wiki-calculator (weirdgloop/osrs-dps-calc@69eb3b4), via npm run golden:generate",
+  "scenarios": {
+    "Rune crossbow + Ruby bolts (e), 66 Ranged, Gemstone Crab": {
+      "maxHit": 19,
+      "maxHitWithEffects": 60,
+      "accuracy": 0.9718346933403528,
+      "dps": 4.2094913047293145
+    },
+    "Hunters' sunlight crossbow + Sunlight antler bolts, 66 Ranged, Gemstone Crab": {
+      "maxHit": 14,
+      "maxHitWithEffects": 14,
+      "accuracy": 0.969668336010583,
+      "dps": 3.8068460598934
+    },
+    "Rosewood blowpipe + Adamant dart, 66 Ranged, Gemstone Crab": {
+      "maxHit": 10,
+      "maxHitWithEffects": 10,
+      "accuracy": 0.9495679497250589,
+      "dps": 4.028470089742674
+    },
+    "Twisted bow, max ranged, Rigour + ranging, Abyssal demon": {
+      "maxHit": 19,
+      "maxHitWithEffects": 19,
+      "accuracy": 0.6041230366492147,
+      "dps": 1.9231250000000004
+    },
+    "Twisted bow, max ranged, Vorkath": {
+      "maxHit": 60,
+      "maxHitWithEffects": 60,
+      "accuracy": 0.7695310705920176,
+      "dps": 7.699515793737619
+    },
+    "Dragon hunter crossbow + Ruby dragon bolts (e), Vorkath": {
+      "maxHit": 57,
+      "maxHitWithEffects": 100,
+      "accuracy": 0.8150830062830505,
+      "dps": 9.436606730426911
+    },
+    "Armadyl crossbow + Diamond dragon bolts (e), Corporeal Beast": {
+      "maxHit": 46,
+      "maxHitWithEffects": 26,
+      "accuracy": 0.40577632509509337,
+      "dps": 1.8225917617764085
+    },
+    "Toxic blowpipe + Dragon dart, Zulrah (Serpentine)": {
+      "maxHit": 31,
+      "maxHitWithEffects": 31,
+      "accuracy": 0.46154937973713345,
+      "dps": 5.973699003368629
+    },
+    "Twisted bow, Zulrah (Serpentine): hits boven 50 opnieuw gerold": {
+      "maxHit": 79,
+      "maxHitWithEffects": 50,
+      "accuracy": 0.6706309136467332,
+      "dps": 7.414663039006689
+    },
+    "Bow of Faerdhinen (c) + crystal armour, Corrupted Hunllef": {
+      "maxHit": 41,
+      "maxHitWithEffects": 41,
+      "accuracy": 0.7892690199871051,
+      "dps": 6.749502928857981
+    },
+    "Zaryte crossbow + Ruby dragon bolts (e), Vardorvis": {
+      "maxHit": 46,
+      "maxHitWithEffects": 110,
+      "accuracy": 0.152082741218797,
+      "dps": 3.5100212289561825
+    },
+    "Armadyl crossbow + Onyx dragon bolts (e), Vorkath (immuun: undead)": {
+      "maxHit": 34,
+      "maxHitWithEffects": 34,
+      "accuracy": 0.6863161842845533,
+      "dps": 3.895661388891371
+    },
+    "Armadyl crossbow + Onyx dragon bolts (e), Abyssal demon": {
+      "maxHit": 34,
+      "maxHitWithEffects": 40,
+      "accuracy": 0.8109332999937489,
+      "dps": 4.700998046853588
+    },
+    "Rune crossbow + Pearl bolts (e), Fire giant (fiery)": {
+      "maxHit": 14,
+      "maxHitWithEffects": 18,
+      "accuracy": 0.8027969699492217,
+      "dps": 1.9778554269911301
+    },
+    "Rune crossbow + Dragonstone bolts (e), Fire giant (immuun: fiery)": {
+      "maxHit": 22,
+      "maxHitWithEffects": 22,
+      "accuracy": 0.8027969699492217,
+      "dps": 2.955223628508729
+    },
+    "Rune crossbow + Opal bolts (e), zonder Kandarin diary": {
+      "maxHit": 10,
+      "maxHitWithEffects": 17,
+      "accuracy": 0.4964867322476647,
+      "dps": 0.9584373536138434
+    },
+    "Rune crossbow + Diamond bolts (e), met Kandarin diary, accurate": {
+      "maxHit": 21,
+      "maxHitWithEffects": 24,
+      "accuracy": 0.5151102204408817,
+      "dps": 1.710817655513046
+    },
+    "Magic shortbow (i) + Amethyst arrow, Eagle Eye + super ranging, longrange": {
+      "maxHit": 22,
+      "maxHitWithEffects": 22,
+      "accuracy": 0.6343247491234434,
+      "dps": 2.918813157198454
+    },
+    "Elite void + Toxic blowpipe + Amethyst dart": {
+      "maxHit": 21,
+      "maxHitWithEffects": 21,
+      "accuracy": 0.4545755145903943,
+      "dps": 3.9947545221580114
+    },
+    "Slayer helmet (i) op taak + Rune crossbow + Diamond bolts (e)": {
+      "maxHit": 25,
+      "maxHitWithEffects": 28,
+      "accuracy": 0.59635659949286,
+      "dps": 2.732891339314275
+    },
+    "Salve amulet(ei) + Rune crossbow, Ankou (undead)": {
+      "maxHit": 26,
+      "maxHitWithEffects": 29,
+      "accuracy": 0.8559880044331443,
+      "dps": 3.8435545929483395
+    },
+    "Black chinchompa, medium fuse": {
+      "maxHit": 16,
+      "maxHitWithEffects": 16,
+      "accuracy": 0.60743721201895,
+      "dps": 2.7195718315881092
+    },
+    "Dark bow + Dragon arrow": {
+      "maxHit": 24,
+      "maxHitWithEffects": 48,
+      "accuracy": 0.807717982135478,
+      "dps": 4.052051877046314
+    },
+    "Twisted bow, Zebak, ToA raid level 300, path level 2, smelling salts": {
+      "maxHit": 81,
+      "maxHitWithEffects": 81,
+      "accuracy": 0.7344915983354696,
+      "dps": 9.918622315733456
+    },
+    "Rune crossbow + Ruby bolts (e), Akkha, ToA raid level 150": {
+      "maxHit": 23,
+      "maxHitWithEffects": 100,
+      "accuracy": 0.3837354173745611,
+      "dps": 3.5788786071154406
+    },
+    "Twisted bow, Branda the Fire Queen, buiten melee range (×6 accuracy)": {
+      "maxHit": 35,
+      "maxHitWithEffects": 35,
+      "accuracy": 0.7407430467782005,
+      "dps": 4.327859838120782
+    },
+    "Twisted bow, Branda the Fire Queen, binnen melee range": {
+      "maxHit": 35,
+      "maxHitWithEffects": 35,
+      "accuracy": 0.16071664445164932,
+      "dps": 0.939001876379544
+    },
+    "Bow of Faerdhinen (c) + Deadeye": {
+      "maxHit": 36,
+      "maxHitWithEffects": 36,
+      "accuracy": 0.8508224617129893,
+      "dps": 6.39074979687572
+    },
+    "Scorching bow + Dragon arrow, Abyssal demon (demon)": {
+      "maxHit": 39,
+      "maxHitWithEffects": 39,
+      "accuracy": 0.8653683507678611,
+      "dps": 7.040132103642702
+    },
+    "Eclipse atlatl + Atlatl dart": {
+      "maxHit": 17,
+      "maxHitWithEffects": 17,
+      "accuracy": 0.625634360688204,
+      "dps": 2.9736941835180057
+    },
+    "Twisted bow, Great Olm linkerklauw, CoX party van 3": {
+      "maxHit": 70,
+      "maxHitWithEffects": 23,
+      "accuracy": 0.5091762273079752,
+      "dps": 1.9243514694033803
+    }
+  }
+}

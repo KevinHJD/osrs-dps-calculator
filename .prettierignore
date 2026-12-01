@@ -4,3 +4,4 @@ node_modules
 public/data
 reference
 package-lock.json
+src/engine/wiki

@@ -1,0 +1,159 @@
+import type {
+  Encounter,
+  EquipmentPiece,
+  Monster,
+  Player,
+  PotionId,
+  PrayerId,
+  Skills,
+  Spell,
+} from './types';
+import { SKILL_KEYS } from './types';
+import Potion from './wiki/enums/Potion';
+import { Prayer } from './wiki/enums/Prayer';
+import { calculateAttackSpeed, calculateEquipmentBonusesFromGear } from './wiki/lib/Equipment';
+import { getMonsters, INITIAL_MONSTER_INPUTS } from './wiki/lib/Monsters';
+import { scaleMonster } from './wiki/lib/MonsterScaling';
+import { equipmentData, registerData, type RawMonster } from './wiki/shims/data';
+import { createEmptyPlayer } from './wiki/shims/PlayerStore';
+import { PotionMap } from './wiki/shims/utils';
+import type { Monster as WikiMonster } from './wiki/types/Monster';
+import type {
+  EquipmentPiece as WikiEquipmentPiece,
+  Player as WikiPlayer,
+  PlayerEquipment as WikiPlayerEquipment,
+} from './wiki/types/Player';
+import type { Spell as WikiSpell } from './wiki/types/Spell';
+
+/*
+ * Koppeling tussen onze typen en de overgenomen rekenkern van de wiki-calculator (src/engine/wiki).
+ * De rekenkern gebruikt zijn eigen typen en enums; hier vertalen we die één op één.
+ */
+
+type WikiMonsterDefinition = Omit<WikiMonster, 'inputs'>;
+
+let definitions: Map<string, WikiMonsterDefinition> | null = null;
+
+const monsterKey = (monster: Pick<Monster, 'id' | 'name' | 'version'>): string =>
+  `${monster.id}|${monster.name}|${monster.version}`;
+
+/** Geeft de rekenkern de data uit public/data. Moet vóór de eerste berekening gebeuren. */
+export function registerEngineData(data: {
+  equipment: readonly EquipmentPiece[];
+  monsters: readonly Monster[];
+  spells: readonly Spell[];
+}): void {
+  registerData({
+    equipment: data.equipment as unknown as readonly WikiEquipmentPiece[],
+    monsters: data.monsters as readonly RawMonster[],
+    spells: data.spells as unknown as readonly WikiSpell[],
+  });
+  definitions = null;
+}
+
+export const toWikiPrayer = (id: PrayerId): Prayer =>
+  Prayer[id.toUpperCase() as keyof typeof Prayer] as Prayer;
+
+export const toWikiPotion = (id: PotionId): Potion =>
+  Potion[id.toUpperCase() as keyof typeof Potion] as Potion;
+
+/** Boosts van de potions: per skill de hoogste boost (zoals de wiki-calculator). */
+export function potionBoosts(skills: Skills, potions: readonly PotionId[]): Skills {
+  const boosts = Object.fromEntries(SKILL_KEYS.map((skill) => [skill, 0])) as unknown as Skills;
+  for (const potion of potions) {
+    const result: Partial<Skills> = PotionMap[toWikiPotion(potion)].calculateFn(skills);
+    for (const skill of SKILL_KEYS) boosts[skill] = Math.max(boosts[skill], result[skill] ?? 0);
+  }
+  return boosts;
+}
+
+/** Boosts zoals de berekening ze gebruikt: potions, met handmatige aanpassingen daaroverheen. */
+export const playerBoosts = (player: Player): Skills => ({
+  ...potionBoosts(player.skills, player.potions),
+  ...player.boostOverrides,
+});
+
+const isBlowpipe = (weapon: EquipmentPiece | null): boolean =>
+  weapon !== null && /blowpipe/i.test(weapon.name);
+
+function toWikiEquipment(player: Player): WikiPlayerEquipment {
+  const equipment = { ...player.equipment } as unknown as WikiPlayerEquipment;
+  const weapon = equipment.weapon;
+  if (weapon && isBlowpipe(player.equipment.weapon) && player.blowpipeDartId !== null) {
+    const dart = equipmentData.find((item) => item.id === player.blowpipeDartId);
+    equipment.weapon = {
+      ...weapon,
+      itemVars: { blowpipeDartId: player.blowpipeDartId, blowpipeDartName: dart?.name },
+    };
+  }
+  return equipment;
+}
+
+/** Bouwt de speler voor de rekenkern, inclusief de afgeleide bonussen en aanvalssnelheid. */
+export function toWikiPlayer(player: Player, monster: WikiMonster): WikiPlayer {
+  const base = createEmptyPlayer();
+  const wikiPlayer: WikiPlayer = {
+    ...base,
+    style: player.style as WikiPlayer['style'],
+    skills: { ...player.skills },
+    boosts: playerBoosts(player),
+    equipment: toWikiEquipment(player),
+    prayers: player.prayers.map(toWikiPrayer),
+    buffs: { ...base.buffs, ...player.buffs, potions: player.potions.map(toWikiPotion) },
+    spell: player.spell as WikiPlayer['spell'],
+  };
+  const bonuses = calculateEquipmentBonusesFromGear(wikiPlayer, monster);
+  wikiPlayer.bonuses = bonuses.bonuses;
+  wikiPlayer.offensive = bonuses.offensive;
+  wikiPlayer.defensive = bonuses.defensive;
+  wikiPlayer.attackSpeed = calculateAttackSpeed(wikiPlayer, monster);
+  return wikiPlayer;
+}
+
+function definitionFor(monster: Monster): WikiMonsterDefinition {
+  definitions ??= new Map(
+    getMonsters().map((definition) => [monsterKey(definition as never), definition]),
+  );
+  const definition = definitions.get(monsterKey(monster));
+  if (!definition) {
+    throw new Error(
+      `Monster ${monster.name} (${monster.version}) ontbreekt in de geregistreerde data`,
+    );
+  }
+  return definition;
+}
+
+function withInputs(encounter: Encounter, currentHp: number): WikiMonster {
+  const definition = definitionFor(encounter.monster);
+  const reductions = encounter.defenceReductions;
+  return {
+    ...structuredClone(definition),
+    inputs: {
+      ...structuredClone(INITIAL_MONSTER_INPUTS),
+      isFromCoxCm: encounter.cox.challengeMode,
+      toaInvocationLevel: encounter.toa.raidLevel,
+      toaPathLevel: encounter.toa.pathLevel,
+      partyMaxCombatLevel: encounter.cox.partyMaxCombatLevel,
+      partySumMiningLevel: encounter.cox.partySumMiningLevel,
+      partyMaxHpLevel: encounter.cox.partyMaxHpLevel,
+      partySize: encounter.partySize,
+      monsterCurrentHp: currentHp,
+      defenceReductions: { ...reductions },
+      ...(encounter.phase === null ? {} : { phase: encounter.phase }),
+    },
+  };
+}
+
+/** Maximale HP na schaling (ToA, CoX, ToB …), zoals de wiki-calculator die toont. */
+export function scaledMaxHp(encounter: Encounter): number {
+  const unscaled = definitionFor(encounter.monster).skills.hp;
+  return scaleMonster(withInputs(encounter, unscaled)).skills.hp;
+}
+
+/** Monster voor de rekenkern; nog niet geschaald (dat doet de rekenkern zelf). */
+export const toWikiMonster = (encounter: Encounter): WikiMonster =>
+  withInputs(encounter, encounter.currentHp ?? scaledMaxHp(encounter));
+
+/** Het geschaalde monster (ToA, CoX, ToB, fases, defence-verlagingen) voor weergave. */
+export const scaledMonster = (encounter: Encounter): WikiMonster =>
+  scaleMonster(toWikiMonster(encounter));

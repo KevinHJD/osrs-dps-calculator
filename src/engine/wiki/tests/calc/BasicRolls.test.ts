@@ -1,0 +1,43 @@
+// Overgenomen uit weirdgloop/osrs-dps-calc@69eb3b4 (GPL-3.0): src/tests/calc/BasicRolls.test.ts
+// Niet met de hand wijzigen: werk bij met `npm run vendor-engine`.
+import { describe, expect, test } from 'vitest';
+import {
+  calculatePlayerVsNpc, findEquipment, getTestMonster, getTestPlayer,
+} from '../utils/TestUtils';
+import { EquipmentPiece, PlayerSkills } from '../../types/Player';
+
+const testScenario = (skill: keyof PlayerSkills, level: number, weapon: EquipmentPiece, resultKey: keyof ReturnType<typeof calculatePlayerVsNpc>, expectedValue: number) => {
+  const m = getTestMonster();
+  const p = getTestPlayer(m, {
+    skills: {
+      [skill]: level,
+    },
+    equipment: {
+      weapon,
+    },
+  });
+
+  const result = calculatePlayerVsNpc(m, p);
+  expect(result[resultKey]).toBe(expectedValue);
+};
+
+describe('melee', () => {
+  test('L1 accuracy', () => testScenario('atk', 1, findEquipment('Abyssal whip'), 'maxAttackRoll', 1752));
+  test('L1 max hit', () => testScenario('str', 1, findEquipment('Abyssal whip'), 'maxHit', 2));
+  test('L99 accuracy', () => testScenario('atk', 99, findEquipment('Abyssal whip'), 'maxAttackRoll', 16060));
+  test('L99 max hit', () => testScenario('str', 99, findEquipment('Abyssal whip'), 'maxHit', 24));
+});
+
+describe('ranged', () => {
+  test('L1 accuracy', () => testScenario('ranged', 1, findEquipment('Bow of Faerdhinen'), 'maxAttackRoll', 2304));
+  test('L1 max hit', () => testScenario('ranged', 1, findEquipment('Bow of Faerdhinen'), 'maxHit', 3));
+  test('L99 accuracy', () => testScenario('ranged', 99, findEquipment('Bow of Faerdhinen'), 'maxAttackRoll', 21120));
+  test('L99 max hit', () => testScenario('ranged', 99, findEquipment('Bow of Faerdhinen'), 'maxHit', 29));
+});
+
+describe('magic', () => {
+  test('L1 accuracy', () => testScenario('magic', 1, findEquipment('Trident of the Seas'), 'maxAttackRoll', 948));
+  test('L1 max hit', () => testScenario('magic', 1, findEquipment('Trident of the Seas'), 'maxHit', 1));
+  test('L99 accuracy', () => testScenario('magic', 99, findEquipment('Trident of the Seas'), 'maxAttackRoll', 8690));
+  test('L99 max hit', () => testScenario('magic', 99, findEquipment('Trident of the Seas'), 'maxHit', 28));
+});

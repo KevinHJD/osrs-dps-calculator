@@ -1,0 +1,75 @@
+# Rekenregels
+
+Deze calculator rekent met de **rekenkern van de OSRS Wiki DPS-calculator**
+([weirdgloop/osrs-dps-calc](https://github.com/weirdgloop/osrs-dps-calc), GPL-3.0). De code staat
+letterlijk overgenomen in `src/engine/wiki/`, vastgepind op de commit in
+`src/engine/wiki/VERSION.json`. Daardoor geven we dezelfde uitkomsten als de wiki, voor ranged,
+melee en magic, inclusief alle speciale effecten die de wiki kent.
+
+## Opbouw
+
+| Map of bestand               | Inhoud                                                                                                                     |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/engine/wiki/`           | Overgenomen rekenkern en de tests van de wiki. Niet met de hand wijzigen.                                                  |
+| `src/engine/wiki/shims/`     | Dezelfde hulpfuncties als upstream, zonder React, MobX, netwerk en afbeeldingen. `data.ts` laat de app de data zelf laden. |
+| `src/engine/adapter.ts`      | Vertaalt onze typen (`Player`, `Encounter`) naar die van de rekenkern.                                                     |
+| `src/engine/calculate.ts`    | `calculate()`: max hit, accuracy, DPS, kill-tijd, XP per uur en alle tussenstappen.                                        |
+| `src/engine/ranking.ts`      | `rankRangedCombos()`: alle ranged wapen- en ammo-combinaties, gesorteerd op DPS.                                           |
+| `src/engine/formulas.ts`     | De basisformules als losse functies, voor de toelichting en om de rekenkern na te rekenen.                                 |
+| `scripts/vendor-engine.ts`   | `npm run vendor-engine`: neemt een nieuwe versie van de rekenkern over.                                                    |
+| `scripts/golden-generate.ts` | `npm run golden:generate`: legt de verwachte waarden van de golden tests vast.                                             |
+
+`npm run vendor-engine` past alleen de imports aan: `@/`-paden worden relatief, afbeeldingen worden
+tekst en de JSON-data komt uit `shims/data.ts`. De enige inhoudelijke aanpassing staat als patch
+in het script, met de reden erbij (een lege `describe` in een testbestand, die Vitest niet toestaat).
+
+## Basisformules
+
+Na elke stap wordt naar beneden afgerond.
+
+1. **Effectief level** = floor((level + boost) × prayer-factor) + stijlbonus + 8, daarna × void-factor (floor).
+   Stijlbonus voor ranged: accurate +3, rapid 0, longrange +1 (alleen voor defence).
+2. **Attack roll** = effectief level × (aanvalsbonus + 64), daarna de multipliers in vaste volgorde
+   (salve, slayer helm, dragon hunter, twisted bow …).
+3. **Defence roll** van het monster = (defence level + 9) × (defensieve bonus + 64). Bij ranged telt
+   light, standard of heavy, afhankelijk van het wapen.
+4. **Hit chance**: als attack roll > defence roll: 1 − (def + 2) / (2 × (att + 1)), anders att / (2 × (def + 1)).
+5. **Max hit** = floor((effectief strength-level × (strength-bonus + 64) + 320) / 640), daarna de multipliers.
+6. **DPS** = gemiddelde schade per aanval ÷ (aanvalssnelheid in ticks × 0,6 s). Rapid is 1 tick sneller.
+
+## Regels die afwijken van de "klassieke" formule
+
+- **Een geslaagde hit doet minimaal 1 schade.** De wiki rekent sinds april 2026 een geslaagde hit
+  van 0 als 1 (uitgezonderd onder meer claw-specials en spells zonder schade). De gemiddelde schade
+  is daardoor iets hoger dan accuracy × max hit / 2.
+- **Kandarin hard diary staat standaard aan**, net als op de website: bolt-effecten hebben dan 10%
+  meer kans (ruby 6% → 6,6%).
+- **Max hit** toont de gewone max hit (bijv. 19). De hoogst mogelijke schade met effecten staat
+  apart (`maxHitWithEffects`, bijv. 60 bij een ruby-effect tegen de Gemstone Crab).
+- **Huidige HP** is standaard de maximale HP na schaling (ToA, CoX, ToB), zoals op de website.
+- **Oneindig HP** (Gemstone Crab): het ruby-effect is dan 60 en er wordt geen kill-tijd berekend.
+
+### Aansluiting met de startwaarden
+
+De startwaarden uit de opdracht (66 Ranged, rapid, tegen de Gemstone Crab) zijn berekend zonder
+Kandarin diary en zonder de regel "geslaagde hit minimaal 1". De golden tests rekenen dat na.
+
+| Combinatie                                   | Max hit | Accuracy | DPS (startwaarde) | DPS (wiki nu, standaardinstellingen) |
+| -------------------------------------------- | ------: | -------: | ----------------: | -----------------------------------: |
+| Rune crossbow + Ruby bolts (e)               |      19 |   97,18% |             4,093 |                                4,209 |
+| Hunters' sunlight crossbow + Sunlight antler |      14 |   96,97% |             3,771 |                                3,807 |
+| Rosewood blowpipe + Adamant dart             |      10 |   94,96% |             3,957 |                                4,028 |
+
+## XP per uur
+
+XP per uur = DPS × 3.600 × XP per schadepunt. Ranged: 4 XP (longrange 2 ranged + 2 defence), plus
+1⅓ hitpoints-XP. Monster-specifieke XP-bonussen en de basis-XP van spells zitten nog niet in de data.
+
+## Tests
+
+- **Tests van de wiki zelf** (`src/engine/wiki/tests/`): 344 tests, waaronder scenario's die in de
+  game zijn nagemeten. Ze draaien op onze data en onze build van de rekenkern.
+- **Golden tests** (`tests/golden/`): de startwaarden van de website, de ToA-HP en 31 scenario's.
+  De verwachte waarden komen uit de referentieroute van de wiki (hun eigen testhulpmiddelen);
+  de tests controleren dat onze publieke API met onze eigen typen exact hetzelfde uitrekent.
+- **Unit tests** per formule (`src/engine/formulas.test.ts`) en voor de koppeling.

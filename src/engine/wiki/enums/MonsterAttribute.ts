@@ -1,0 +1,27 @@
+// Overgenomen uit weirdgloop/osrs-dps-calc@69eb3b4 (GPL-3.0): src/enums/MonsterAttribute.ts
+// Niet met de hand wijzigen: werk bij met `npm run vendor-engine`.
+export enum MonsterAttribute {
+  DEMON = 'demon',
+  DRAGON = 'dragon',
+  FIERY = 'fiery',
+  FLYING = 'flying',
+  GOLEM = 'golem',
+  KALPHITE = 'kalphite',
+  LEAFY = 'leafy',
+  PENANCE = 'penance',
+  RAT = 'rat',
+  SHADE = 'shade',
+  SPECTRAL = 'spectral',
+  UNDEAD = 'undead',
+  VAMPYRE_1 = 'vampyre1',
+  VAMPYRE_2 = 'vampyre2',
+  VAMPYRE_3 = 'vampyre3',
+  XERICIAN = 'xerician',
+}
+
+export const isVampyre = (attr: string | string[]): boolean => {
+  if (Array.isArray(attr)) {
+    return attr.some((a) => isVampyre(a));
+  }
+  return ([MonsterAttribute.VAMPYRE_1, MonsterAttribute.VAMPYRE_2, MonsterAttribute.VAMPYRE_3] as string[]).includes(attr);
+};
