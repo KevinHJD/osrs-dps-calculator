@@ -3,10 +3,16 @@
 Nederlandstalige DPS-calculator voor Old School RuneScape. Bereken max hit, accuracy, DPS,
 kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het spel.
 
-Daarnaast, als apart onderdeel: de **trainingsplanner**. Kies een skill en een doel-level; de
-planner zet quests, lampen, achievement diaries en Tears of Guthix op een rij (in de volgorde van de
-optimale questgids) en vult de rest aan met trainingsmethodes: snelst, goedkoopst, slimst voor een
-ironman of het meest AFK. Zie [docs/trainingsplanner.md](docs/trainingsplanner.md).
+Daarnaast, elk in een eigen tabblad:
+
+- **Skill calculator**: kies een skill en een doel-level en zie per trainingsmethode hoeveel acties,
+  speeltijd en GP het kost, met een skill guide die per level laat zien welke methodes en quests
+  vrijkomen;
+- **Trainingsplanner**: zet quests, lampen, achievement diaries en Tears of Guthix op een rij (in de
+  volgorde van de optimale questgids) en vult de rest aan met trainingsmethodes: snelst,
+  goedkoopst, slimst voor een ironman of het meest AFK.
+
+Zie [docs/trainingsplanner.md](docs/trainingsplanner.md).
 
 **Live:** https://kevinhjd.github.io/osrs-dps-calculator/
 
@@ -86,9 +92,10 @@ spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Are
 niet meer te krijgen zijn, op basis van de cache en van categorieën op de OSRS Wiki; de ranglijst en
 het upgrade-advies laten die standaard weg.
 
-## Trainingsplanner
+## Skill calculator en trainingsplanner
 
-De planner staat in `src/planner/` en laadt pas als je het tabblad opent (`#planner`). Hij gebruikt:
+De skill calculator (`#skill-calculator`) en de planner (`#planner`) staan in `src/planner/` en laden
+pas als je hun tabblad opent. Ze gebruiken:
 
 - `public/data/quests.json` (`npm run sync-quests`): vaste quest-XP, lampen en tomes, de eisen per
   quest en de optimale questgidsen voor ironmen en normale accounts, van de OSRS Wiki;

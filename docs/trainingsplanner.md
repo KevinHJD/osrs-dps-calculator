@@ -1,8 +1,29 @@
-# Trainingsplanner
+# Skill calculator en trainingsplanner
 
-De trainingsplanner is een apart onderdeel van de site, naast de DPS-calculator. Je opent hem via
-het tabblad **Trainingsplanner** (adres `#planner`). Hij deelt geen instellingen met de calculator en
-wordt pas geladen als je hem opent.
+Naast de DPS-calculator heeft de site twee tabbladen voor het trainen van skills. Ze delen geen
+instellingen met de DPS-calculator en worden pas geladen als je ze opent. Onderling delen ze wel je
+account, skill, XP en doel-level: wat je in het ene tabblad kiest, staat ook in het andere.
+
+| Tabblad          | Adres               | Waarvoor                                                                                  |
+| ---------------- | ------------------- | ----------------------------------------------------------------------------------------- |
+| Skill calculator | `#skill-calculator` | Per methode: acties, speeltijd en GP van je XP naar je doel; skill guide per level        |
+| Trainingsplanner | `#planner`          | Je route: quests, lampen, diaries en Tears of Guthix, aangevuld met trainen per strategie |
+
+## Skill calculator
+
+- **Calculator**: voor elke trainingsmethode van de skill het aantal acties (potions, logs, ronden
+  …), de speeltijd en de kosten van je huidige XP tot je doel. Een methode die pas later begint of
+  eerder stopt, telt alleen voor dat stuk van je traject (bijvoorbeeld "level 38 → 70"). Sorteren
+  kan op minste tijd, minste acties, goedkoopst of level. Bij een ironman staat in plaats van GP hoe
+  lastig de supplies zijn; methodes die niet bij je account passen, kun je erbij laten zien.
+- **Skill guide**: per level wat er vrijkomt: trainingsmethodes, quests met een eis in deze skill
+  (met "boostbaar") en de trainingsdoelen uit de optimale questgids, plus het advies van de wiki
+  voor ironmen of normale accounts. Levels die je al hebt, krijgen een vinkje; het volgende level
+  waarop iets vrijkomt, is gemarkeerd.
+
+## Trainingsplanner
+
+De trainingsplanner staat in het tabblad **Trainingsplanner** (adres `#planner`).
 
 Je kiest een skill, je huidige XP (zelf ingevuld of uit de hiscores) en een doel-level. De planner
 zet daarna een route op een rij:
@@ -12,7 +33,7 @@ zet daarna een route op een rij:
 2. **Trainen**: de rest vult hij aan met trainingsmethodes, per level gekozen volgens jouw
    strategie: snelst, goedkoopst, slimst voor een ironman of het meest AFK.
 
-## Bediening
+### Bediening van de planner
 
 | Onderdeel          | Wat het doet                                                                                                                                                |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
