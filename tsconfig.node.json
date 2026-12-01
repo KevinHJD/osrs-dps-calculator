@@ -4,5 +4,10 @@
     "lib": ["ES2023"],
     "types": ["node"]
   },
-  "include": ["scripts", "vite.config.ts"]
+  "include": ["scripts", "vite.config.ts", "tests/golden/scenarios.ts"],
+  "references": [
+    {
+      "path": "./tsconfig.wiki.json"
+    }
+  ]
 }

@@ -11,5 +11,6 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
     environment: 'node',
+    setupFiles: ['tests/setup/register-data.ts'],
   },
 });
