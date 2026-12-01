@@ -86,6 +86,32 @@ describe('level-eisen uit de game-cache', () => {
     expect(file.restricted['4151']).toBeUndefined(); // Abyssal whip
   });
 
+  it('laat de beloningen van Barbarian Assault meedoen, de pijlen uit het spel niet', () => {
+    for (const id of [
+      22227, // Bullet arrow
+      22228, // Field arrow
+      22229, // Blunt arrow
+      22230, // Barbed arrow
+    ]) {
+      expect([id, file.restricted[String(id)]]).toEqual([id, 'Barbarian Assault']);
+    }
+    for (const id of [
+      10551, // Fighter torso
+      24175, // Fighter torso (l)
+      10555, // Penance skirt
+      10548, // Fighter hat
+      10550, // Ranger hat
+      10547, // Healer hat
+      10549, // Runner hat
+      10552, // Runner boots
+      10554, // Penance gloves
+    ]) {
+      expect([id, file.restricted[String(id)]]).toEqual([id, undefined]);
+    }
+    expect(restrictedLabelOf(0, 'barbassault_penance_fighter_torso')).toBeUndefined();
+    expect(restrictedLabelOf(0, 'barbassault_barbed_arrow')).toBe('Barbarian Assault');
+  });
+
   it('markeert Bounty Hunter-items die alleen in PvP-gebieden werken', () => {
     for (const id of [
       27904, // Vesta's longsword (bh): interne naam vestas_longsword_bh

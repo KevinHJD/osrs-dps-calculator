@@ -218,7 +218,10 @@ Herblore-levels voor potions komen van de OSRS Wiki.
 alle Leagues, Deadman Mode (seizoensitems) en verdwenen content (bijv. de Wilderness champion
 amulet). Een League-item met dezelfde stats als een gewoon item (een ornament-variant zoals de
 Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Met "Ook items uit
-minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien.
+minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien. Van Barbarian Assault gelden
+alleen de items uit het spel zelf (de Barbed, Blunt, Bullet en Field arrow) als minigame-item; de
+beloningen van Commander Connad (Fighter torso, Penance skirt, de hats, Runner boots en Penance
+gloves) draag je overal en doen gewoon mee.
 
 Ook Bounty Hunter-items herkent het script aan hun interne naam ("alleen in Bounty Hunter"): de
 (bh)-versies van de uitrusting van de Ancient Warriors (Vesta's longsword (bh), Zuriel's robe top

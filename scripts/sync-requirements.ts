@@ -68,7 +68,10 @@ const RANGED_CATEGORIES = new Set(['Bow', 'Crossbow', 'Thrown', 'Chinchompas']);
  */
 const RESTRICTED_NAMES: readonly [pattern: RegExp, label: string][] = [
   [/^gauntlet_/, 'The Gauntlet'],
-  [/^barbassault_/, 'Barbarian Assault'],
+  // Barbarian Assault: de pijlen en andere spelitems. De beloningen van Commander Connad
+  // (barbassault_penance_…: Fighter torso, Penance skirt, de hats, Runner boots, Penance gloves) zijn
+  // gewone uitrusting die je overal draagt (OSRS Wiki), dus die vallen hier niet onder.
+  [/^barbassault_(?!penance_)/, 'Barbarian Assault'],
   [/^br_/, 'Last Man Standing'],
   [/^deadman_/, 'Deadman Mode'],
   [/^pvpa_/, 'PvP Arena'],
