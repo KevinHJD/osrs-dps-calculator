@@ -90,7 +90,7 @@ export function BankCard() {
   };
 
   return (
-    <details className="card bank" open>
+    <details className="card bank" open={itemIds.length > 0}>
       <summary>
         Mijn bank <small>({formatInteger(ownedItems.length)} uitrustingsitems)</small>
       </summary>

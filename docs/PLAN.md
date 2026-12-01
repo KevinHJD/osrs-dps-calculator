@@ -399,3 +399,9 @@ export function rankCombos(
   upgrade-advies, uit je bank als die er is). Alles in onze eigen tekenstijl; alleen de
   item-plaatjes komen van de wiki. De weergaves verschillen nu ook in een smaller venster (601–900
   pixels); daaronder is alles één kolom, met een tip bij de keuze.
+- **Eén opmaak (1 december 2026):** op verzoek gekozen voor de overzichtelijkste opmaak met zo min
+  mogelijk klikken: Standaard (links de invoer, rechts de uitkomst; op de telefoon één kolom). De
+  keuzeknop, Horizontaal, Verticaal en de tabbladen van "In het spel" zijn weg; de inventaris staat
+  dichtgeklapt bij Uitrusting. Minder klikken: de ranglijst volgt de vechtstijl van je wapen,
+  "Alleen wat ik kan dragen" staat standaard aan, en Mijn bank en Loadouts zijn dichtgeklapt zolang
+  je ze niet gebruikt. De uitkomstbalk loopt bij scrollen mee.

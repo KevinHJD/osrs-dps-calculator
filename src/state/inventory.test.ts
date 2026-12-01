@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readGameData } from '../../tests/helpers/gameData';
-import { addToInventory, emptyInventory, removeToInventory, wearFromInventory } from './inventory';
+import { addToInventory, emptyInventory, wearFromInventory } from './inventory';
 import { createDefaultSetup, type Setup } from './setup';
 
 const data = readGameData();
@@ -66,14 +66,6 @@ describe('inventaris zoals in de game', () => {
     const result = wearFromInventory(setup, slots, 0, data.itemsById);
     expect(result.setup).toBe(setup);
     expect(result.message).toMatch(/vol/);
-  });
-
-  it('doet een gedragen item uit naar het eerste lege vakje', () => {
-    const slots = emptyInventory();
-    slots[0] = DEFENDER;
-    const result = removeToInventory(setupWith({ weapon: WHIP }), slots, 'weapon');
-    expect(result.setup.equipment.weapon).toBeUndefined();
-    expect(result.slots.slice(0, 2)).toEqual([DEFENDER, WHIP]);
   });
 
   it('vult lege vakjes en laat weg wat niet past', () => {

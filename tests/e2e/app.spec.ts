@@ -72,71 +72,39 @@ test('kopieert een tekst voor Discord met een werkende link', async ({ page, con
   await expect(other.locator('.hero .vs b').first()).toHaveText('Vorkath');
 });
 
-for (const layout of ['Standaard', 'Horizontaal', 'Verticaal', 'In het spel']) {
-  test(`opmaak ${layout}: geen horizontaal scrollen`, async ({ page }) => {
-    await open(page);
-    await page
-      .getByRole('group', { name: 'Opmaak van de pagina' })
-      .getByRole('button', { name: layout })
-      .click();
-    await expect(page.locator('.hero')).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-}
-
-test('in het spel: tabbladen tonen één onderdeel tegelijk', async ({ page }) => {
+test('geen horizontaal scrollen', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'In het spel' }).click();
-  await page
-    .getByRole('group', { name: 'Onderdelen' })
-    .getByRole('button', { name: 'Upgrades' })
-    .click();
-  await expect(page.locator('.upg')).toBeVisible();
-  await expect(page.locator('.rank')).toHaveCount(0);
-  await page
-    .getByRole('group', { name: 'Bediening' })
-    .getByRole('button', { name: 'Monster' })
-    .click();
-  await expect(page.getByRole('combobox', { name: 'Zoek een monster' })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('in het spel: gear uit de inventaris aantrekken en weer uitdoen', async ({ page }) => {
+test('inventaris: met één klik wisselen tussen twee wapens; de ranglijst volgt', async ({
+  page,
+}) => {
   await open(page);
-  await page.getByRole('button', { name: 'In het spel' }).click();
-  const start = await page.locator('.hero h2').textContent();
+  const start = (await page.locator('.hero h2').textContent()) ?? '';
+  await page.getByText('Inventaris (zoals in het spel)').click();
   await page.getByLabel('Item zoeken en in je inventaris zetten').fill('Abyssal whip');
   await page.locator('.invresults button', { hasText: /^Abyssal whip$/ }).click();
   await page.getByRole('button', { name: 'Abyssal whip aantrekken' }).click();
   await expect(page.locator('.hero h2')).toHaveText('Abyssal whip');
-  // Het oude wapen ligt nu in de inventaris.
-  await expect(page.locator('.invslot').first()).toHaveAttribute(
-    'aria-label',
-    new RegExp(`^${(start ?? '').split(' + ')[0]}`),
-  );
+  // De ranglijst springt vanzelf naar melee.
+  await expect(page.getByRole('button', { name: 'Melee', pressed: true })).toBeVisible();
 
-  await page
-    .getByRole('group', { name: 'Bediening' })
-    .getByRole('button', { name: 'Uitrusting' })
-    .click();
-  await page.getByRole('button', { name: /^Wapen: Abyssal whip/ }).click();
-  await expect(page.locator('.hero h2')).toHaveText('Zonder wapen');
+  // Het oude wapen ligt nu in de inventaris: één klik en je hebt het weer.
+  const old = page.getByRole('button', {
+    name: new RegExp(`^${start.split(' + ')[0]}.* aantrekken$`),
+  });
+  await old.click();
+  await expect(page.locator('.hero h2')).toHaveText(new RegExp(`^${start.split(' + ')[0]}`));
 });
 
-test('weergaves verschillen ook in een smal venster', async ({ page }) => {
-  await page.setViewportSize({ width: 700, height: 900 });
+test('bank en loadouts staan dicht zolang je ze niet gebruikt', async ({ page }) => {
   await open(page);
-  const areas = async (name: string) => {
-    await page.getByRole('button', { name, exact: true }).click();
-    return page.evaluate(() => {
-      const grid = document.querySelector('.grid');
-      return grid ? getComputedStyle(grid).gridTemplateAreas : '';
-    });
-  };
-  expect(await areas('Horizontaal')).not.toEqual(await areas('Standaard'));
-  await expect(page.locator('.layouttip')).toBeVisible();
+  await expect(page.locator('details.bank')).not.toHaveAttribute('open', '');
+  await expect(page.locator('details.loadouts')).not.toHaveAttribute('open', '');
 });
 
 test('de uitkomstbalk loopt mee zodra de cijfers uit beeld zijn', async ({ page }) => {
