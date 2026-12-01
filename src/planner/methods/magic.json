@@ -1,0 +1,619 @@
+{
+  "skill": "magic",
+  "summaryIronman": "De ironman-gids slaat de eerste ~33 levels over met quests (Witch's Potion, Imp Catcher, The Grand Tree, Watchtower en The Giant Dwarf). Daarna train je met strike spells via splashing, op crabs of de Gemstone Crab en vooral tijdens Slayer, met een elemental staff van Zaff en runes uit winkels (Betty's Magic Emporium, Aubury, de Void Knight Magic Store, Tal Teklan en Lundail; later Ali Morrisane, de Wizards' Guild en Baba Yaga voor astral runes). Van 43 tot 65 staan utility spells centraal: Superheat Item (43), High Level Alchemy op drops en zelfgemaakte items (55) en de Mage Training Arena vanaf 33 voor Bones to Peaches; werk intussen naar Lunar Diplomacy en Dream Mentor. Vanaf ~65-70 komt de meeste XP uit bursten/barragen op Slayer-taken, bossing, teleports en alchen, met Plank Make (86) als AFK-optie. De Arceuus Library is een gratis alternatief op elk level; runes voor bursten komen uit winkels (death/chaos runes), Runecraft (blood runes in Arceuus, Guardians of the Rift) en Slayer-drops.",
+  "summaryMain": "Sla de eerste levels over met Witch's Potion en Imp Catcher (tot 10) of meer quests (tot 34), en train daarna goedkoop met splashen of combat spells op crabs, of snel maar duur met bolts enchanten. Low Level Alchemy (21-55) en High Level Alchemy (55+) zijn de klassieke passieve routes met weinig verlies of zelfs winst; jewellery enchanten en Plank Make zijn winstgevend. Vanaf 70 is bursten/barragen het snelst: maniacal monkeys halen ~250-400k XP/u, en op Slayer-taken betalen de drops de runes meestal terug.",
+  "methods": [
+    {
+      "id": "magic-splashing",
+      "skill": "magic",
+      "name": "Splashen (combat spells zonder schade)",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 6600
+        },
+        {
+          "level": 13,
+          "xpPerHour": 13800
+        },
+        {
+          "level": 35,
+          "xpPerHour": 27000
+        },
+        {
+          "level": 59,
+          "xpPerHour": 41400
+        },
+        {
+          "level": 75,
+          "xpPerHour": 51000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Uitrusting met in totaal -64 Magic attack bonus of lager, een staff die de spell kan autocasten en Auto Retaliate aan."
+      },
+      "main": {
+        "gpPerXp": 4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Mind runes, chaos runes en death runes uit runewinkels (Betty, Aubury, Void Knight Magic Store) of zelf craften; elemental staff bij Zaff's Staffs."
+      },
+      "consumes": "mind runes (Strike), chaos runes (Bolt), death runes (Blast) of blood runes (Wave); elementaire runes via een elemental staff",
+      "needsFrom": ["runecraft"],
+      "notes": "Zeer traag, maar je hoeft maar eens per 20 minuten te klikken. Fire Strike kost slechts ~0,3 gp/xp; Bolt- en Blast-spells geven meer XP maar kosten 4-6 gp/xp. Geeft geen Hitpoints-XP.",
+      "source": "Splashing/Guide#Standard Spellbook; Magic training#Levels 1–55: Splashing combat spells; Ironman Guide/Magic#Splashing"
+    },
+    {
+      "id": "magic-combat-spells-crabs",
+      "skill": "magic",
+      "name": "Combat spells op crabs en zwakke monsters",
+      "kind": "combat",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 8000
+        },
+        {
+          "level": 13,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 35,
+          "xpPerHour": 36000
+        },
+        {
+          "level": 59,
+          "xpPerHour": 54000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Optioneel: Bone Voyage (Ammonite Crabs), The Heart of Darkness (Frost Crabs), Children of the Sun (Gemstone Crab). Ice giants en cows zijn ook in F2P te doen; ~30 Defence aanbevolen."
+      },
+      "main": {
+        "gpPerXp": 2.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Mind/chaos/death runes uit winkels; startgeld voor runes via de Stronghold of Security (10.000 coins), Wintertodt, Thieving of de Agility Pyramid."
+      },
+      "consumes": "mind runes (Strike), chaos runes (Bolt), death runes (Blast)",
+      "yields": "Hitpoints-XP, gems van de Gemstone Crab, fossils van Ammonite Crabs, drops van monsters (bijv. rune scimitar van Zamorak warriors)",
+      "feeds": ["crafting", "hitpoints"],
+      "needsFrom": ["runecraft"],
+      "alsoXp": {
+        "hitpoints": 9000
+      },
+      "notes": "Goedkope, AFK-achtige training: gebruik de hoogste elemental spell en kies monsters met een elemental weakness (Frost Crabs en ice giants zijn 100% zwak voor vuur; Fire Blast op ice giants haalt ~70k/u). Op de Gemstone Crab krijg je 12,5% minder XP maar heb je geen downtime. XP/u is afgeleid (basis-XP per cast + 2 XP per schadepunt bij ~1.100 casts/u), behalve het ice giant-cijfer.",
+      "source": "Magic training#Levels 1–55: Killing crabs; Magic training#Levels 1–55: Exploiting elemental weaknesses; Free-to-play Magic training#Level 59+; Ironman Guide/Magic#Monsters to train on"
+    },
+    {
+      "id": "magic-enchant-bolts",
+      "skill": "magic",
+      "name": "Bolts enchanten (Enchant Crossbow Bolt)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 4,
+      "rates": [
+        {
+          "level": 4,
+          "xpPerHour": 49500
+        },
+        {
+          "level": 7,
+          "xpPerHour": 93500
+        },
+        {
+          "level": 24,
+          "xpPerHour": 159500
+        },
+        {
+          "level": 27,
+          "xpPerHour": 203500
+        },
+        {
+          "level": 49,
+          "xpPerHour": 324500
+        },
+        {
+          "level": 57,
+          "xpPerHour": 368500
+        },
+        {
+          "level": 68,
+          "xpPerHour": 429000
+        },
+        {
+          "level": 87,
+          "xpPerHour": 533500
+        }
+      ],
+      "intensity": 3,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 15
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Alleen met zelf gesmede/gefletchte bolts en zelf geslepen bolt tips; in bulk praktisch niet haalbaar."
+      },
+      "consumes": "gem-tipped bolts, cosmic runes en de bijbehorende andere runes",
+      "yields": "enchanted bolts (bijv. ruby/diamond bolts (e) voor Ranged)",
+      "feeds": ["ranged"],
+      "needsFrom": ["fletching", "smithing", "crafting", "runecraft"],
+      "notes": "Een van de snelste maar ook duurste methodes. Rates gaan uit van ~5.500 handmatige casts/u (spatiebalk ingedrukt); automatisch casten haalt maar ~1/3 daarvan. Sapphire/pearl, ruby (49) en dragonstone (68) zijn het voordeligst (~10-15 gp/xp).",
+      "source": "Magic training#Levels 4–55/99: Enchanting bolts"
+    },
+    {
+      "id": "magic-enchant-jewellery",
+      "skill": "magic",
+      "name": "Jewellery enchanten (Lvl-1 t/m Lvl-5 Enchant)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 7,
+      "rates": [
+        {
+          "level": 7,
+          "xpPerHour": 28000
+        },
+        {
+          "level": 27,
+          "xpPerHour": 59200
+        },
+        {
+          "level": 49,
+          "xpPerHour": 94400
+        },
+        {
+          "level": 57,
+          "xpPerHour": 111300
+        },
+        {
+          "level": 68,
+          "xpPerHour": 124800
+        }
+      ],
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": -3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Sapphire/emerald/ruby-jewellery zelf maken met Crafting (gold bars + gems); cosmic runes uit winkels of zelf craften."
+      },
+      "consumes": "sapphire/emerald/ruby/diamond/dragonstone jewellery, cosmic runes en elementaire runes",
+      "yields": "games necklaces, rings of dueling, bracelets of slaughter/expeditious, binding necklaces en andere enchanted jewellery",
+      "feeds": ["slayer", "runecraft"],
+      "needsFrom": ["crafting", "runecraft"],
+      "notes": "Winstgevend voor normale accounts: koop jewellery en verkoop de enchanted versie (~1.600 casts/u). Voor ironmen vooral nuttig om eigen teleport-, Slayer- en Runecraft-sieraden te maken. Lvl-1 t/m Lvl-4 Enchant zijn ook in F2P te casten, maar de winstgevende items zijn members-items.",
+      "source": "Magic training#Levels 7–99: Profitable methods; Magic training#Levels 7–21: Lvl-1 Enchant"
+    },
+    {
+      "id": "magic-low-level-alchemy",
+      "skill": "magic",
+      "name": "Low Level Alchemy",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 21,
+      "maxLevel": 55,
+      "rates": [
+        {
+          "level": 21,
+          "xpPerHour": 55000
+        }
+      ],
+      "xpPerAction": 31,
+      "actionLabel": "cast",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Nature runes uit winkels of zelf craften; items om te alchen uit drops."
+      },
+      "consumes": "nature runes, fire runes (of een fire staff), items om te alchen",
+      "yields": "coins",
+      "needsFrom": ["runecraft"],
+      "notes": "Goedkope passieve training van 21 tot 55, te combineren met questen, Agility of rondlopen (dan veel lagere XP/u dan de ~60k bij stilstaan). Resulteert meestal in een klein verlies; stap op 55 over op High Level Alchemy.",
+      "source": "Magic training#Levels 21–55: Low Level Alchemy"
+    },
+    {
+      "id": "magic-arceuus-library",
+      "skill": "magic",
+      "name": "Arceuus Library (boeken zoeken)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 1800
+        },
+        {
+          "level": 10,
+          "xpPerHour": 18000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 36000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 54000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 72000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 90000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 108000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 126000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 144000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 162000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 178200
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Toegang tot Arceuus (Great Kourend); de RuneLite-plugin Kourend Library wordt sterk aangeraden."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen supplies nodig; optioneel energy/stamina potions."
+      },
+      "consumes": "niets (optioneel energy- of stamina potions)",
+      "yields": "Book of arcane knowledge: kies Magic- of Runecraft-XP",
+      "notes": "Gratis XP: elk boek geeft 15x je Magic-level aan XP, dus het wordt beter naarmate je level stijgt (rates bij ~120 boeken/u). Met High Level Alchemy tussendoor haal je rond level 75 ~200k/u met winst.",
+      "source": "Magic training#Levels 20-55+: Grand Library of Great Kourend; Ironman Guide/Magic#Arceuus Library; Arceuus Library#XP Per Tome"
+    },
+    {
+      "id": "magic-mage-training-arena",
+      "skill": "magic",
+      "name": "Mage Training Arena",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 33,
+      "rates": [
+        {
+          "level": 33,
+          "xpPerHour": 60000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 110000
+        },
+        {
+          "level": 87,
+          "xpPerHour": 130000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Minimaal 7 Magic om mee te doen; 33 Magic (Telekinetic Grab) voor alle vier de kamers."
+      },
+      "main": {
+        "gpPerXp": 1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Law, nature en cosmic runes uit winkels (Lundail, Ali Morrisane) of zelf craften; vanaf 68 is de Enchanting Chamber met Lvl-5 Enchant runeneutraal (pizazz points leveren cosmic runes op)."
+      },
+      "consumes": "law, nature en cosmic runes plus elementaire runes",
+      "yields": "pizazz points voor Bones to Peaches, infinity-items, master wand en mage's book",
+      "feeds": ["slayer"],
+      "needsFrom": ["runecraft"],
+      "notes": "De ironman-gids raadt aan te starten op 33 (Telekinetic Theatre, ~60k/u) en door te gaan tot 55 voor de Alchemist's Playground (~120k/u); de punten voor Bones to Peaches leveren onderweg tot ~127k XP op. De rates zijn een mix van de per-kamer-rates op de wiki.",
+      "source": "Mage Training Arena#Rooms; Ironman Guide/Magic#Mage Training Arena"
+    },
+    {
+      "id": "magic-superheat-item",
+      "skill": "magic",
+      "name": "Superheat Item",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 43,
+      "maxLevel": 55,
+      "rates": [
+        {
+          "level": 43,
+          "xpPerHour": 85000
+        }
+      ],
+      "xpPerAction": 53,
+      "actionLabel": "cast",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Zelf gemijnde gold/iron ore (+ coal) en veel nature runes uit winkels of Runecraft."
+      },
+      "consumes": "nature runes, fire runes (fire staff), ertsen en eventueel coal",
+      "yields": "metal bars",
+      "feeds": ["smithing"],
+      "needsFrom": ["mining", "runecraft"],
+      "alsoXp": {
+        "smithing": 25000
+      },
+      "notes": "Smelt ertsen tot bars zonder furnace en geeft dus ook Smithing-XP (meest bij gold ore met goldsmith gauntlets). De wiki noemt tot 97k/u bij goede focus; het kost vooral veel nature runes, wat voor ironmen de beperkende factor is.",
+      "source": "Magic training#Levels 43–55: Superheat Item; Ironman Guide/Magic#Level 43-55: Superheat Item"
+    },
+    {
+      "id": "magic-teleports",
+      "skill": "magic",
+      "name": "Teleports casten (Camelot Teleport / tele-alching)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 45,
+      "maxLevel": 80,
+      "rates": [
+        {
+          "level": 45,
+          "xpPerHour": 80000
+        },
+        {
+          "level": 55,
+          "xpPerHour": 130000
+        }
+      ],
+      "xpPerAction": 55.5,
+      "actionLabel": "Camelot Teleport",
+      "intensity": 3,
+      "requirements": {
+        "other": "Vanaf 55 High Level Alchemy voor tele-alching; Twilight's Promise voor de Civitas illa Fortis Teleport-variant (optioneel)."
+      },
+      "main": {
+        "gpPerXp": 2
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 2,
+        "supplies": "Law runes zijn voor ironmen schaars: Lundail (Mage Arena), Ali Morrisane, de Wizards' Guild of zelf craften; alchables uit drops."
+      },
+      "consumes": "law runes, air runes (staff of air) en bij tele-alching nature runes en alchables",
+      "yields": "coins bij tele-alching",
+      "needsFrom": ["runecraft"],
+      "notes": "Camelot Teleport spammen geeft ~80k/u van 45 tot 55. Vanaf 55 kun je in hetzelfde ritme High Level Alchemy en een teleport casten (tele-alching, tot ~145k/u bij Camelot), wat erg klikintensief is.",
+      "source": "Magic training#Levels 45–55: Camelot Teleport; Magic training#Levels 55–80: Tele-alching"
+    },
+    {
+      "id": "magic-high-level-alchemy",
+      "skill": "magic",
+      "name": "High Level Alchemy",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 55,
+      "rates": [
+        {
+          "level": 55,
+          "xpPerHour": 72000
+        }
+      ],
+      "xpPerAction": 65,
+      "actionLabel": "cast",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": -1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Alchables uit Slayer-drops (battlestaves, rune items) en zelfgemaakte items zoals unstrung maple longbows en gold bracelets; nature runes uit winkels of Runecraft."
+      },
+      "consumes": "nature runes, fire runes (fire staff), alchables",
+      "yields": "coins (voor ironmen de belangrijkste geldbron)",
+      "needsFrom": ["runecraft", "slayer", "fletching", "crafting"],
+      "notes": "De standaard passieve methode vanaf 55: tot ~78k/u bij stilstaan, 20-50k/u als je tegelijk Agility, farm runs of melee doet. Met de juiste items levert het winst op; controleer prijzen voordat je in bulk koopt.",
+      "source": "Magic training#Level 55+: High Level Alchemy; Ironman Guide/Magic#Level 55+: High Level Alchemy"
+    },
+    {
+      "id": "magic-burst-barrage-slayer",
+      "skill": "magic",
+      "name": "Bursten/barragen op Slayer-taken",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 62,
+      "rates": [
+        {
+          "level": 62,
+          "xpPerHour": 140000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 190000
+        },
+        {
+          "level": 94,
+          "xpPerHour": 230000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Desert Treasure I"],
+        "other": "Een Slayer-taak op stapelbare monsters in een multicombat-gebied, bijv. dust devils (65 Slayer), nechryael (80), abyssal demons (85) of smoke devils (93) in de Catacombs of Kourend; ankou kunnen al zonder Slayer-eis."
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Death- en chaos runes uit winkels, blood runes zelf craften in Arceuus, water runes via een staff; prayer potions via Herblore."
+      },
+      "consumes": "death, chaos/blood en water runes (Ice Burst/Barrage), prayer potions",
+      "yields": "Slayer-XP, alchables, herb seeds (nechryael), runes en clue scrolls",
+      "feeds": ["slayer", "hitpoints", "herblore", "farming"],
+      "needsFrom": ["runecraft", "herblore"],
+      "alsoXp": {
+        "slayer": 85000,
+        "hitpoints": 115000
+      },
+      "notes": "De standaard snelle route voor zowel mains als ironmen; meestal speel je quitte of maak je winst dankzij de drops. Train passief tot ~70 voor Ice Burst (of boost met een saturated heart naar 94 voor Ice Barrage); de ironman-gids raadt defensief casten aan. Magic-XP is afgeleid uit de Slayer-XP-rates op deze taken (2 Magic-XP per schadepunt plus basis-XP per cast).",
+      "source": "Magic training#Slayer; Slayer training#Task summary; Ironman Guide/Slayer#Recommended tasks to do"
+    },
+    {
+      "id": "magic-maniacal-monkeys",
+      "skill": "magic",
+      "name": "Maniacal monkeys bursten/barragen",
+      "kind": "combat",
+      "members": true,
+      "minLevel": 70,
+      "rates": [
+        {
+          "level": 70,
+          "xpPerHour": 280000
+        },
+        {
+          "level": 94,
+          "xpPerHour": 360000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Desert Treasure I"],
+        "other": "Monkey Madness II gestart tot je Kruk's Dungeon bereikt."
+      },
+      "main": {
+        "gpPerXp": 3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Grote hoeveelheden death- en blood runes (winkels, Arceuus blood runes, Ourania Altar); levert zelf geen nuttige loot op."
+      },
+      "consumes": "death, chaos/blood en water runes, prayer potions",
+      "yields": "geen noemenswaardige loot",
+      "needsFrom": ["runecraft", "herblore"],
+      "alsoXp": {
+        "hitpoints": 150000
+      },
+      "notes": "Volgens de wiki de snelste realistische Magic-XP: Ice Burst ~250k (AFK) tot ~310k (actief), Ice Barrage ~320k tot ~400k. Kost geld en geeft geen Slayer-XP; alternatieven zijn de bandits in de Bandit Camp (blood spells, AFK) of de Wilderness-bandits met blighted ancient ice sacks (winstgevend maar met PK-risico).",
+      "source": "Magic training#Killing Maniacal monkeys; Magic training#Bandits (Bandit camp); Magic training#Bandits (Wilderness)"
+    },
+    {
+      "id": "magic-string-jewellery",
+      "skill": "magic",
+      "name": "String Jewellery (Lunar)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 80,
+      "rates": [
+        {
+          "level": 80,
+          "xpPerHour": 150000
+        }
+      ],
+      "xpPerAction": 83,
+      "actionLabel": "amulet",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Lunar Diplomacy"]
+      },
+      "main": {
+        "gpPerXp": 5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Unstrung amulets zelf craften uit gold bars en gems; astral runes van Baba Yaga of zelf craften."
+      },
+      "consumes": "unstrung amulets, astral runes, earth- en water runes (mud battlestaff)",
+      "yields": "strung amulets (om te enchanten of te alchen)",
+      "needsFrom": ["crafting", "smithing", "runecraft"],
+      "alsoXp": {
+        "crafting": 6265
+      },
+      "notes": "Zeer AFK: één klik per inventory (~49 seconden). De winst of het verlies hangt af van de prijs van unstrung amulets (topaz-amuletten geven nu verlies); voor ironmen alleen haalbaar met eigen amuletten.",
+      "source": "Magic training#Levels 80–99: String Jewellery; Magic training#Levels 7–99: Profitable methods"
+    },
+    {
+      "id": "magic-plank-make",
+      "skill": "magic",
+      "name": "Plank Make (Lunar)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 86,
+      "rates": [
+        {
+          "level": 86,
+          "xpPerHour": 90000
+        }
+      ],
+      "xpPerAction": 90,
+      "actionLabel": "plank",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Dream Mentor"]
+      },
+      "main": {
+        "gpPerXp": -3
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Zelf gehakte teak/mahogany logs of logs uit Managing Miscellania; astral- en nature runes uit winkels of Runecraft."
+      },
+      "consumes": "mahogany/teak logs, astral runes, nature runes, earth runes (staff of earth) en coins",
+      "yields": "planks voor Construction",
+      "feeds": ["construction"],
+      "needsFrom": ["woodcutting", "runecraft"],
+      "notes": "Autocast-variant is erg AFK (~90k/u); handmatig per log casten haalt ~166k/u en met Magic Imbue tussendoor 180k+. Ideaal voor ironmen omdat je tegelijk planks voor Construction maakt.",
+      "source": "Magic training#Levels 86–99: Plank Make; Ironman Guide/Magic#Level 86+: Plank Make"
+    }
+  ]
+}

@@ -1,0 +1,681 @@
+{
+  "skill": "woodcutting",
+  "summaryIronman": "Monk's Friend en andere quests slaan de eerste levels over; train Woodcutting daarna samen met Firemaking door regular trees, oaks (15–35) en teaks (35+) te hakken en meteen te verbranden. Wintertodt (50 Firemaking) brengt Woodcutting terloops naar ca. 60, waarna je een rune axe in de Woodcutting Guild koopt. Daarna teaks (met tick manipulation het snelst; maak de logs tot planks voor Construction), sulliusceps vanaf 65 (fossielen en numulite), bloodwood vanaf 77 (The Blood Moon Rises), ironwood vanaf 80 (72 Sailing, bark voor sawmill vouchers) en redwoods vanaf 90 als passieve methode. Axes tot adamant koop je bij Lunami's Axe Shop in Auburnvale, een dragon axe komt van de Dagannoth Kings of Wintertodt, en het lumberjack outfit haal je via Temple Trekking of de Forestry shop.",
+  "summaryMain": "Quests brengen je naar ca. 26, daarna regular trees tot 15, oaks tot 35 en vanaf 35 teaks. 1.5-tick teaks op Fossil Island zijn het snelst (tot ca. 235k XP/u), 2-tick teaks iets trager; zonder tick manipulation teaks tot 65, dan sulliusceps en vanaf 77 bloodwood. Voor AFK-training zijn blisterwood, redwoods (90+) en rosewood (92+, 79 Sailing) geschikt; Forestry-events geven extra XP en beloningen.",
+  "methods": [
+    {
+      "id": "woodcutting-regular-trees",
+      "skill": "woodcutting",
+      "name": "Regular trees",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 8000
+        },
+        {
+          "level": 6,
+          "xpPerHour": 10000
+        },
+        {
+          "level": 11,
+          "xpPerHour": 11000
+        }
+      ],
+      "xpPerAction": 25,
+      "actionLabel": "log",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; axes tot adamant te koop bij Lunami's Axe Shop in Auburnvale."
+      },
+      "yields": "Logs",
+      "feeds": ["firemaking", "fletching"],
+      "notes": "Alleen voor level 1–15 (97 logs). Elke boom geeft één log, dus je loopt veel; de wiki geeft geen XP/u, afgeleid uit 25 XP × ca. 320–450 logs per uur (afhankelijk van axe). Ironmen verbranden de logs meteen voor Firemaking; Monk's Friend slaat deze levels grotendeels over.",
+      "source": "Pay-to-play Woodcutting training#Levels 1–15: Regular trees; Ironman Guide/Woodcutting#Levels 1–~50: Training Woodcutting; Tree"
+    },
+    {
+      "id": "woodcutting-oak-trees",
+      "skill": "woodcutting",
+      "name": "Oak trees",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 15000
+        },
+        {
+          "level": 21,
+          "xpPerHour": 20000
+        },
+        {
+          "level": 31,
+          "xpPerHour": 28000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 33000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 40000
+        }
+      ],
+      "xpPerAction": 37.5,
+      "actionLabel": "log",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "Oak logs (oak planks, Firemaking, Fletching)",
+      "feeds": ["firemaking", "fletching", "construction"],
+      "notes": "Van 15 tot 35 sneller dan willows (bij droppen zelfs tot 60). Ironmen hakken en verbranden oaks tegelijk, bijvoorbeeld tussen de oaks bij de Effigy bij de Tower of Life. XP/u afgeleid uit de cut chance (37,5 XP per log, rol elke 4 ticks) met steel tot rune axe; de wiki noemt ca. 40k XP/u op 99.",
+      "source": "Pay-to-play Woodcutting training#Levels 15–35: Oak trees; Pay-to-play Woodcutting training#Experience rates/profit at level 99; Ironman Guide/Woodcutting#Levels 1–~50: Training Woodcutting; Oak tree#Cut chance"
+    },
+    {
+      "id": "woodcutting-willow-trees",
+      "skill": "woodcutting",
+      "name": "Willow trees",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 24000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 31500
+        },
+        {
+          "level": 60,
+          "xpPerHour": 39500
+        },
+        {
+          "level": 80,
+          "xpPerHour": 50500
+        }
+      ],
+      "xpPerAction": 67.5,
+      "actionLabel": "log",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "Willow logs",
+      "feeds": ["firemaking", "fletching"],
+      "notes": "Vooral voor free-to-play (Draynor Village, Port Sarim); members kunnen vanaf 35 beter teaks hakken. Bij droppen zijn oaks tot 60 iets sneller. Rates zijn middenwaarden van de wiki-ranges (laag tot hoog tempo).",
+      "source": "Free-to-play Woodcutting training#Levels 30/60–99: Willow trees"
+    },
+    {
+      "id": "woodcutting-teak-trees",
+      "skill": "woodcutting",
+      "name": "Teak trees",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 34000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 42000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 46000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 65000
+        },
+        {
+          "level": 71,
+          "xpPerHour": 74000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 80000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 87000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 93000
+        }
+      ],
+      "xpPerAction": 85,
+      "actionLabel": "log",
+      "intensity": 2,
+      "requirements": {
+        "other": "Teaks o.a. ten zuidwesten van Castle Wars, ten zuiden van Civitas illa Fortis (Children of the Sun), Isle of Souls of de Hardwood Grove (100 trading sticks)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; bank de logs als teak planks (POH-servant of sawmill) voor Construction."
+      },
+      "yields": "Teak logs (teak planks, Firemaking)",
+      "feeds": ["construction", "firemaking"],
+      "notes": "Zonder tick manipulation de beste methode tot ca. 65, daarna sulliusceps. Rates met de beste axe tot 61, dragon felling axe 61–71 en crystal felling axe daarna. Met Forestry-kit en events ca. 20k XP/u extra (zie Forestry-events).",
+      "source": "Pay-to-play Woodcutting training#Levels 35–99: Teak trees; Ironman Guide/Woodcutting#Levels 35–99: Teak trees"
+    },
+    {
+      "id": "woodcutting-teak-1-5-tick",
+      "skill": "woodcutting",
+      "name": "1.5-tick teaks (Fossil Island)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 93000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 115000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 126000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 173000
+        },
+        {
+          "level": 71,
+          "xpPerHour": 194000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 208000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 222000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 235000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "farming",
+            "level": 35
+          }
+        ],
+        "quests": ["Bone Voyage"],
+        "other": "Zelf geplante teak trees in de hardwood patches op Fossil Island; tick manipulation-items (bijv. swamp tar + clean herb)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Teak trees kweken en planten (Farming 35); swamp tar en clean herbs voor de 3-tick cyclus; forester's rations uit Forestry bij een felling axe."
+      },
+      "yields": "Teak logs (te banken als planks)",
+      "feeds": ["construction"],
+      "needsFrom": ["farming"],
+      "notes": "Snelste Woodcutting-methode van het spel: elke 3 ticks kans op twee logs, en geplante teaks hebben geen uitputtingstimer. Zeer klikintensief; realistisch lange-termijn 230–240k op 99. Ironmen laten de logs door een POH-servant tot planks verwerken en keren terug met een mounted digsite pendant.",
+      "source": "Pay-to-play Woodcutting training#Levels 35–99: Teak trees; Ironman Guide/Woodcutting#Levels 35–99: Teak trees"
+    },
+    {
+      "id": "woodcutting-teak-2-tick",
+      "skill": "woodcutting",
+      "name": "2-tick teaks",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 78000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 97000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 108000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 151000
+        },
+        {
+          "level": 71,
+          "xpPerHour": 172000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 186000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 201000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 215000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Toegang tot teaks op Ape Atoll, Isle of Souls (vogels) of in Prifddinas (konijnen, Song of the Elves); shortbow zonder ammo met Auto Retaliate"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; superantipoison aanbevolen op Ape Atoll (jungle spiders)."
+      },
+      "notes": "Iets trager maar minder klikintensief dan 1.5-tick: laat twee monsters je om de 2 ticks aanvallen en klik op de tick van de hitsplat op de boom. In Prifddinas krijg je ook crystal shards; op Ape Atoll vallen jungle spiders aan.",
+      "source": "Pay-to-play Woodcutting training#Levels 35–99: Teak trees"
+    },
+    {
+      "id": "woodcutting-forestry",
+      "skill": "woodcutting",
+      "name": "Forestry-events (teaks)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 54000
+        },
+        {
+          "level": 41,
+          "xpPerHour": 62000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 66000
+        },
+        {
+          "level": 61,
+          "xpPerHour": 85000
+        },
+        {
+          "level": 71,
+          "xpPerHour": 94000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 100000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 107000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 113000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Forestry kit (gratis bij een Forestry Shop); bij voorkeur een officiële Forestry-wereld en bomen met veel spelers"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "Anima-infused bark (felling axes, log basket, lumberjack outfit, sawmill vouchers, twitcher's gloves), bird nests, seeds",
+      "feeds": ["construction", "farming"],
+      "notes": "Events tijdens het hakken geven extra Woodcutting-XP plus kleine XP in o.a. Farming, Construction, Fletching, Hunter en Thieving, en anima-infused bark. Rates afgeleid: teak-rates + ca. 20k XP/u volgens de wiki (op lage levels waarschijnlijk minder); bij yews met events ca. 80–90k op 99. Sawmill vouchers verlagen de plank-kosten voor Construction.",
+      "source": "Pay-to-play Woodcutting training#Forestry events; Pay-to-play Woodcutting training#Levels 35–99: Teak trees; Ironman Guide/Woodcutting#Forestry"
+    },
+    {
+      "id": "woodcutting-sulliuscep",
+      "skill": "woodcutting",
+      "name": "Sulliusceps (Fossil Island)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 65,
+      "rates": [
+        {
+          "level": 65,
+          "xpPerHour": 82700
+        },
+        {
+          "level": 71,
+          "xpPerHour": 86300
+        },
+        {
+          "level": 80,
+          "xpPerHour": 91600
+        },
+        {
+          "level": 90,
+          "xpPerHour": 97400
+        },
+        {
+          "level": 99,
+          "xpPerHour": 101900
+        }
+      ],
+      "xpPerAction": 127,
+      "actionLabel": "yield",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Bone Voyage"],
+        "other": "Bescherming tegen tar monsters en gif (antipoison); 9 mushrooms om de mud pit te vullen"
+      },
+      "main": {
+        "gpPerXp": -1.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Wat voedsel en antipoison (Hitpoints cape + regen bracelet beperkt dit); mushrooms voor de mud pit."
+      },
+      "yields": "Sulliuscep caps, numulite en unidentified fossils (Varrock Museum, Prayer via de mycelium pool)",
+      "feeds": ["prayer"],
+      "notes": "Snelle methode zonder tick manipulation vanaf 65 (de ironmangids noemt 100–110k XP/u). Je loopt de vaste volgorde van zes plekken in de Tar Swamp af. Van 65 naar 99 levert ca. 2,4m Prayer XP aan fossielen op, plus caps en numulite.",
+      "source": "Pay-to-play Woodcutting training#Levels 65–99: Sulliuscep; Ironman Guide/Woodcutting#Levels 65–99: Sulliusceps"
+    },
+    {
+      "id": "woodcutting-blisterwood",
+      "skill": "woodcutting",
+      "name": "Blisterwood tree (Darkmeyer)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 62,
+      "rates": [
+        {
+          "level": 62,
+          "xpPerHour": 69000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 86000
+        }
+      ],
+      "xpPerAction": 76,
+      "actionLabel": "log",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Sins of the Father"],
+        "other": "Sins of the Father gedeeltelijk voltooid (toegang tot Darkmeyer)"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "Blisterwood logs",
+      "feeds": ["firemaking"],
+      "notes": "Zeer AFK: de boom raakt nooit uitgeput en je hoort een geluid als je stopt (1/10 kans). Tot ca. 69k XP/u vóór 90 en ca. 86k met crystal felling axe en forester's rations. De logs geven goede Firemaking-XP; met een infernal axe train je passief Firemaking mee.",
+      "source": "Pay-to-play Woodcutting training#Levels 62–90: Blisterwood tree"
+    },
+    {
+      "id": "woodcutting-bloodwood",
+      "skill": "woodcutting",
+      "name": "Bloodwood trees (Vampyrium)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 77,
+      "rates": [
+        {
+          "level": 77,
+          "xpPerHour": 170000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "quests": ["The Blood Moon Rises"],
+        "other": "Lege buckets (gratis bij de Aranei bucket dealer); dragon of crystal felling axe; 73 Agility voor de shortcut bij de Apsul Hunting Ground"
+      },
+      "main": {
+        "gpPerXp": -20.0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; buckets zijn gratis bij de Aranei bucket dealer."
+      },
+      "yields": "Buckets of bloodwood sap (90–100 per uur) voor seeking arrows",
+      "feeds": ["fletching", "ranged"],
+      "notes": "Snelste methode zonder tick manipulation (wiki: 130–210k XP/u met dragon felling axe, meer met crystal), maar zeer klikintensief: meerdere bomen tegelijk laten bloeden. De engorged bloodwood tree is een rustig alternatief (ca. 70k XP/u, ca. 20 buckets/u). GP/XP afgeleid uit de wiki-winst per uur sap omgezet in seeking arrows, exclusief verwerkingstijd.",
+      "source": "Pay-to-play Woodcutting training#Levels 77-99: Bloodwood trees; Ironman Guide/Woodcutting#Levels 77-99: Bloodwood trees; Bloodwood tree"
+    },
+    {
+      "id": "woodcutting-ironwood",
+      "skill": "woodcutting",
+      "name": "Ironwood trees (Sunbleak Island)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 80,
+      "rates": [
+        {
+          "level": 80,
+          "xpPerHour": 80000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 95000
+        }
+      ],
+      "xpPerAction": 175,
+      "actionLabel": "log",
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 72
+          }
+        ],
+        "other": "Bank chest op het eiland vereist 70 Construction (optioneel)"
+      },
+      "main": {
+        "gpPerXp": -0.4
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "Ironwood logs (ironwood planks voor Sailing, Firemaking)",
+      "feeds": ["construction", "firemaking", "sailing"],
+      "notes": "Sailing-methode (sinds november 2025): ca. 80–100k XP/u met dragon axe, meer dan 110k met crystal felling axe en forester's rations. Forestry-events spawnen er vaak (bark voor sawmill vouchers), maar meedoen verlaagt de XP naar 70–90k. Met 80 Farming kun je ironwood ook op Fossil Island planten.",
+      "source": "Pay-to-play Woodcutting training#Levels 80-99: Ironwood trees; Ironman Guide/Woodcutting#Levels 80-99: Ironwood trees"
+    },
+    {
+      "id": "woodcutting-redwood",
+      "skill": "woodcutting",
+      "name": "Redwood trees (Woodcutting Guild)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 90,
+      "rates": [
+        {
+          "level": 90,
+          "xpPerHour": 57500
+        },
+        {
+          "level": 99,
+          "xpPerHour": 65000
+        }
+      ],
+      "xpPerAction": 380,
+      "actionLabel": "log",
+      "intensity": 1,
+      "requirements": {
+        "other": "Woodcutting Guild (60 Woodcutting, onzichtbare +7 boost); vanaf 88 met dragon axe-special en Lightbearer"
+      },
+      "main": {
+        "gpPerXp": -1.7
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "Redwood logs (Fletching, Firemaking)",
+      "feeds": ["fletching", "firemaking"],
+      "notes": "De beste passieve methode: lange AFK-periodes en een bank chest dichtbij. Droppen geeft iets meer XP dan banken (GP/XP geldt bij banken); met crystal axe ca. 70–75k XP/u. 1.5-tick redwoods in de Farming Guild halen tot ca. 180k XP/u.",
+      "source": "Pay-to-play Woodcutting training#Levels 88/89/90–99: Redwood trees; Ironman Guide/Woodcutting#Levels 90–99: Redwood trees"
+    },
+    {
+      "id": "woodcutting-rosewood",
+      "skill": "woodcutting",
+      "name": "Rosewood trees (Drumstick Isle)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 92,
+      "rates": [
+        {
+          "level": 92,
+          "xpPerHour": 87500
+        }
+      ],
+      "xpPerAction": 212.5,
+      "actionLabel": "log",
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 79
+          }
+        ]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "Rosewood logs (rosewood planks voor Sailing, Firemaking)",
+      "feeds": ["construction", "firemaking", "sailing"],
+      "notes": "Zeer rustige Sailing-methode: een boom staat ca. 4,5 minuut. Er is geen bank op het eiland, dus droppen (85–90k XP/u) of banken via een greater teleport focus op je boot. Met 92 Farming kun je rosewood ook op Fossil Island planten (iets lagere XP).",
+      "source": "Pay-to-play Woodcutting training#Levels 92–99: Rosewood trees"
+    },
+    {
+      "id": "woodcutting-wintertodt",
+      "skill": "woodcutting",
+      "name": "Wintertodt",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 220
+        },
+        {
+          "level": 50,
+          "xpPerHour": 11000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 13000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 15000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 17000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 19000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 21000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "firemaking",
+            "level": 50
+          }
+        ]
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; axe, knife, hammer en tinderbox liggen in de crates bij de ingang."
+      },
+      "yields": "Supply crates (o.a. logs, ores, herbs, seeds, gems)",
+      "feeds": ["farming", "herblore"],
+      "alsoXp": {
+        "firemaking": 190000
+      },
+      "notes": "Primair een Firemaking-methode: Woodcutting-XP is 0,3× je Woodcutting-level per bruma root en dus laag. De ironmangids raadt aan Woodcutting hier tot ca. 60 mee te nemen, zodat je daarna een rune axe in de Woodcutting Guild kunt kopen. Het punt op level 1 is afgeleid uit die formule.",
+      "source": "Ironman Guide/Woodcutting#Levels 50–60: Wintertodt; Wintertodt/Strategies#Group experience (no fletching); Wintertodt#Reward experience"
+    }
+  ]
+}

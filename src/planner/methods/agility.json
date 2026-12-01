@@ -1,0 +1,594 @@
+{
+  "skill": "agility",
+  "summaryIronman": "De Ironman Guide raadt aan de trage eerste levels over te slaan met quest-XP (Recruitment Drive, The Tourist Trap tweemaal op Agility, The Grand Tree en Death on the Isle brengen je naar circa level 36) en daarna Rooftop Agility Courses te lopen voor marks of grace: de graceful outfit en amylase crystals voor stamina potions. Van 40 tot 60 is de Brimhaven Agility Arena het snelst (circa 50–60k XP/u, met amylase packs via Brimhaven vouchers); de Colossal Wyrm Agility Course (50+, na Children of the Sun) is een rustig alternatief dat via blessed bone shards ook Prayer-XP geeft. Vanaf 72 is de Hallowed Sepulchre (Sins of the Father) de snelste methode; loot daar altijd de Grand Hallowed Coffin vanwege de ring of endurance, en verzamel desgewenst vampyre dust, planks met steel nails en cosmic runes om ook de andere kisten te openen. De Prifddinas Agility Course (75+, Song of the Elves) is het rustigere alternatief en levert crystal shards op. Agility vraagt vrijwel geen inventaris, dus combineer het met High Alchemy of dart-fletching; Barbarian Fishing levert daarnaast passief Agility-XP op.",
+  "summaryMain": "Voor een normaal account sla je de eerste levels grotendeels over met quests (tot circa 33) en train je daarna in de Brimhaven Agility Arena (20–47), de Wilderness Agility Course (47/52–62, ook zeer winstgevend) en vanaf 62 in de Hallowed Sepulchre, die rond 87+ circa 95–105k XP/u geeft en met de Grand Hallowed Coffin winstgevend wordt. Rooftop Agility Courses en de Prifddinas Agility Course zijn langzamere maar rustigere alternatieven met marks of grace of crystal shards. De Agility Pyramid (30+) en de Wilderness Agility Course zijn de beste opties om tijdens het trainen geld te verdienen; de nieuwe Prison of Ræun (65+, na The Graveyard) geeft circa 70k XP/u en volgens de wiki de snelste marks of grace.",
+  "methods": [
+    {
+      "id": "agility-rooftop-courses",
+      "skill": "agility",
+      "name": "Rooftop Agility Courses",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 9500
+        },
+        {
+          "level": 20,
+          "xpPerHour": 11500
+        },
+        {
+          "level": 30,
+          "xpPerHour": 12500
+        },
+        {
+          "level": 40,
+          "xpPerHour": 15500
+        },
+        {
+          "level": 50,
+          "xpPerHour": 31500
+        },
+        {
+          "level": 60,
+          "xpPerHour": 47000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 49000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 51500
+        },
+        {
+          "level": 90,
+          "xpPerHour": 68000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Canifis (40) vereist Priest in Peril; de snelle Seers'-teleport vereist de Hard Kandarin Diary"
+      },
+      "main": {
+        "gpPerXp": -1.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen benodigdheden; hooguit wat food op lage levels."
+      },
+      "yields": "marks of grace (graceful outfit, amylase crystals)",
+      "feeds": ["herblore"],
+      "notes": "Loop steeds de hoogste course: Draynor (1), Al Kharid (20), Varrock (30), Canifis (40), Falador (50), Seers' (60), Pollnivneach (70), Rellekka (80), Ardougne (90). Marks spawnen 5x minder vaak zodra je 20 levels boven de eis zit (behalve Canifis); Hard/Elite diaries verhogen XP en marks. Je kunt tussen obstakels door alchen of darts fletchen zonder XP te verliezen.",
+      "source": "Agility training#Levels 1–99: Rooftop Agility Courses; Ironman Guide/Agility#Levels 1–20/99: Rooftop Agility Courses"
+    },
+    {
+      "id": "agility-brimhaven-agility-arena",
+      "skill": "agility",
+      "name": "Brimhaven Agility Arena (pillars taggen)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 50000
+        }
+      ],
+      "xpPerAction": 345,
+      "actionLabel": "agility arena ticket",
+      "intensity": 2,
+      "requirements": {
+        "other": "200 coins entree; Karamja gloves 2 of hoger geven 10% extra XP"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Alleen 200 coins entree en wat food voor mislukte obstakels."
+      },
+      "yields": "agility arena tickets (extra XP), Brimhaven vouchers (amylase packs, circa 8 marks of grace per uur)",
+      "feeds": ["herblore"],
+      "notes": "Tag elke minuut de gemarkeerde pillar en spring in de tussentijd over de floor spikes; vanaf 40 kun je alle obstakels passeren (circa 45–60k XP/u). Wissel tickets in bij Pirate Jackie the Fruit; de Ironman Guide raadt de arena vooral aan van 40 tot 60.",
+      "source": "Agility training#Levels 20–47: Brimhaven Agility Arena; Ironman Guide/Agility#Levels 40-60: Brimhaven Agility Arena"
+    },
+    {
+      "id": "agility-brimhaven-floor-spikes",
+      "skill": "agility",
+      "name": "Brimhaven floor spikes (AFK)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 30000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 36000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "200 coins entree"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "200 coins entree en wat food."
+      },
+      "notes": "Spring steeds heen en weer over de floor spikes bij de ingang van de arena; met de juiste camerahoek (of de Detached Camera-plugin) is dat één klik per sprong. Zeer weinig aandacht nodig, circa 36k XP/u zodra je weinig faalt.",
+      "source": "Agility training#Levels 40/50+: Brimhaven Agility Arena"
+    },
+    {
+      "id": "agility-agility-pyramid",
+      "skill": "agility",
+      "name": "Agility Pyramid",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 25000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 44000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Ligt in de woestijn tussen Sophanem en Nardah (waterskins of desert clothing)"
+      },
+      "main": {
+        "gpPerXp": -5.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Waterskins en wat food; verder niets."
+      },
+      "yields": "pyramid tops (10.000 coins per stuk bij Simon Templeton)",
+      "notes": "Elke voltooiing levert een pyramid top van 10k coins op: circa 130k gp/u op 30–50 en 260k gp/u op 70+. Een betrouwbare vroege bron van coins voor ironmen; op lage levels faal je nog vaak.",
+      "source": "Agility training#Levels 30+: Agility Pyramid; Ironman Guide/Agility#Levels 30+: Agility Pyramid"
+    },
+    {
+      "id": "agility-ape-atoll-course",
+      "skill": "agility",
+      "name": "Ape Atoll Agility Course",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 48,
+      "rates": [
+        {
+          "level": 48,
+          "xpPerHour": 32500
+        },
+        {
+          "level": 60,
+          "xpPerHour": 47500
+        },
+        {
+          "level": 75,
+          "xpPerHour": 55000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Monkey Madness I"],
+        "other": "Ninja monkey greegree of Kruk greegree dragen; boosten om eerder te beginnen kan niet"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Alleen food tegen mislukte obstakels."
+      },
+      "notes": "Alternatief voor de Wilderness Agility Course voor wie Monkey Madness I heeft gedaan. Vanaf 75 faal je niet meer (tot circa 55k XP/u), maar de course geeft weinig marks of grace (5–6 per uur).",
+      "source": "Agility training#Levels 48–52/60: Ape Atoll Agility Course"
+    },
+    {
+      "id": "agility-colossal-wyrm-course",
+      "skill": "agility",
+      "name": "Colossal Wyrm Agility Course",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 50,
+      "rates": [
+        {
+          "level": 50,
+          "xpPerHour": 31000
+        },
+        {
+          "level": 62,
+          "xpPerHour": 42000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Children of the Sun"],
+        "other": "Basic course vanaf 50, advanced course vanaf 62 Agility"
+      },
+      "main": {
+        "gpPerXp": -1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen; de obstakels kunnen niet mislukken."
+      },
+      "yields": "blessed bone shards (Prayer), termites (amylase packs, calcified acorns, colossal wyrm teleport scrolls)",
+      "feeds": ["prayer", "herblore"],
+      "alsoXp": {
+        "prayer": 1850
+      },
+      "notes": "Rustige course in Varlamore met lange obstakels; sinds augustus 2026 duren de rondes langer bij gelijke XP/u, dus nog minder klikken. Blessed bone shards leveren bij de libation bowl circa 1.700–2.000 Prayer-XP/u op en een amylase pack is bij Grace 8 marks of grace waard.",
+      "source": "Agility training#Levels 50/62: Colossal Wyrm Agility Course; Ironman Guide/Agility#Levels 50-75: Colossal Wyrm Agility Course"
+    },
+    {
+      "id": "agility-wilderness-course",
+      "skill": "agility",
+      "name": "Wilderness Agility Course",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 52,
+      "rates": [
+        {
+          "level": 52,
+          "xpPerHour": 55000
+        }
+      ],
+      "xpPerAction": 571.4,
+      "actionLabel": "lap",
+      "intensity": 2,
+      "requirements": {
+        "other": "Diep in de Wilderness (PK-risico); 49 Agility voor de pipe, met een summer pie te boosten vanaf 47; 150.000 coins voor toegang tot de dispenser-beloningen (optioneel)"
+      },
+      "main": {
+        "gpPerXp": -25
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Summer pies of ander food en een knife voor webs; neem weinig risico mee. Voor hardcore ironmen riskant."
+      },
+      "yields": "alchables, noted blighted items, medium clue scrolls, wilderness agility tickets",
+      "feeds": ["magic"],
+      "notes": "Snelste methode van 47/52 tot 62 (50–60k XP/u inclusief tickets) en zeer winstgevend door de dispenser-loot (tot circa 2M gp/u bij een lange lap-streak). Vluchten voor of sterven door PK'ers verbreekt de streak en verlaagt de XP.",
+      "source": "Agility training#Levels 47–62: Wilderness Agility Course; Ironman Guide/Agility#Levels 52+: Wilderness Agility Course; Money making guide/Wilderness Agility Course"
+    },
+    {
+      "id": "agility-hallowed-sepulchre",
+      "skill": "agility",
+      "name": "Hallowed Sepulchre",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 52,
+      "rates": [
+        {
+          "level": 52,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 62,
+          "xpPerHour": 50000
+        },
+        {
+          "level": 72,
+          "xpPerHour": 68000
+        },
+        {
+          "level": 77,
+          "xpPerHour": 78000
+        },
+        {
+          "level": 87,
+          "xpPerHour": 94000
+        }
+      ],
+      "xpPerAction": 11700,
+      "actionLabel": "volledige run (vloer 1–5)",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Sins of the Father"],
+        "other": "Vloeren op 52/62/72/77/87 Agility (boostbaar); kisten openen vanaf 66 Thieving, de Grand Hallowed Coffin met 84 Thieving of 92 Agility"
+      },
+      "main": {
+        "gpPerXp": -10
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Stamina potions (Herblore met amylase crystals); voor extra kisten vampyre dust (Feral Vampyres), planks met steel nails en cosmic runes (rune shops)."
+      },
+      "consumes": "stamina potions",
+      "yields": "hallowed marks, kist-loot, kans op een ring of endurance uit de Grand Hallowed Coffin, wat Thieving-XP",
+      "needsFrom": ["herblore"],
+      "notes": "Snelste Agility vanaf 62 (normaal account) of 72 (Ironman Guide); vraagt timing en concentratie, en met 200 hallowed marks koop je een private instance. Winstgevend vanaf 87 met de Grand Hallowed Coffin (circa 1,4M gp/u); de rates gaan uit van weinig looten op de lagere vloeren.",
+      "source": "Agility training#Levels 62–99: Hallowed Sepulchre; Ironman Guide/Agility#Levels 72–99: Hallowed Sepulchre"
+    },
+    {
+      "id": "agility-werewolf-course",
+      "skill": "agility",
+      "name": "Werewolf Agility Course",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 60,
+      "rates": [
+        {
+          "level": 60,
+          "xpPerHour": 52500
+        },
+        {
+          "level": 80,
+          "xpPerHour": 67500
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Creature of Fenkenstrain"],
+        "other": "Ring of Charos dragen; met summer pies te boosten vanaf 55"
+      },
+      "main": {
+        "gpPerXp": -0.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 1,
+        "supplies": "Wat food; verder niets."
+      },
+      "yields": "marks of grace (10–15 per uur)",
+      "feeds": ["herblore"],
+      "notes": "Combineert goede XP met marks of grace, maar vraagt goede timing. Vanaf 72 faal je veel minder op de Death Slide; stap op 80 of 90 eventueel over naar Rellekka of Ardougne voor meer marks.",
+      "source": "Agility training#Levels 60–80/90: Werewolf Agility Course"
+    },
+    {
+      "id": "agility-prison-of-raeun-high",
+      "skill": "agility",
+      "name": "Prison of Ræun (high intensity)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 65,
+      "rates": [
+        {
+          "level": 65,
+          "xpPerHour": 70000
+        }
+      ],
+      "xpPerAction": 2340.5,
+      "actionLabel": "lap",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 65
+          },
+          {
+            "skill": "woodcutting",
+            "level": 56
+          },
+          {
+            "skill": "fletching",
+            "level": 54
+          }
+        ],
+        "quests": ["The Graveyard"],
+        "other": "Beloningskist aan het eind: 65 Thieving en een lockpick (optioneel)"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen; alleen een lockpick voor de beloningskist."
+      },
+      "yields": "sunken treasure (1 mark of grace per stuk bij Volf Olafson), coins, Fremennik graceful ornament kit, sail fabric",
+      "feeds": ["herblore"],
+      "alsoXp": {
+        "thieving": 4500
+      },
+      "notes": "Nieuwe course (25 november 2026) op The Graveyard: met snelle handmatige sprongen circa 70k XP/u in rondes van ongeveer 2 minuten, plus 150 Thieving-XP per geopende kist. Volgens de questpagina de snelste bron van marks of grace; reis het snelst via Teleport to Boat naar een boot met greater teleport focus.",
+      "source": "Prison of Ræun#High intensity route; Prison of Ræun#Experience rates; The Graveyard"
+    },
+    {
+      "id": "agility-prison-of-raeun-low",
+      "skill": "agility",
+      "name": "Prison of Ræun (low intensity)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 65,
+      "rates": [
+        {
+          "level": 65,
+          "xpPerHour": 47000
+        }
+      ],
+      "xpPerAction": 2960,
+      "actionLabel": "lap",
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "sailing",
+            "level": 65
+          },
+          {
+            "skill": "woodcutting",
+            "level": 56
+          },
+          {
+            "skill": "fletching",
+            "level": 54
+          }
+        ],
+        "quests": ["The Graveyard"],
+        "other": "Beloningskist aan het eind: 65 Thieving en een lockpick (optioneel)"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen; alleen een lockpick voor de beloningskist."
+      },
+      "yields": "sunken treasure (marks of grace), coins, Fremennik graceful ornament kit, sail fabric",
+      "feeds": ["herblore"],
+      "alsoXp": {
+        "thieving": 2400
+      },
+      "notes": "De low-intensity route voltooit grote delen automatisch: circa 7–8 klikken per ronde van ongeveer 3:45 minuten, goed voor circa 47k XP/u. Een van de meest AFK-vriendelijke Agility-opties, met dezelfde kist-beloningen als de actieve route.",
+      "source": "Prison of Ræun#Low intensity route; Prison of Ræun#Experience rates"
+    },
+    {
+      "id": "agility-prifddinas-course",
+      "skill": "agility",
+      "name": "Prifddinas Agility Course",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 75,
+      "rates": [
+        {
+          "level": 75,
+          "xpPerHour": 59000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 65000
+        }
+      ],
+      "xpPerAction": 1340,
+      "actionLabel": "lap (gemiddeld, incl. portals)",
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Song of the Elves"]
+      },
+      "main": {
+        "gpPerXp": -10
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen."
+      },
+      "yields": "crystal shards (circa 45–48 per uur) via de portal-shortcuts",
+      "feeds": ["herblore"],
+      "notes": "Minder klikintensief alternatief voor de Hallowed Sepulchre vanaf 75, met crystal shards in plaats van marks of grace. Te combineren met Lunar-spells zoals Plank Make of Spin Flax.",
+      "source": "Agility training#Levels 75–99: Prifddinas Agility Course; Ironman Guide/Agility#Levels 75–99: Prifddinas Agility Course"
+    },
+    {
+      "id": "agility-barbarian-fishing",
+      "skill": "agility",
+      "name": "Barbarian Fishing (passief)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 15,
+      "rates": [
+        {
+          "level": 15,
+          "xpPerHour": 2300
+        },
+        {
+          "level": 30,
+          "xpPerHour": 3400
+        },
+        {
+          "level": 45,
+          "xpPerHour": 4400
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "fishing",
+            "level": 48
+          },
+          {
+            "skill": "strength",
+            "level": 15
+          }
+        ],
+        "other": "Barbarian Training (Barbarian Fishing-deel, miniquest) en een barbarian rod; 30/45 Agility en Strength voor leaping salmon/sturgeon"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Feathers of fishing bait (of fish offcuts bij cut-eat)."
+      },
+      "consumes": "feathers of fishing bait",
+      "alsoXp": {
+        "fishing": 37000,
+        "strength": 3400
+      },
+      "notes": "Agility-XP die je meekrijgt tijdens Barbarian Fishing: ongeveer 9.000 Agility-XP per 100.000 Fishing-XP. De waarden zijn de AFK-rates bij Fishing 48/58/70; 3-tick fishing verdubbelt ze ongeveer. Train Fishing zo vóór Agility om de trage lage levels over te slaan.",
+      "source": "Ironman Guide/Agility#Passive training: Barbarian Fishing; Agility training#Levels 15–74: Barbarian Fishing; Pay-to-play Fishing training#Levels 58–71/99: Barbarian Fishing"
+    },
+    {
+      "id": "agility-rockslide-vampyrium",
+      "skill": "agility",
+      "name": "Rockslide-shortcut in Vampyrium (passief)",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 78,
+      "rates": [
+        {
+          "level": 78,
+          "xpPerHour": 110000
+        }
+      ],
+      "xpPerAction": 550,
+      "actionLabel": "shortcut",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["The Blood Moon Rises"],
+        "other": "Drakan's medallion voor de teleport naar Vampyrium"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 0,
+        "supplies": "Geen; alleen Drakan's medallion."
+      },
+      "notes": "De shortcut geeft 550 XP en kan ongeveer elke 7,5 minuut; teleporteren en de shortcut nemen kost 17–20 seconden (effectief 100–120k XP/u over de bestede tijd). Tijdens andere activiteiten met teleports levert dit netto 3.500–4.000 Agility-XP per speeluur op; het werkt niet samen met andere Agility-training.",
+      "source": "Agility training#Levels 78+: Rockslide + Other Activities"
+    }
+  ]
+}

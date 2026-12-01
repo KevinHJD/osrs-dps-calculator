@@ -1,0 +1,556 @@
+{
+  "skill": "cooking",
+  "summaryIronman": "Volgens de Ironman Guide trainen ironmen Cooking meestal samen met Fishing, zodat de vis meteen food wordt. Quests (Cook's Assistant, Gertrude's Cat en de RFD-subquests Mountain Dwarf en Goblin generals) brengen je naar level 18; daarna raadt de guide sardines uit vis-shops (1–15), zelf gevangen trout en salmon (15–28), sweetcorn plukken en koken in Kastori (28–65) of cakes uit een oak larder in je huis (40–65) aan. Vanaf 65 komen karambwans (Tai Bwo Wannai Trio; vooral als food), servery pineapple pizzas in de Mess (geen supplies nodig) en vanaf 68 jugs of wine als snelste optie, met grapes uit de Culinaromancer's Chest, de Vinery in Hosidius of van Zulrah en Vorkath. Gebruik ranges (Lumbridge, Hosidius Kitchen na de easy Kourend & Kebos Diary) en cooking gauntlets (Family Crest) om minder te verbranden; Tempoross, Barbarian Fishing en sacred eels geven passief extra Cooking XP.",
+  "summaryMain": "Voor een normaal account is 1-tick karambwans koken (Tai Bwo Wannai Trio, vanaf 30) het snelst met ongeveer 460k–950k XP/h, en vanaf 68 zijn jugs of wine (ongeveer 480k XP/h, erg goedkoop) de populaire keuze; level 1–30 haal je met 1-tick poison karambwans of goedkope vis. Wie AFK wil koken, kookt karambwans of vis (lobsters, monkfish, sharks, anglerfish) in de Hosidius Kitchen, wat bij hogere vissen zelfs winst oplevert. Bake Pie (Lunar Diplomacy) is een rustige, duurdere optie die ook Magic XP geeft.",
+  "methods": [
+    {
+      "id": "cooking-low-level-fish",
+      "skill": "cooking",
+      "name": "Vis koken (sardines t/m salmon)",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 1,
+      "maxLevel": 30,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 25000
+        },
+        {
+          "level": 15,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 25,
+          "xpPerHour": 65000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 1
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Raw sardines kopen bij vis-shops (Gerrant's Fishy Business in Port Sarim, Lovecraft's Tackle in Witchaven, Ishmael in de Ruins of Unkah); daarna zelf gevangen trout en salmon (Nemus Retreat, Shilo Village of Barbarian Village met de eeuwige vuurplaats)."
+      },
+      "consumes": "rauwe vis (sardine 40 XP, herring 50, mackerel 60, trout 70, pike 80, salmon 90)",
+      "yields": "food voor combat en quests",
+      "feeds": ["hitpoints", "slayer"],
+      "needsFrom": ["fishing"],
+      "notes": "Goedkope en rustige start; reken op veel verbrande vis op lage levels (koop ongeveer 2,5 keer zoveel rauwe vis als je nodig hebt). Rates zijn afgeleid: ongeveer 1.300 vis per uur op een range bij een bank, met lage slagingskans op lage levels.",
+      "source": "Pay-to-play Cooking training#Levels 1–30: Cooking fish; Ironman Guide/Cooking#Levels 1–15: Sardines"
+    },
+    {
+      "id": "cooking-poison-karambwan",
+      "skill": "cooking",
+      "name": "Poison karambwans koken (1-tick)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 1,
+      "maxLevel": 30,
+      "rates": [
+        {
+          "level": 1,
+          "xpPerHour": 80000
+        }
+      ],
+      "xpPerAction": 80,
+      "actionLabel": "poison karambwan",
+      "intensity": 3,
+      "requirements": {
+        "other": "Geen quest nodig (zonder Tai Bwo Wannai Trio worden karambwans altijd poison karambwans)"
+      },
+      "main": {
+        "gpPerXp": 7.4
+      },
+      "ironman": {
+        "viable": false,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Rauwe karambwans vangen vereist 65 Fishing en Tai Bwo Wannai Trio, dus niet realistisch op deze levels."
+      },
+      "consumes": "raw karambwan (koop er ongeveer 500)",
+      "notes": "Snelste route naar 30 voor een normaal account: 168 geslaagde poison karambwans, in minder dan tien minuten met tick manipulation (spatiebalk/1 ingedrukt). XP/h is afgeleid uit die 'minder dan tien minuten'; zonder tick manipulation is gewone vis goedkoper met vergelijkbare rates.",
+      "source": "Pay-to-play Cooking training#Levels 1–30: Poison karambwan"
+    },
+    {
+      "id": "cooking-karambwan-1-tick",
+      "skill": "cooking",
+      "name": "Karambwans koken (1-tick)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 464000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 534000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 605000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 672000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 742000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 813000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 883000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 950000
+        }
+      ],
+      "xpPerAction": 190,
+      "actionLabel": "karambwan",
+      "intensity": 3,
+      "requirements": {
+        "quests": ["Tai Bwo Wannai Trio"]
+      },
+      "main": {
+        "gpPerXp": -0.54
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Raw karambwans vangen vanaf 65 Fishing (karambwan vessel met raw karambwanji) of kopen bij Tiadeche's Karambwan Stall na Tai Bwo Wannai Trio; in bulk veel te traag om 1-tick te trainen."
+      },
+      "consumes": "raw karambwan",
+      "yields": "karambwans (combo-food, 18 HP)",
+      "feeds": ["hitpoints", "slayer"],
+      "needsFrom": ["fishing"],
+      "notes": "Snelste Cooking XP in het spel: met tick manipulation ongeveer 5.000 karambwans per uur op de vuurplaats in Rogues' Den, Myths' Guild of Mor Ul Rek. Vraagt veel klikprecisie; licht winstgevend voor een normaal account.",
+      "source": "Pay-to-play Cooking training#Levels 30–99: Cooked karambwan"
+    },
+    {
+      "id": "cooking-karambwan-afk",
+      "skill": "cooking",
+      "name": "Karambwans koken (AFK)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 141000
+        },
+        {
+          "level": 40,
+          "xpPerHour": 160000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 180000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 198000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 218000
+        },
+        {
+          "level": 80,
+          "xpPerHour": 251000
+        },
+        {
+          "level": 90,
+          "xpPerHour": 263000
+        },
+        {
+          "level": 99,
+          "xpPerHour": 273000
+        }
+      ],
+      "xpPerAction": 190,
+      "actionLabel": "karambwan",
+      "intensity": 1,
+      "requirements": {
+        "quests": ["Tai Bwo Wannai Trio"]
+      },
+      "main": {
+        "gpPerXp": -0.6
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Raw karambwans zelf vangen vanaf 65 Fishing (karambwan vessel en raw karambwanji, na Tai Bwo Wannai Trio) of kopen bij Tiadeche's Karambwan Stall; koken op een vuur of range en bankieren."
+      },
+      "consumes": "raw karambwan",
+      "yields": "karambwans (combo-food, 18 HP)",
+      "feeds": ["hitpoints", "slayer"],
+      "needsFrom": ["fishing"],
+      "notes": "Rustige, licht winstgevende methode: de wiki rekent met ongeveer 1.385 karambwans per uur in de Hosidius Kitchen tot 96 en daarna Rogues' Den. Voor ironmen vooral nuttig om een voorraad combo-food te maken.",
+      "source": "Pay-to-play Cooking training#Levels 30–99: Cooked karambwan; Ironman Guide/Cooking#Level 65+: Karambwans"
+    },
+    {
+      "id": "cooking-fish",
+      "skill": "cooking",
+      "name": "Vis koken (tuna t/m anglerfish)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 30,
+      "rates": [
+        {
+          "level": 30,
+          "xpPerHour": 92500
+        },
+        {
+          "level": 40,
+          "xpPerHour": 142500
+        },
+        {
+          "level": 68,
+          "xpPerHour": 182500
+        },
+        {
+          "level": 80,
+          "xpPerHour": 280000
+        },
+        {
+          "level": 84,
+          "xpPerHour": 317500
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "other": "Cooking gauntlets (Family Crest) en de Hosidius Kitchen (easy Kourend & Kebos Diary) aanbevolen voor minder verbranden"
+      },
+      "main": {
+        "gpPerXp": -0.5
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Zelf gevangen vis (Fishing): tuna, lobster, swordfish, monkfish, shark, anglerfish; aanvullend uit Tempoross-loot en Kingdom of Miscellania (tuna en swordfish)."
+      },
+      "consumes": "rauwe vis",
+      "yields": "food voor Slayer, bossing en raids",
+      "feeds": ["hitpoints", "slayer"],
+      "needsFrom": ["fishing"],
+      "notes": "Rustig en voor een normaal account ongeveer kostendekkend tot winstgevend (lobster kost licht, monkfish/shark/anglerfish leveren winst op). Rates zijn het midden van de wiki-ranges bij ongeveer 1.365 vis per uur: tuna 30–40, lobster 40–68, swordfish/monkfish 68–80, shark 80–84, anglerfish 84–99.",
+      "source": "Pay-to-play Cooking training#Levels 30–99: Cooking fish; Ironman Guide/Cooking"
+    },
+    {
+      "id": "cooking-jugs-of-wine",
+      "skill": "cooking",
+      "name": "Jugs of wine maken",
+      "kind": "skilling",
+      "members": false,
+      "minLevel": 35,
+      "rates": [
+        {
+          "level": 35,
+          "xpPerHour": 290000
+        },
+        {
+          "level": 50,
+          "xpPerHour": 380000
+        },
+        {
+          "level": 68,
+          "xpPerHour": 480000
+        }
+      ],
+      "xpPerAction": 200,
+      "actionLabel": "jug of wine",
+      "intensity": 2,
+      "requirements": {},
+      "main": {
+        "gpPerXp": 0.36
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 2,
+        "supplies": "Grapes uit de Culinaromancer's Chest (Recipe for Disaster), van Zulrah of Vorkath, of zelf kweken in de Vinery in Hosidius met grape seeds van Tithe Farm; jugs uit de chest (empty jug packs) vullen met Humidify of bij een sink."
+      },
+      "consumes": "grapes en jugs of water",
+      "yields": "jugs of wine (goedkope food en te zegenen voor de libation bowl)",
+      "feeds": ["prayer", "hitpoints"],
+      "needsFrom": ["farming"],
+      "notes": "Snelle en goedkope methode: de wiki noemt 470–490k XP/h vanaf 68. Onder 68 mislukt een deel (ongeveer 60% succes op 35) als jug of bad wine, dus maak dan alleen genoeg voor het volgende level; de rates op 35 en 50 zijn daaruit afgeleid.",
+      "source": "Pay-to-play Cooking training#Levels 35/68–99: Jug of wine; Jug of wine#Success chance; Ironman Guide/Cooking#Level 68+: Jugs of wine"
+    },
+    {
+      "id": "cooking-bake-pie",
+      "skill": "cooking",
+      "name": "Bake Pie (Lunar spell)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 10,
+      "rates": [
+        {
+          "level": 10,
+          "xpPerHour": 147000
+        },
+        {
+          "level": 20,
+          "xpPerHour": 207000
+        },
+        {
+          "level": 30,
+          "xpPerHour": 245000
+        },
+        {
+          "level": 47,
+          "xpPerHour": 309000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 377000
+        },
+        {
+          "level": 70,
+          "xpPerHour": 396000
+        },
+        {
+          "level": 85,
+          "xpPerHour": 452000
+        },
+        {
+          "level": 95,
+          "xpPerHour": 490000
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "magic",
+            "level": 65
+          }
+        ],
+        "quests": ["Lunar Diplomacy"]
+      },
+      "main": {
+        "gpPerXp": 5.6
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": false,
+        "supplyEffort": 3,
+        "supplies": "Ongebakken pies zelf samenstellen uit meerdere ingrediënten (bijv. redberries, meat, apples, fish); astral runes nodig voor de spell."
+      },
+      "consumes": "uncooked pies en runes (astral; fire/water via een steam battlestaff)",
+      "yields": "pies (o.a. botanical pies om Herblore te boosten)",
+      "needsFrom": ["farming", "magic"],
+      "alsoXp": {
+        "magic": 113100
+      },
+      "notes": "Rustig en verbrandt nooit; de wiki rekent met 1.885 pies per uur, wat ook ongeveer 113k Magic XP per uur oplevert. Duur door de lage aanvoer van ongebakken pies; de beste pie hangt af van je level (redberry 10, meat 20, apple 30, fish 47, mushroom 60, admiral 70, wild 85, summer 95).",
+      "source": "Pay-to-play Cooking training#Levels 10–99: Bake Pie"
+    },
+    {
+      "id": "cooking-kastori-sweetcorn",
+      "skill": "cooking",
+      "name": "Sweetcorn plukken en koken (Kastori)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 28,
+      "rates": [
+        {
+          "level": 28,
+          "xpPerHour": 40000
+        },
+        {
+          "level": 54,
+          "xpPerHour": 70000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "quests": ["Children of the Sun"]
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Sweetcorn plukken van de sweetcorn-planten in Kastori (Varlamore) en koken in een van de twee ovens ernaast; de Tool Leprechaun kan rauwe sweetcorn noteren. Ook te kweken in allotments tijdens herb runs."
+      },
+      "consumes": "sweetcorn (gratis te plukken)",
+      "yields": "cooked sweetcorn",
+      "notes": "Door de Ironman Guide aanbevolen voor 28–65, zonder kosten. De wiki noemt tot 70k XP/h op 54; de rate op 28 is afgeleid (meer verbranden op lage levels).",
+      "source": "Ironman Guide/Cooking#Levels 28–65: Sweetcorn"
+    },
+    {
+      "id": "cooking-cakes-larder",
+      "skill": "cooking",
+      "name": "Cakes bakken met een oak larder (POH)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 40,
+      "rates": [
+        {
+          "level": 40,
+          "xpPerHour": 50000
+        },
+        {
+          "level": 60,
+          "xpPerHour": 70000
+        }
+      ],
+      "xpPerAction": 180,
+      "actionLabel": "cake",
+      "intensity": 3,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "construction",
+            "level": 33
+          }
+        ],
+        "other": "Oak larder in de kitchen van je player-owned house (33 Construction, boostbaar) en een range in huis of bij de house portal"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "De oak larder levert onbeperkt ingrediënten (eggs, milk, flour, cake tins); een bottomless milk bucket scheelt klikken."
+      },
+      "consumes": "ingrediënten uit de oak larder",
+      "yields": "cakes (food)",
+      "needsFrom": ["construction"],
+      "notes": "Zeer klikintensief (ongeveer 500 cakes per uur), maar zonder supplies; de Ironman Guide noemt 50k XP/h op 40 en 70k op 60. Cakes verbranden niet meer vanaf 74.",
+      "source": "Ironman Guide/Cooking#Levels 40–65: Cakes"
+    },
+    {
+      "id": "cooking-the-mess",
+      "skill": "cooking",
+      "name": "The Mess (servery food)",
+      "kind": "minigame",
+      "members": true,
+      "minLevel": 20,
+      "rates": [
+        {
+          "level": 20,
+          "xpPerHour": 45000
+        },
+        {
+          "level": 25,
+          "xpPerHour": 55000
+        },
+        {
+          "level": 65,
+          "xpPerHour": 130000
+        }
+      ],
+      "intensity": 3,
+      "requirements": {
+        "other": "Mess Hall ten zuiden van Kingstown in Great Kourend; servery stew vanaf 25, servery pineapple pizza vanaf 65"
+      },
+      "main": {
+        "gpPerXp": 0
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 0,
+        "supplies": "Geen: alle ingrediënten liggen in de Mess Hall."
+      },
+      "consumes": "niets (ingrediënten gratis in de minigame)",
+      "notes": "Volgens de wiki bijzonder nuttig voor (ultimate) ironmen omdat er geen materialen nodig zijn. Meat pies 48–55k, stews 40–69k en pineapple pizzas 80–90k zonder en 165–180k met tick manipulation (Ironman Guide: 150–200k); ik heb middenwaarden genomen. Hop van wereld na elke ronde voor hogere appreciation.",
+      "source": "Mess#Strategies; Ironman Guide/Cooking#Level 65+: Servery pineapple pizzas"
+    },
+    {
+      "id": "cooking-frankies-fish",
+      "skill": "cooking",
+      "name": "Vis kopen en koken (Frankie's Fishing Emporium)",
+      "kind": "skilling",
+      "members": true,
+      "minLevel": 43,
+      "rates": [
+        {
+          "level": 43,
+          "xpPerHour": 100000
+        }
+      ],
+      "intensity": 2,
+      "requirements": {
+        "other": "Frankie's Fishing Emporium in Port Piscarilius (Great Kourend); bass vanaf 43, swordfish vanaf 45"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Raw bass en raw swordfish kopen met coins bij Frankie; de gekookte vis kun je deels terugverkopen aan de general store ernaast."
+      },
+      "consumes": "coins voor raw bass en raw swordfish",
+      "yields": "bass en swordfish (food)",
+      "feeds": ["hitpoints", "slayer"],
+      "notes": "Door de Ironman Guide genoemd als alternatief zonder te vissen: ongeveer 100k XP/h als je kookt op de range ten westen van de shop. Bankieren van de gekookte vis verlaagt de rate flink.",
+      "source": "Ironman Guide/Cooking#Frankie's Fishing Emporium"
+    },
+    {
+      "id": "cooking-sacred-eels",
+      "skill": "cooking",
+      "name": "Sacred eels vissen en ontleden",
+      "kind": "passief",
+      "members": true,
+      "minLevel": 72,
+      "rates": [
+        {
+          "level": 72,
+          "xpPerHour": 23800
+        }
+      ],
+      "intensity": 1,
+      "requirements": {
+        "skills": [
+          {
+            "skill": "fishing",
+            "level": 87
+          }
+        ],
+        "other": "Zul-Andra (Regicide gestart tot Tyras Camp); fishing rod, fishing bait en een knife"
+      },
+      "main": {
+        "gpPerXp": null
+      },
+      "ironman": {
+        "viable": true,
+        "recommended": true,
+        "supplyEffort": 1,
+        "supplies": "Alleen fishing bait (shops); de eels vang je zelf in Zul-Andra."
+      },
+      "consumes": "fishing bait",
+      "yields": "Zulrah's scales (anti-venom, toxic blowpipe, trident of the swamp)",
+      "feeds": ["herblore", "ranged"],
+      "needsFrom": ["fishing"],
+      "alsoXp": {
+        "fishing": 21300
+      },
+      "notes": "Rustige Fishing-methode waarbij het ontleden Cooking XP geeft (109–127 XP per eel) en Zulrah's scales oplevert; de wiki noemt ongeveer 23.800 Cooking en 21.300 Fishing XP/h op 90/90.",
+      "source": "Sacred eel; Ironman Guide/Cooking#Sacred Eels"
+    }
+  ]
+}
