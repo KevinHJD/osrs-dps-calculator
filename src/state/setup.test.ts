@@ -4,7 +4,9 @@ import { readGameData } from '../../tests/helpers/gameData';
 import {
   createDefaultSetup,
   findItemByName,
+  monsterChoice,
   resolveEncounter,
+  resolveMonster,
   resolvePlayer,
   type Setup,
 } from './setup';
@@ -72,6 +74,58 @@ describe('Chambers of Xeric', () => {
     expect(hp(2, mining70)).toBe(2 * (151 + 70));
     // Zonder levels rekent de app met 99.
     expect(hp(2, { ...mining70, levelMode: 'none' })).toBe(500);
+  });
+});
+
+describe('monsters die meer dan eens met dezelfde naam en versie in de data staan', () => {
+  const METZLI = 'Metzli, Teokan of Ranul';
+  const OUTLAW = "Outlaw (Mudfoot's Big Adventure)";
+  const base = createDefaultSetup(data);
+  const withMonster = (monster: Setup['monster']): Setup => ({ ...base, monster });
+
+  it('kiest met het id de juiste: Metzli met magic of met ranged', () => {
+    expect(
+      resolveMonster(withMonster({ name: METZLI, version: '', id: 14318 }), data),
+    ).toMatchObject({ id: 14318, style: ['Magic'] });
+    expect(
+      resolveMonster(withMonster({ name: METZLI, version: '', id: 14313 }), data),
+    ).toMatchObject({ id: 14313, style: ['Ranged'] });
+  });
+
+  it('zonder id (oudere links) of met een id dat niet past: de eerste met deze versie', () => {
+    expect(resolveMonster(withMonster({ name: METZLI, version: '' }), data).id).toBe(14318);
+    expect(resolveMonster(withMonster({ name: METZLI, version: '', id: 999_999 }), data).id).toBe(
+      14318,
+    );
+    // 16842 is de warrior van "Before confrontation", niet van "During confrontation".
+    const during = withMonster({ name: OUTLAW, version: 'During confrontation', id: 16842 });
+    expect(resolveMonster(during, data).id).toBe(16837);
+    // Een onbekende versie: de eerste versie.
+    const unknown = withMonster({ name: OUTLAW, version: 'Na afloop', id: 16842 });
+    expect(resolveMonster(unknown, data).id).toBe(16835);
+  });
+
+  it('de rekenkern rekent met het gekozen monster', () => {
+    const ranger = withMonster({ name: OUTLAW, version: 'Before confrontation', id: 16835 });
+    const warrior = withMonster({ name: OUTLAW, version: 'Before confrontation', id: 16842 });
+    expect(resolveMonster(warrior, data)).toMatchObject({ level: 8, skills: { hp: 15 } });
+    expect(scaledMaxHp(resolveEncounter(ranger, data))).toBe(9);
+    expect(scaledMaxHp(resolveEncounter(warrior, data))).toBe(15);
+    const accuracy = (setup: Setup) =>
+      calculate(resolvePlayer(setup, data), resolveEncounter(setup, data)).accuracy;
+    // De warrior heeft meer ranged defence (10 tegen 8).
+    expect(accuracy(warrior)).toBeLessThan(accuracy(ranger));
+  });
+
+  it('elk monster dat je kiest, komt met naam, versie en id terug uit de instelling', () => {
+    const lost = data.monsters.filter(
+      (monster) => resolveMonster(withMonster(monsterChoice(monster)), data) !== monster,
+    );
+    // Alleen de tweede Jhallan niet: die heeft hetzelfde id, dezelfde naam en dezelfde versie als
+    // de eerste, en de rekenkern rekent dan ook met de eerste.
+    expect(lost.map((monster) => `${monster.name}, HP ${monster.skills.hp}`)).toEqual([
+      'Jhallan, HP 1',
+    ]);
   });
 });
 
@@ -248,6 +302,21 @@ describe('kapotte instellingen uit een link of localStorage', async () => {
       spellName: 'Fire Surge',
     };
     expect(sanitizeSetup(setup)).toEqual(setup);
+  });
+
+  it('bewaart het id van het monster als dat een geldig id is', () => {
+    const base = createDefaultSetup(data);
+    const metzli = { name: 'Metzli, Teokan of Ranul', version: '' };
+    const withId = (id: unknown) => sanitizeSetup({ ...base, monster: { ...metzli, id } })?.monster;
+    expect(withId(14313)).toStrictEqual({ ...metzli, id: 14313 });
+    expect(withId(0)).toStrictEqual({ ...metzli, id: 0 });
+    for (const id of [-1, 1.5, '14313', null, Number.NaN, Infinity, 2 ** 53, true, {}]) {
+      expect(withId(id)).toStrictEqual(metzli);
+    }
+    // Oudere links en opgeslagen instellingen hebben geen id; daar komt er ook geen bij.
+    expect(sanitizeSetup({ ...base, monster: metzli })?.monster).toStrictEqual(metzli);
+    const stored = { ...base, monster: { ...metzli, id: 14313 } };
+    expect(migrateSetup({ setup: stored }).setup?.monster).toStrictEqual(stored.monster);
   });
 
   it('controleert een opgeslagen instelling van elke versie', () => {

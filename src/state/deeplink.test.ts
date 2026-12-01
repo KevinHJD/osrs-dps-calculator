@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { readGameData } from '../../tests/helpers/gameData';
 import { calculate } from '../engine';
 import { decodeSetup, encodeSetup, setupLink } from './deeplink';
-import { createDefaultSetup, resolveEncounter, resolvePlayer } from './setup';
+import {
+  createDefaultSetup,
+  resolveEncounter,
+  resolveMonster,
+  resolvePlayer,
+  type Setup,
+} from './setup';
 
 const data = readGameData();
 
@@ -56,6 +62,23 @@ describe('deeplinks', () => {
     expect(
       calculate(resolvePlayer(setup!, data), resolveEncounter(setup!, data)).dps,
     ).toBeGreaterThan(0);
+  });
+
+  it('neemt het id van het monster mee: de ranged Metzli blijft de ranged Metzli', () => {
+    const setup: Setup = {
+      ...createDefaultSetup(data),
+      monster: { name: 'Metzli, Teokan of Ranul', version: '', id: 14313 },
+    };
+    const shared = decodeSetup(`#s=${encodeSetup(setup)}`);
+    expect(shared).toStrictEqual(setup);
+    expect(resolveMonster(shared!, data)).toMatchObject({ id: 14313, style: ['Ranged'] });
+  });
+
+  it('een oudere link zonder id opent de eerste met die versie', () => {
+    const monster = { name: 'Metzli, Teokan of Ranul', version: '' };
+    const setup = decodeSetup(link({ v: 3, setup: { ...createDefaultSetup(data), monster } }));
+    expect(setup?.monster).toStrictEqual(monster);
+    expect(resolveMonster(setup!, data)).toMatchObject({ id: 14318, style: ['Magic'] });
   });
 
   it('laat een onbekende potion of prayer uit een link weg', () => {

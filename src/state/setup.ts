@@ -34,7 +34,12 @@ export const CAST_STANCES: readonly Stance[] = ['Autocast', 'Defensive Autocast'
  * alleen namen, id's en getallen. De volledige objecten maken we met resolvePlayer/resolveEncounter.
  */
 export interface Setup {
-  monster: { name: string; version: string };
+  /**
+   * Het monster. Sommige monsters staan meer dan eens met dezelfde naam en versie in de data
+   * (Metzli met magic of ranged …); het id kiest dan welke. Oudere links en opgeslagen instellingen
+   * hebben geen id: dan telt de eerste met deze versie.
+   */
+  monster: { name: string; version: string; id?: number };
   partySize: number;
   toa: { raidLevel: number; pathLevel: number };
   coxChallengeMode: boolean;
@@ -187,9 +192,25 @@ export function resolvePlayer(setup: Setup, data: GameData): Player {
   return player;
 }
 
+/** Wat de instelling van een gekozen monster bewaart: naam, versie en id. */
+export const monsterChoice = (monster: Monster): Setup['monster'] => ({
+  name: monster.name,
+  version: monster.version,
+  id: monster.id,
+});
+
+/**
+ * Het monster van de instelling: het eerste met deze naam, versie en id. Zonder id (oudere links
+ * en opgeslagen instellingen) of met een id dat niet (meer) bij deze versie hoort, het eerste met
+ * deze versie, en anders de eerste versie.
+ */
 export function resolveMonster(setup: Setup, data: GameData): Monster {
-  const versions = data.monstersByName.get(setup.monster.name) ?? data.monsters;
-  const monster = versions.find((m) => m.version === setup.monster.version) ?? versions[0];
+  const { name, version, id } = setup.monster;
+  const versions = data.monstersByName.get(name) ?? data.monsters;
+  const monster =
+    (id === undefined ? undefined : versions.find((m) => m.id === id && m.version === version)) ??
+    versions.find((m) => m.version === version) ??
+    versions[0];
   if (!monster) throw new Error('Er zijn geen monsters geladen');
   return monster;
 }
@@ -239,8 +260,8 @@ const flag = (value: unknown, fallback: boolean): boolean =>
 const text = (value: unknown, fallback: string): string =>
   typeof value === 'string' ? value : fallback;
 
-const isItemId = (value: unknown): value is number =>
-  Number.isSafeInteger(value) && Number(value) >= 0;
+/** Een id van een item of monster: een geheel getal van 0 of meer. */
+const isId = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) >= 0;
 
 const pick = <T extends string>(options: readonly T[], value: unknown): T | null =>
   options.find((option) => option === value) ?? null;
@@ -287,7 +308,7 @@ export function sanitizePlayerSetup(raw: unknown): PlayerSetup | null {
   const equipment: Setup['equipment'] = {};
   for (const slot of EQUIPMENT_SLOTS) {
     const id = rawEquipment[slot];
-    if (isItemId(id)) equipment[slot] = id;
+    if (isId(id)) equipment[slot] = id;
   }
   const otherLevels = Object.fromEntries(
     Object.entries(isRecord(raw.otherLevels) ? raw.otherLevels : {}).flatMap(([skill, level]) =>
@@ -308,7 +329,7 @@ export function sanitizePlayerSetup(raw: unknown): PlayerSetup | null {
     stance: keyOf(STANCES, raw.stance) ?? 'Rapid',
     spellName: typeof raw.spellName === 'string' ? raw.spellName : null,
     equipment,
-    dartId: isItemId(raw.dartId) ? raw.dartId : null,
+    dartId: isId(raw.dartId) ? raw.dartId : null,
     buffs: {
       onSlayerTask: flag(buffs.onSlayerTask, DEFAULT_BUFFS.onSlayerTask),
       kandarinDiary: flag(buffs.kandarinDiary, DEFAULT_BUFFS.kandarinDiary),
@@ -330,15 +351,21 @@ export function sanitizePlayerSetup(raw: unknown): PlayerSetup | null {
 /**
  * Een opgeslagen instelling (localStorage of een link), gecontroleerd en aangevuld tot een geldige
  * instelling. null als er niets van te maken is: geen monster met een naam, of geen object voor
- * `skills` of `equipment`. Velden die ontbreken of niet kloppen, krijgen de standaardwaarde.
+ * `skills` of `equipment`. Velden die ontbreken of niet kloppen, krijgen de standaardwaarde; een
+ * ongeldig monster-id valt weg (dan telt de eerste met deze versie, zie resolveMonster).
  */
 export function sanitizeSetup(raw: unknown): Setup | null {
   if (!isRecord(raw) || !isRecord(raw.monster) || typeof raw.monster.name !== 'string') return null;
   const player = sanitizePlayerSetup(raw);
   if (!player) return null;
   const toa = isRecord(raw.toa) ? raw.toa : {};
+  const { id } = raw.monster;
   return {
-    monster: { name: raw.monster.name, version: text(raw.monster.version, '') },
+    monster: {
+      name: raw.monster.name,
+      version: text(raw.monster.version, ''),
+      ...(isId(id) ? { id } : {}),
+    },
     partySize: integer(raw.partySize, 1, 100, 1),
     toa: {
       raidLevel: integer(toa.raidLevel, 0, 600, 150),
