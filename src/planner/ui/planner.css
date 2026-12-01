@@ -248,7 +248,8 @@
   border-color: var(--red);
 }
 
-.card a {
+.card a,
+.card button.link {
   color: #7a2a0c;
 }
 
@@ -288,8 +289,8 @@
   border-bottom: 1px solid var(--parch2);
 }
 
-.mlist > li.off summary {
-  opacity: 0.6;
+.mlist > li.off summary b {
+  text-decoration: line-through;
 }
 
 .mlist .chk {
@@ -361,14 +362,209 @@
   margin-top: 8px;
 }
 
+/* Skill calculator en skill guide */
+.pskillgrid {
+  grid-template-areas: 'ctl calc' 'ctl guide' 'data data';
+}
+
+.pcalc {
+  grid-area: calc;
+  padding: 18px 22px;
+}
+
+.pguide {
+  grid-area: guide;
+  padding: 16px 18px;
+}
+
+.pguide h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.pcalc .seg {
+  margin: 4px 0 8px;
+}
+
+.pcalc .seg button {
+  color: var(--ink);
+  background: #f3e7c4;
+  border-color: var(--parch2);
+}
+
+.pcalc .seg button[aria-pressed='true'] {
+  color: var(--yellow);
+  background: #6b4a1c;
+  border-color: var(--edge);
+}
+
+.pcalc .chk {
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 32px;
+}
+
+.clist {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.clist > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  align-items: start;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.clist > li.off {
+  background: rgba(80, 55, 20, 0.08);
+}
+
+.cname b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cname small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.cvals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(5.2em, auto));
+  gap: 0 14px;
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cvals dt {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.cvals dd {
+  margin: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cvals small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.clist .more-info {
+  grid-column: 1 / -1;
+}
+
+.clist .more-info p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+.ulist {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.ulist > li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.ulist > li.done .ulevel {
+  color: #1f6b1c;
+}
+
+.ulist > li.next {
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.ulevel {
+  font:
+    700 18px/1.3 Inter,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--redd);
+}
+
+.ulist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.ulist ul li {
+  padding: 1px 0;
+}
+
+.ulist small {
+  color: var(--ink-muted);
+}
+
+.ukind {
+  display: inline-block;
+  min-width: 5.4em;
+  margin-right: 8px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #fff;
+  background: #6b4a1c;
+  border-radius: 3px;
+}
+
+.ukind.quest {
+  background: #2f5f8a;
+}
+
+.ukind.gids {
+  background: #8e1a12;
+}
+
 @media (max-width: 900px) {
   .pgrid {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'hero' 'ctl' 'route' 'methods' 'goal' 'data';
   }
+
+  .pskillgrid {
+    grid-template-areas: 'ctl' 'calc' 'guide' 'data';
+  }
 }
 
 @media (max-width: 600px) {
+  .clist > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cvals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: left;
+  }
+
   .pstep {
     grid-template-columns: minmax(0, 1fr) auto;
   }

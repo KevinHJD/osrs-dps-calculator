@@ -84,7 +84,7 @@ function Hiscores() {
   );
 }
 
-function SkillFieldset() {
+export function SkillFieldset() {
   const settings = usePlannerStore();
   const skill = settings.skill;
   const xp = currentXp(settings, skill);
@@ -102,12 +102,12 @@ function SkillFieldset() {
             key={id}
             type="button"
             aria-pressed={id === skill}
+            aria-label={`${skillName(id)}, level ${levelForXp(currentXp(settings, id))}`}
             title={skillName(id)}
             onClick={() => updatePlanner({ skill: id })}
           >
             <WikiImage file={skillIcon(id)} size={22} alt="" />
-            <span className="sr">{skillName(id)}</span>
-            <b>{levelForXp(currentXp(settings, id))}</b>
+            <b aria-hidden="true">{levelForXp(currentXp(settings, id))}</b>
           </button>
         ))}
       </div>
@@ -162,7 +162,7 @@ function SkillFieldset() {
   );
 }
 
-function AccountFieldset() {
+export function AccountFieldset() {
   const account = usePlannerStore((s) => s.account);
   const f2p = usePlannerStore((s) => s.f2p);
   return (

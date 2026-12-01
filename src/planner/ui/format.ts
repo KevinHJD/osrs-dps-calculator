@@ -83,3 +83,17 @@ export function requirementParts(method: TrainingMethod): string[] {
     ...(req.other ? [req.other] : []),
   ];
 }
+
+/** GP-bedrag kort: 1.234.567 → "1,2 M gp", −350.000 → "350k gp winst", null → "onbekend" */
+export function formatGp(gp: number | null): string {
+  if (gp === null) return 'onbekend';
+  const abs = Math.abs(gp);
+  const amount =
+    abs >= 1_000_000
+      ? `${formatNumber(abs / 1_000_000, 1)} M`
+      : abs >= 10_000
+        ? `${formatNumber(abs / 1000, 0)}k`
+        : formatInteger(abs);
+  if (gp === 0) return 'gratis';
+  return gp < 0 ? `${amount} gp winst` : `${amount} gp`;
+}

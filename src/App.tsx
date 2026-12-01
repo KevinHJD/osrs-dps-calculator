@@ -70,12 +70,20 @@ function Calculator() {
   return setup ? <CalculatorView setup={setup} /> : null;
 }
 
-/* De trainingsplanner staat los van de calculator en wordt pas geladen als je hem opent. */
+/*
+ * De skill calculator en de trainingsplanner staan los van de DPS-calculator en worden pas geladen
+ * als je hun tabblad opent.
+ */
+const SkillCalculatorPage = lazy(() => import('./planner/ui/SkillCalculatorPage'));
 const PlannerPage = lazy(() => import('./planner/ui/PlannerPage'));
 
-type View = 'calculator' | 'planner';
-const PLANNER_HASH = '#planner';
-const viewFromHash = (hash: string): View => (hash === PLANNER_HASH ? 'planner' : 'calculator');
+type View = 'calculator' | 'skills' | 'planner';
+const VIEW_HASHES: Record<Exclude<View, 'calculator'>, string> = {
+  skills: '#skill-calculator',
+  planner: '#planner',
+};
+const viewFromHash = (hash: string): View =>
+  hash === VIEW_HASHES.skills ? 'skills' : hash === VIEW_HASHES.planner ? 'planner' : 'calculator';
 
 function useView(): View {
   const [view, setView] = useState<View>(() =>
@@ -89,6 +97,24 @@ function useView(): View {
   return view;
 }
 
+const HEADINGS: Record<View, { title: string; intro: string }> = {
+  calculator: {
+    title: 'OSRS DPS-calculator',
+    intro:
+      'Kies een monster, je levels en je gear. Max hit, accuracy, DPS en kill-tijd rekenen live mee, met dezelfde rekenkern als de OSRS Wiki. De ranglijst laat zien welk wapen het snelst is.',
+  },
+  skills: {
+    title: 'OSRS skill calculator',
+    intro:
+      'Kies een skill en je doel. Per trainingsmethode zie je hoeveel acties, speeltijd en GP het kost, en de skill guide laat per level zien welke methodes en quests vrijkomen. Ook voor ironmen: waar haal je de supplies vandaan.',
+  },
+  planner: {
+    title: 'OSRS trainingsplanner',
+    intro:
+      'Kies een skill en je doel. De planner zet quests, lampen, achievement diaries en Tears of Guthix op een rij en vult de rest aan met de trainingsmethode die past bij jouw keuze: snelst, goedkoopst, slimst voor een ironman of het meest AFK.',
+  },
+};
+
 const loadingBand = (text: string) => (
   <main className="band">
     <div className="wrap">
@@ -99,40 +125,27 @@ const loadingBand = (text: string) => (
 
 export function App() {
   const view = useView();
-  const planner = view === 'planner';
+  const heading = HEADINGS[view];
   return (
     <>
       <header className="band top">
         <div className="wrap">
           <nav className="views" aria-label="Onderdelen">
-            <a href="#" aria-current={planner ? undefined : 'page'}>
+            <a href="#" aria-current={view === 'calculator' ? 'page' : undefined}>
               DPS-calculator
             </a>
-            <a href={PLANNER_HASH} aria-current={planner ? 'page' : undefined}>
+            <a href={VIEW_HASHES.skills} aria-current={view === 'skills' ? 'page' : undefined}>
+              Skill calculator
+            </a>
+            <a href={VIEW_HASHES.planner} aria-current={view === 'planner' ? 'page' : undefined}>
               Trainingsplanner
             </a>
           </nav>
-          <h1>{planner ? 'OSRS trainingsplanner' : 'OSRS DPS-calculator'}</h1>
-          {planner ? (
-            <p>
-              Kies een skill en je doel. De planner zet quests, lampen, achievement diaries en Tears
-              of Guthix op een rij en vult de rest aan met de trainingsmethode die past bij jouw
-              keuze: snelst, goedkoopst, slimst voor een ironman of het meest AFK.
-            </p>
-          ) : (
-            <p>
-              Kies een monster, je levels en je gear. Max hit, accuracy, DPS en kill-tijd rekenen
-              live mee, met dezelfde rekenkern als de OSRS Wiki. De ranglijst laat zien welk wapen
-              het snelst is.
-            </p>
-          )}
+          <h1>{heading.title}</h1>
+          <p>{heading.intro}</p>
         </div>
       </header>
-      {planner ? (
-        <Suspense fallback={loadingBand('Planner laden…')}>
-          <PlannerPage />
-        </Suspense>
-      ) : (
+      {view === 'calculator' ? (
         <GameDataProvider
           fallback={(state) =>
             loadingBand(
@@ -144,10 +157,14 @@ export function App() {
         >
           <Calculator />
         </GameDataProvider>
+      ) : (
+        <Suspense fallback={loadingBand('Laden…')}>
+          {view === 'skills' ? <SkillCalculatorPage /> : <PlannerPage />}
+        </Suspense>
       )}
       <footer className="band foot">
         <div className="wrap">
-          <DataFooter showData={!planner} />
+          <DataFooter showData={view === 'calculator'} />
         </div>
       </footer>
     </>
