@@ -80,6 +80,14 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
     ranking.status === 'error' || !ranking.rows || ranking.style !== rankStyle
       ? []
       : visibleRows(ranking.rows, player.skills, otherLevels, onlyWearable, bestPerWeapon);
+  // Sterkere wapens die "Alleen wat ik kan dragen" verbergt, zodat je ziet welk level je mist.
+  const strongest = rows[0]?.row.dps ?? 0;
+  const hiddenBetter =
+    onlyWearable && ranking.status !== 'error' && ranking.rows && ranking.style === rankStyle
+      ? visibleRows(ranking.rows, player.skills, otherLevels, false, true)
+          .filter(({ row, missing }) => missing.length > 0 && row.dps > strongest + 1e-9)
+          .slice(0, 3)
+      : [];
   const busy =
     ranking.status === 'busy' || (ranking.status === 'ready' && ranking.style !== rankStyle);
 
@@ -170,6 +178,22 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
         <p className="info">De ranglijst kon niet worden berekend: {ranking.message}</p>
       )}
       {busy && <p className="info busy">Bezig met rekenen…</p>}
+      {hiddenBetter.length > 0 && (
+        <div className="hiddenbetter" role="note">
+          <b>Sterker, maar daarvoor mis je nog levels:</b>
+          <ul>
+            {hiddenBetter.map(({ row, missing }) => (
+              <li key={row.weaponId}>
+                {data.itemsById.get(row.weaponId)?.name ?? 'Wapen'}: {formatDps(row.dps)} DPS,
+                vereist {missing.map((r) => `${r.level} ${skillLabel(r.skill)}`).join(', ')}
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="link" onClick={() => setOnlyWearable(false)}>
+            Toon ook wat ik nog niet kan dragen
+          </button>
+        </div>
+      )}
       <div className="colh" aria-hidden="true">
         <span>{rankStyle === 'ranged' ? 'Wapen en ammo' : 'Wapen en stijl'}</span>
         <span />

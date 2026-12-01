@@ -1,6 +1,6 @@
 import { calculate, weaponUsesAmmo } from './calculate';
 import { candidates, rankCombos, type RankingStyle } from './ranking';
-import { statKeys, withoutDominated } from './upgrades';
+import { bonusScore, statKeys, withoutDominated } from './upgrades';
 import type { Encounter, EquipmentPiece, EquipmentSlot, Player } from './types';
 
 /** Slots die de optimizer per stuk langsloopt (wapen en ammo komen uit de ranglijst). */
@@ -110,8 +110,13 @@ export function optimizeGear(
         if (item?.id === player.equipment[slot]?.id) continue;
         const trial = { ...player, equipment: { ...player.equipment, [slot]: item } };
         const trialDps = dpsOf(trial, encounter);
-        if (trialDps > dps + 1e-9) {
-          dps = trialDps;
+        // Bij gelijke DPS wint het item met de betere bonussen (zie bonusScore).
+        const tie =
+          keys !== null &&
+          Math.abs(trialDps - dps) <= 1e-9 &&
+          bonusScore(item, keys) > bonusScore(bestItem, keys);
+        if (trialDps > dps + 1e-9 || tie) {
+          dps = Math.max(dps, trialDps);
           bestItem = item;
         }
       }
