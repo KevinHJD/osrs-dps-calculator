@@ -1,4 +1,4 @@
-import { scaledMonster, toWikiMonster, toWikiPlayer } from './adapter';
+import { canonicalItemId, scaledMonster, toWikiMonster, toWikiPlayer } from './adapter';
 import type {
   CalcResult,
   CombatStyle,
@@ -18,7 +18,7 @@ import {
   TOMBS_OF_AMASCUT_MONSTER_IDS,
   TOMBS_OF_AMASCUT_PATH_MONSTER_IDS,
 } from './wiki/lib/constants';
-import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki/lib/Equipment';
+import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
 import PlayerVsNPCCalc from './wiki/lib/PlayerVsNPCCalc';
 import { FeatureStatus, getCombatStylesForCategory } from './wiki/shims/utils';
 import { monsterXpModifier, xpPerHour } from './xp';
@@ -177,4 +177,4 @@ export function equipmentTotals(player: Player, encounter: Encounter): Equipment
  */
 export const weaponUsesAmmo = (weapon: EquipmentPiece | null): boolean =>
   weapon !== null &&
-  ammoApplicability(getCanonicalItemId(weapon.id), undefined) !== AmmoApplicability.ALLOWED;
+  ammoApplicability(canonicalItemId(weapon.id), undefined) !== AmmoApplicability.ALLOWED;

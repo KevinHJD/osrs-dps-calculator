@@ -1,5 +1,5 @@
 import { calculate, combatStylesFor } from './calculate';
-import { registeredItem } from './adapter';
+import { canonicalItemId, registeredItem } from './adapter';
 import { combinedRequirements, type RequirementsTable } from './requirements';
 import type {
   CombatStyle,
@@ -9,7 +9,7 @@ import type {
   RankingRow,
   WeaponCategory,
 } from './types';
-import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki/lib/Equipment';
+import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
 
 export type RankingStyle = 'ranged' | 'melee' | 'magic';
 
@@ -65,7 +65,7 @@ export function candidates(
     if (options.ownedItemIds && !options.ownedItemIds.has(item.id)) continue;
     if (options.excludeItemIds?.has(item.id)) continue;
     if (!Number.isFinite(versionRank(item.version))) continue;
-    const key = getCanonicalItemId(item.id);
+    const key = canonicalItemId(item.id);
     const current = byCanonical.get(key);
     // Bij gelijke voorkeur wint het basisitem (niet een ornament- of andere variant).
     const tie = current !== undefined && versionRank(item.version) === versionRank(current.version);
@@ -108,7 +108,7 @@ function ammoChoices(
     return dart ? [dart] : [];
   }
   // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Rune crossbow (or)).
-  const weaponId = getCanonicalItemId(weapon.id);
+  const weaponId = canonicalItemId(weapon.id);
   if (ammoApplicability(weaponId, undefined) === AmmoApplicability.ALLOWED) return [null];
   const fits = (item: EquipmentPiece) =>
     ammoApplicability(weaponId, item.id) === AmmoApplicability.INCLUDED;

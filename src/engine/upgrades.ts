@@ -1,5 +1,5 @@
 import { calculate, weaponUsesAmmo } from './calculate';
-import { prayerInfo } from './adapter';
+import { canonicalItemId, prayerInfo, registeredItem } from './adapter';
 import { ENGINE_ITEM_NAMES } from './engineItems.generated';
 import { candidates } from './ranking';
 import type { Requirement } from './requirements';
@@ -13,13 +13,7 @@ import type {
   PrayerId,
   Skills,
 } from './types';
-import {
-  AmmoApplicability,
-  ammoApplicability,
-  getCanonicalItem,
-  getCanonicalItemId,
-} from './wiki/lib/Equipment';
-import type { EquipmentPiece as WikiEquipmentPiece } from './wiki/types/Player';
+import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
 
 /** Slots waarvoor het advies een ander item zoekt (wapens staan in de ranglijst). */
 const GEAR_SLOTS: readonly EquipmentSlot[] = [
@@ -105,10 +99,13 @@ function statKeys(type: CombatType | null): StatKeys | null {
   return null;
 }
 
-/** Kent de rekenkern dit item bij naam (een effect naast de bonussen)? */
-const hasEngineEffect = (item: EquipmentPiece): boolean =>
-  ENGINE_ITEMS.has(item.name) ||
-  ENGINE_ITEMS.has(getCanonicalItem(item as unknown as WikiEquipmentPiece).name);
+/** Kent de rekenkern dit item (of zijn basisitem) bij naam (een effect naast de bonussen)? */
+function hasEngineEffect(item: EquipmentPiece): boolean {
+  if (ENGINE_ITEMS.has(item.name)) return true;
+  // De rekenkern rekent met het basisitem (getCanonicalItem), bijv. een gekleurde Slayer helmet.
+  const base = canonicalItemId(item.id);
+  return base !== item.id && ENGINE_ITEMS.has(registeredItem(base)?.name ?? '');
+}
 
 /**
  * Zonder eigen effect telt een item alleen via twee bonussen mee: de aanvalsbonus van de stijl en
@@ -162,7 +159,7 @@ function slotUpgrades(
     } else {
       const inSlot = usable.filter((item) => item.slot === slot);
       // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Heavy ballista (or)).
-      const weaponId = weapon ? getCanonicalItemId(weapon.id) : undefined;
+      const weaponId = weapon ? canonicalItemId(weapon.id) : undefined;
       const pool =
         slot === 'ammo' && weaponUsesAmmo(weapon)
           ? inSlot.filter(
