@@ -106,17 +106,27 @@ describe('varianten van ranged wapens (ornament, kleur, Barrows)', () => {
 
   it('geeft varianten zonder eigen level-eisen de eisen van het basisitem', () => {
     const { requirements } = readGameData();
-    // Torag's hammers (0), Dragon claws (or), Black d'hide body (g), Bandos tassets (or)
+    // Torag's hammers (0), Dragon claws (or), Black d'hide body (g), Bandos tassets (or). Het
+    // sync-script schrijft die eis al zelf op (inheritRequirements); zonder eigen regel valt de app
+    // terug op het basisitem (canonicalItemId).
     for (const [variant, base] of [
       [4962, 4747],
       [26708, 13652],
       [12381, 2503],
       [26719, 11834],
     ] as const) {
-      expect(requirements[String(variant)], String(variant)).toBeUndefined();
       const expected = combinedRequirements([base], requirements);
       expect(expected.length).toBeGreaterThan(0);
-      expect(combinedRequirements([variant], requirements), String(variant)).toEqual(expected);
+      // Dezelfde eisen; de volgorde kan verschillen (de Skill Guide noemt Strength eerst).
+      const sorted = (list: { skill: string; level: number }[]) =>
+        [...list].sort((a, b) => a.skill.localeCompare(b.skill));
+      expect(sorted(combinedRequirements([variant], requirements)), String(variant)).toEqual(
+        sorted(expected),
+      );
+      const withoutOwn = Object.fromEntries(
+        Object.entries(requirements).filter(([id]) => id !== String(variant)),
+      );
+      expect(combinedRequirements([variant], withoutOwn), String(variant)).toEqual(expected);
     }
     // Ook in de ranglijst, bijvoorbeeld voor Dragon claws (or) uit je bank.
     const [claws] = rankCombos(player, encounter, equipment, {

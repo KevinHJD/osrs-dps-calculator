@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   capeRequirements,
+  deriveRequirements,
   MANUAL_REQUIREMENTS,
   RESTRICTED_ITEMS,
   restrictedLabelOf,
+  WIKI_REQUIREMENTS,
   withCapeRequirements,
   withManualRequirements,
 } from '../../scripts/sync-requirements';
@@ -35,6 +37,42 @@ describe('level-eisen uit de game-cache', () => {
     ]); // Masori body (f)
   });
 
+  it('vult eisen aan uit de Skill Guide als de params in de cache ze missen', () => {
+    expect(of(30073)).toEqual([
+      ['ranged', 70],
+      ['def', 40],
+    ]); // Hueycoatl hide coif
+    expect(of(29280)).toEqual([
+      ['ranged', 60],
+      ['def', 50],
+    ]); // Mixed hide top
+    expect(of(29286)).toEqual([
+      ['ranged', 60],
+      ['def', 50],
+    ]); // Mixed hide boots: "Mixed hide top, cape, and boots"
+    expect(of(29283)).toEqual([['ranged', 60]]); // Mixed hide legs
+    expect(of(10499)).toEqual([['ranged', 50]]); // Ava's accumulator
+    expect(of(1391)).toEqual([
+      ['magic', 30],
+      ['atk', 30],
+    ]); // Battlestaff
+  });
+
+  it('vult losse stukken van sets aan uit de nagekeken wiki-lijst', () => {
+    expect(of(4708)).toEqual([
+      ['magic', 70],
+      ['def', 70],
+    ]); // Ahrim's hood (de Skill Guide noemt alleen de robetop)
+    expect(of(4716)).toEqual([['def', 70]]); // Dharok's helm komt uit de Skill Guide
+    expect(of(4720)).toEqual([['def', 70]]); // Dharok's platebody
+  });
+
+  it('geeft een variant zonder eigen eis de eis van het basisitem', () => {
+    expect(of(26463)).toContainEqual(['prayer', 22]); // Void knight top (or)
+    expect(of(12414)).toEqual([['def', 60]]); // Dragon chainbody (g)
+    expect(of(4041)).toBeUndefined(); // Saradomin cloak (Castle Wars): een gratis teamcape
+  });
+
   it('neemt alle zeven eisen van void mee', () => {
     expect(of(11664)).toContainEqual(['prayer', 22]); // Void ranger helm
     expect(of(11664)).toHaveLength(7);
@@ -47,7 +85,8 @@ describe('level-eisen uit de game-cache', () => {
       ['atk', 30],
     ]); // Fire battlestaff: niet 62 Crafting (om te maken), wel de eis uit MANUAL_REQUIREMENTS
     expect(of(21084)).toBeUndefined(); // Jade ring (13 Crafting)
-    expect(of(31577)).toBeUndefined(); // Camphor blowpipe (empty) (58 Fletching)
+    // Camphor blowpipe (empty): niet 58 Fletching, maar de eis van de geladen versie (zelfde naam).
+    expect(of(31577)).toEqual([['ranged', 45]]);
     expect(of(31575)).toEqual([['ranged', 45]]); // Camphor blowpipe (geladen)
   });
 
@@ -80,6 +119,8 @@ describe('level-eisen uit de game-cache', () => {
 
   it('markeert items die alleen in een minigame werken', () => {
     expect(file.restricted['22230']).toBe('Barbarian Assault'); // Barbed arrow
+    expect(file.restricted['10551']).toBeUndefined(); // Fighter torso: beloning, overal te dragen
+    expect(file.restricted['10555']).toBeUndefined(); // Penance skirt
     expect(Object.values(file.restricted)).toContain('The Gauntlet');
     expect(file.restricted['20997']).toBeUndefined(); // Twisted bow
   });
@@ -106,6 +147,15 @@ describe('level-eisen uit de game-cache', () => {
   it('markeert Bounty Hunter-varianten (bh), die na korte tijd verslijten', () => {
     expect(file.restricted['27837']).toBe('Bounty Hunter'); // Morrigan's leather body (bh)
     expect(file.restricted['27238']).toBeUndefined(); // Masori body (f)
+  });
+
+  it('markeert (bh)-, echo- en bèta-items ook met dezelfde stats als een gewoon item', () => {
+    expect(file.restricted['27904']).toBe('Bounty Hunter'); // Vesta's longsword (bh)
+    expect(file.restricted['24617']).toBe('Bounty Hunter'); // Vesta's blighted longsword
+    expect(file.restricted['30445']).toBe('Leagues'); // Echo ahrim's hood
+    expect(file.restricted['4708']).toBeUndefined(); // Ahrim's hood
+    expect(file.restricted['25496']).toBe('Niet meer verkrijgbaar'); // Crystal body (beta)
+    expect(file.restricted['30302']).toBe('Niet meer verkrijgbaar'); // Torva full helm (unobtainable item)
   });
 
   it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {
@@ -217,11 +267,13 @@ describe('eisen die de cache mist, met de hand aangevuld (MANUAL_REQUIREMENTS)',
   });
 
   it('ornamentvarianten krijgen de eis van het basisitem', () => {
-    expect(of(21198)).toBeUndefined(); // Lava battlestaff (or): geen eigen regel …
+    // Lava battlestaff (or): niet in de lijst, wel de eis van de Lava battlestaff (overerfd).
+    expect(MANUAL_REQUIREMENTS[21198]).toBeUndefined();
+    expect(of(21198)).toEqual(of(3053));
     expect(combinedRequirements([21198], file.items)).toEqual([
       { skill: 'magic', level: 30 },
       { skill: 'atk', level: 30 },
-    ]); // … maar die van de Lava battlestaff
+    ]);
     expect(combinedRequirements([12796], file.items)).toEqual([
       { skill: 'magic', level: 40 },
       { skill: 'atk', level: 40 },
@@ -354,10 +406,16 @@ describe('eisen die de cache mist, met de hand aangevuld (MANUAL_REQUIREMENTS)',
     }
   });
 
-  it('geen eis voor de lege Camphor-, Ironwood- en Rosewood-blowpipe: die kun je niet dragen', () => {
-    for (const id of [31577, 31581, 31585]) {
-      expect(MANUAL_REQUIREMENTS[id]).toBeUndefined();
-      expect(of(id)).toBeUndefined();
+  it('de lege Camphor-, Ironwood- en Rosewood-blowpipe: de eis van de geladen versie', () => {
+    // Niet te dragen en niet in de lijst; net als een kapotte versie krijgen ze de eis van de versie
+    // met dezelfde naam (inheritRequirements), niet het Fletching-level uit de cache.
+    for (const [empty, charged] of [
+      [31577, 31575],
+      [31581, 31579],
+      [31585, 31583],
+    ]) {
+      expect(MANUAL_REQUIREMENTS[empty!]).toBeUndefined();
+      expect([empty, of(empty!)]).toEqual([empty, of(charged!)]);
     }
     expect(of(31579)).toEqual([['ranged', 55]]); // Ironwood blowpipe (geladen), uit de cache
   });
@@ -372,5 +430,67 @@ describe('eisen die de cache mist, met de hand aangevuld (MANUAL_REQUIREMENTS)',
     expect(withManualRequirements(1391, [])).toEqual(battlestaff);
     expect(withManualRequirements(1391, [['magic', 35]])).toEqual([['magic', 35]]);
     expect(withManualRequirements(4151, [])).toEqual([]); // Abyssal whip: niet in de lijst
+  });
+});
+
+describe('volgorde van de bronnen voor een eis (deriveRequirements)', () => {
+  type Items = Parameters<typeof deriveRequirements>[0];
+  const all = JSON.parse(
+    readFileSync(new URL('../../public/data/equipment.json', import.meta.url), 'utf8'),
+  ) as Items;
+  const pick = (...ids: number[]) => all.filter((item) => ids.includes(item.id));
+  const noCache = new Map<number, { internalName: string; params: Map<number, string> }>();
+
+  it('de nagekeken lijst gaat voor de Skill Guide, de gids voor WIKI_REQUIREMENTS', () => {
+    const guide = new Map<string, [string, number][]>([
+      ['Rune halberd', [['str', 20]]], // de gids noemt bij de halberds alleen Strength
+      [
+        'Hueycoatl hide coif',
+        [
+          ['ranged', 70],
+          ['def', 40],
+        ],
+      ],
+    ]);
+    const { items, sources } = deriveRequirements(pick(3202, 30073, 4708), noCache, guide);
+    expect(items['3202']).toEqual([
+      ['atk', 40],
+      ['str', 20],
+    ]); // Rune halberd: 40 Attack en 20 Strength (OSRS Wiki)
+    expect(sources.get(3202)).toBe('manual');
+    expect(items['30073']).toEqual(guide.get('Hueycoatl hide coif'));
+    expect(sources.get(30073)).toBe('guide');
+    expect(items['4708']).toEqual(WIKI_REQUIREMENTS["Ahrim's hood"]);
+    expect(sources.get(4708)).toBe('wiki');
+  });
+
+  it('een maak-level in de cache telt niet; dan de nagekeken lijst', () => {
+    const cache = new Map([
+      [
+        1393,
+        {
+          internalName: 'fire_battlestaff',
+          params: new Map([
+            [434, 'crafting'],
+            [436, '62'],
+          ]),
+        },
+      ],
+    ]);
+    const { items, sources } = deriveRequirements(pick(1393), cache, new Map());
+    expect(items['1393']).toEqual([
+      ['magic', 30],
+      ['atk', 30],
+    ]); // Fire battlestaff
+    expect(sources.get(1393)).toBe('manual');
+  });
+
+  it('versies en varianten krijgen de eis van dezelfde naam of het basisitem', () => {
+    const guide = new Map<string, [string, number][]>([['Saradomin cloak', [['prayer', 40]]]]);
+    const { items, sources } = deriveRequirements(pick(3053, 21198, 10446, 4041), noCache, guide);
+    expect(items['21198']).toEqual(items['3053']); // Lava battlestaff (or)
+    expect(sources.get(21198)).toBe('inherited');
+    expect(items['10446']).toEqual([['prayer', 40]]); // Saradomin cloak
+    expect(items['4041']).toBeUndefined(); // Saradomin cloak (Castle Wars): een gratis teamcape
   });
 });

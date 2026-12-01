@@ -86,15 +86,16 @@ onderaan de pagina.
 - Achter een proxy: `NODE_USE_ENV_PROXY=1 npm run sync-data`.
 
 `npm run sync-requirements` haalt de level-eisen van items uit de game-cache (de openbare export
-[Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps)) en schrijft ze naar
-`public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
+[Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps)): de params in `dump.obj`. Het schrijft
+ze naar `public/data/requirements.json`. Daarin staan ook de items die je alleen in een minigame of
 spelmodus kunt gebruiken (The Gauntlet, Barbarian Assault, LMS, Deadman, PvP Arena, Leagues, Bounty
 Hunter) of die niet meer te krijgen zijn, op basis van de cache en van categorieën op de OSRS Wiki;
 de ranglijst, de beste setup en het upgrade-advies laten die standaard weg. Items zonder eis in de
-cache vult het script aan uit een lijst die met de hand op de OSRS Wiki is nagekeken
-(`MANUAL_REQUIREMENTS`); skillcapes en max capes krijgen hun eis (99) uit de naam. De wiki heeft de
-eisen niet als gestructureerde data, dus nog niet elk item heeft zijn eis (zie Level-eisen in
-`docs/rekenregels.md`).
+params vult het script aan: eerst uit een lijst die met de hand op de OSRS Wiki is nagekeken
+(`MANUAL_REQUIREMENTS`), dan uit de Skill Guide van de game (`dump.dbrow`) en een korte lijst losse
+setstukken; skillcapes en max capes krijgen hun eis (99) uit de naam, en versies en varianten
+zonder eis die van dezelfde naam of het basisitem. Nog niet elk item heeft zijn eis (zie Level-eisen
+in `docs/rekenregels.md`).
 
 ## Skill calculator en trainingsplanner
 

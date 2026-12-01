@@ -1,51 +1,33 @@
 import { useMemo, useState } from 'react';
 import {
+  combinedRequirements,
   dartFitsBlowpipe,
   EQUIPMENT_SLOTS,
   equipmentTotals,
   isBlowpipe,
+  missingRequirements,
   type Encounter,
   type EquipmentPiece,
   type EquipmentSlot,
   type Player,
+  type Requirement,
 } from '../../engine';
 import { useGameData, type GameData } from '../../data/gameData';
 import { useOwnedItemIds } from '../../state/bank';
-import { findItemByName, updateSetup, type Setup } from '../../state/setup';
+import { useLoadoutStore } from '../../state/loadouts';
+import {
+  findItemByName,
+  knownOtherLevels,
+  updateSetup,
+  useSetup,
+  type Setup,
+} from '../../state/setup';
 import { WikiImage } from '../components/ItemIcon';
 import { InventoryPanel } from './InventoryPanel';
 import { OptimizerBox } from './OptimizerBox';
 import { formatBonus, formatNumber } from '../format';
 import { SLOT_LABELS, itemLabel, restrictedLabel, searchByName, skillLabel } from '../labels';
-
-const PRESETS: { label: string; items: Partial<Record<EquipmentSlot, string>> }[] = [
-  {
-    label: 'Mixed hide',
-    items: {
-      cape: 'Mixed hide cape',
-      body: 'Mixed hide top',
-      legs: 'Mixed hide legs',
-      feet: 'Mixed hide boots',
-    },
-  },
-  {
-    label: "Black d'hide",
-    items: {
-      body: "Black d'hide body",
-      legs: "Black d'hide chaps",
-      hands: "Black d'hide vambraces",
-    },
-  },
-  {
-    label: 'Void ranger',
-    items: {
-      head: 'Void ranger helm',
-      body: 'Void knight top',
-      legs: 'Void knight robe',
-      hands: 'Void knight gloves',
-    },
-  },
-];
+import { PRESET_GROUPS, type GearPreset } from '../presets';
 
 /** Zet een item in een slot, met de regels van de game (tweehandig wapen = geen schild). */
 function equip(
@@ -101,6 +83,14 @@ function ItemPicker({
     [data, slot, onlyOwned, owned],
   );
   const results = useMemo(() => searchByName(items, query, itemLabel).slice(0, 60), [items, query]);
+  // Hoeveel treffers buiten je bank vallen (bijv. een gewone Coif die je niet hebt).
+  const hidden = useMemo(() => {
+    if (!onlyOwned || !owned || !query) return 0;
+    const all = data.equipment.filter((item) => item.slot === slot);
+    return (
+      searchByName(all, query, itemLabel).length - searchByName(items, query, itemLabel).length
+    );
+  }, [data, slot, onlyOwned, owned, query, items]);
   const pick = (item: EquipmentPiece | null) => {
     updateSetup((s) => equip(s, slot, item, data));
     onClose();
@@ -147,6 +137,14 @@ function ItemPicker({
           if (e.key === 'Escape') onClose();
         }}
       />
+      {hidden > 0 && (
+        <p className="info">
+          {results.length === 0 ? 'Niets gevonden in je bank. ' : ''}
+          <button type="button" className="link" onClick={() => setOnlyOwned(false)}>
+            Toon ook {hidden} {hidden === 1 ? 'item' : 'items'} buiten je bank
+          </button>
+        </p>
+      )}
       <ul className="plist">
         {results.map((item) => (
           <li key={item.id}>
@@ -224,6 +222,122 @@ function EquipmentStats({ player, encounter }: { player: Player; encounter: Enco
   );
 }
 
+const requirementText = (requirements: readonly Requirement[]): string =>
+  requirements.map((r) => `${r.level} ${skillLabel(r.skill)}`).join(', ');
+
+/** Trekt de stukken van een standaard-set aan; andere slots blijven zoals ze zijn. */
+function wearPreset(setup: Setup, preset: GearPreset, data: GameData): Setup {
+  let next = setup;
+  for (const [slot, name] of Object.entries(preset.items)) {
+    next = equip(
+      next,
+      slot as EquipmentSlot,
+      findItemByName(data, name, slot as EquipmentSlot),
+      data,
+    );
+  }
+  return next;
+}
+
+/** Eerste vrije naam: Set A, Set B … */
+function nextSetName(taken: readonly string[]): string {
+  for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+    if (!taken.includes(`Set ${letter}`)) return `Set ${letter}`;
+  }
+  return `Set ${taken.length + 1}`;
+}
+
+/** Opent "Sets vergelijken" en springt ernaartoe. */
+function showComparison() {
+  const card = document.getElementById('sets-vergelijken');
+  if (!(card instanceof HTMLDetailsElement)) return;
+  card.open = true;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+}
+
+/** Keuzelijst met standaard-sets per vechtstijl, met de levels die je nog mist. */
+function PresetPicker({ player }: { player: Player }) {
+  const data = useGameData();
+  const setup = useSetup();
+  const { loadouts, save } = useLoadoutStore();
+  const [savedAs, setSavedAs] = useState<string | null>(null);
+  const groups = useMemo(
+    () =>
+      PRESET_GROUPS.map((group) => ({
+        label: group.label,
+        presets: group.presets.map((preset) => {
+          const ids = Object.entries(preset.items).map(
+            ([slot, name]) => findItemByName(data, name, slot as EquipmentSlot)?.id,
+          );
+          return { preset, requirements: combinedRequirements(ids, data.requirements) };
+        }),
+      })),
+    [data],
+  );
+  const otherLevels = knownOtherLevels(setup);
+  return (
+    <div className="pre sets">
+      <label>
+        Standaard-set aantrekken
+        <select
+          value=""
+          onChange={(e) => {
+            const [group = -1, index = -1] = e.target.value.split(':').map(Number);
+            const preset = PRESET_GROUPS[group]?.presets[index];
+            if (preset) updateSetup((s) => wearPreset(s, preset, data));
+          }}
+        >
+          <option value="">Kies een set…</option>
+          {groups.map((group, g) => (
+            <optgroup key={group.label} label={group.label}>
+              {group.presets.map(({ preset, requirements }, i) => {
+                const missing = missingRequirements(requirements, player.skills, otherLevels);
+                return (
+                  <option key={preset.label} value={`${g}:${i}`}>
+                    {preset.label}
+                    {missing.length > 0 ? ` — mist ${requirementText(missing)}` : ''}
+                  </option>
+                );
+              })}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        onClick={() =>
+          updateSetup((s) => ({
+            ...s,
+            equipment: Object.fromEntries(
+              Object.entries(s.equipment).filter(([slot]) => slot === 'weapon' || slot === 'ammo'),
+            ),
+          }))
+        }
+      >
+        Alles leeg
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          const name = nextSetName(loadouts.map((l) => l.name));
+          save(name, setup);
+          setSavedAs(name);
+          showComparison();
+        }}
+      >
+        Vergelijk met een andere set
+      </button>
+      {savedAs && (
+        <p className="info" role="status">
+          Deze set staat opzij als <b>{savedAs}</b>. Trek nu een andere set aan; bij "Sets
+          vergelijken" zie je het verschil.
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Uitrusting per slot, zoals het Worn Equipment-scherm, met zoeken en de totale bonussen. */
 export function GearPanel({ player, encounter }: { player: Player; encounter: Encounter }) {
   const data = useGameData();
@@ -292,45 +406,7 @@ export function GearPanel({ player, encounter }: { player: Player; encounter: En
         </label>
       )}
 
-      <div className="pre">
-        {PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() =>
-              updateSetup((s) => {
-                let next = s;
-                for (const [slot, name] of Object.entries(preset.items)) {
-                  next = equip(
-                    next,
-                    slot as EquipmentSlot,
-                    findItemByName(data, name, slot as EquipmentSlot),
-                    data,
-                  );
-                }
-                return next;
-              })
-            }
-          >
-            {preset.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() =>
-            updateSetup((s) => ({
-              ...s,
-              equipment: Object.fromEntries(
-                Object.entries(s.equipment).filter(
-                  ([slot]) => slot === 'weapon' || slot === 'ammo',
-                ),
-              ),
-            }))
-          }
-        >
-          Alles leeg
-        </button>
-      </div>
+      <PresetPicker player={player} />
 
       <OptimizerBox player={player} encounter={encounter} />
 

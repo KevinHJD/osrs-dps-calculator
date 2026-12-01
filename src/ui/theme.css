@@ -302,6 +302,13 @@ summary:focus-visible {
   font-size: 14px;
 }
 
+/* Standaard-sets: de keuzelijst over de hele breedte, de knoppen eronder. */
+.sets label,
+.sets .info {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
 .chk {
   display: flex;
   align-items: center;
@@ -1502,6 +1509,22 @@ button.act:disabled {
 
 .compare .acts button.link {
   color: #8f1d10;
+}
+
+/* Verschil met de huidige setup: groen is meer DPS, rood minder. */
+.compare td.up {
+  color: #185a16;
+  font-weight: 700;
+}
+
+.compare td.down {
+  color: #8f1d10;
+  font-weight: 700;
+}
+
+.compare tbody th small.diffs {
+  margin-top: 2px;
+  font-size: 12px;
 }
 
 /* Special attack in de uitkomstkaart */

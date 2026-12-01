@@ -125,6 +125,16 @@ gebruikt die levels gewoon. Geven de hiscores voor een skill geen XP, dan blijft
 zoals het was; een overig level is dan onbekend (de overige levels van een eerder opgezochte naam
 vervallen) en telt bij de level-eisen als gehaald.
 
+## Standaard-sets en sets vergelijken
+
+Bij Uitrusting kies je uit een lijst met bekende sets per vechtstijl (van rune en leather tot torva,
+masori en ancestral). Een set trekt alleen zijn eigen stukken aan; de andere slots blijven zoals ze
+zijn. Achter een set staat welke levels je nog mist (de hoogste eis per skill van alle stukken).
+
+"Vergelijk met een andere set" zet de huidige set opzij als Set A (B, C …) en opent "Sets
+vergelijken". Daar staat per set de max hit, accuracy, DPS en kill-tijd, het verschil in DPS met je
+huidige setup, en welke slots anders zijn.
+
 ## Mijn bank
 
 "Mijn bank" bewaart welke uitrusting je hebt (in de browser, localStorage). Importeren kan uit de
@@ -247,11 +257,13 @@ OSRS Wiki.
 (The Gauntlet, Barbarian Assault, LMS, PvP Arena …) en daarnaast via categorieën op de OSRS Wiki:
 alle Leagues, Deadman Mode (seizoensitems) en verdwenen content (bijv. de Wilderness champion
 amulet). Een League-item met dezelfde stats als een gewoon item (een ornament-variant zoals de
-Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Met "Ook items uit
-minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien. Van Barbarian Assault gelden
-alleen de items uit het spel zelf (de Barbed, Blunt, Bullet en Field arrow) als minigame-item; de
-beloningen van Commander Connad (Fighter torso, Penance skirt, de hats, Runner boots en Penance
-gloves) draag je overal en doen gewoon mee.
+Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Uitzonderingen op die
+regel: (bh)-items (alleen in PvP-gebieden te gebruiken, ook voor PvM), echo-items uit Leagues en
+(beta)- en "(unobtainable item)"-items tellen op hun naam nooit mee, ook niet met dezelfde stats als
+een gewoon item. Met "Ook items uit minigames, Leagues en Deadman" in de ranglijst kun je ze toch
+zien. Van Barbarian Assault gelden alleen de items uit het spel zelf (de Barbed, Blunt, Bullet en
+Field arrow) als minigame-item; de beloningen van Commander Connad (Fighter torso, Penance skirt,
+de hats, Runner boots en Penance gloves) draag je overal en doen gewoon mee.
 
 Ook Bounty Hunter-items herkent het script aan hun interne naam ("alleen in Bounty Hunter"): de
 (bh)-versies van de uitrusting van de Ancient Warriors (Vesta's longsword (bh), Zuriel's robe top
@@ -271,45 +283,62 @@ bijvoorbeeld 62 Crafting bij de Fire battlestaff en 58 Fletching bij de Camphor 
 Het script laat daarom Crafting, Fletching, Smithing, Herblore, Cooking en Construction weg
 (`MAKE_LEVEL_SKILLS`); die staan in de cache nooit als eis om te dragen. Eisen buiten combat die
 overblijven: Agility (crystal armour, Bow of Faerdhinen), Slayer (leaf-bladed wapens, Boots of
-Brimstone) en Firemaking (Bruma torch). Een variant zonder eigen eisen (Barrows 0–100, Dragon claws
-(or), Lava battlestaff (or), Black d'hide body (g) …) krijgt de eisen van het basisitem.
+Brimstone) en Firemaking (Bruma torch).
 
-Niet elke eis staat in de cache: bij veel, vooral oudere items ontbreekt hij. Geeft de cache een
-item geen eis, dan vult het script die aan uit een lijst die per item op de OSRS Wiki is nagekeken
-(`MANUAL_REQUIREMENTS`):
+Niet elke eis staat in de cache: bij veel, vooral oudere items ontbreekt hij, en ook bij nieuwere
+(bijv. de Hueycoatl hide coif: 70 Ranged en 40 Defence). Geeft de cache een item geen eis, dan vult
+het script die aan (`deriveRequirements`), in deze volgorde:
 
-- battlestaves, ook de elementaire en de combinatie-battlestaves (lava, mud, steam, smoke, dust,
-  mist): 30 Attack en 30 Magic;
-- mystic staves: 40 Attack en 40 Magic (de Mystic smoke staff heeft die eis al in de cache);
-- ongeladen, lege en inactieve versies die je wel kunt dragen, met de eis van de geladen versie:
-  Bryophyta's staff (uncharged), Scythe of Vitur (uncharged), Thammaron's sceptre en Accursed
-  sceptre (u) en (au), Viggora's en Ursine chainmace (u), de lege tomes en de inactieve crystal
-  helm, body en legs;
-- een selectie veelgebruikte items met hoge bonussen waarvoor de cache ook in de gewone versie geen
-  eis heeft: de ancient sceptres, Iban's staff, mystic gloves en boots, Crystal halberd en shield,
-  Dragon halberd en battleaxe, Sarachnis cudgel, de rune-wapens (longsword, warhammer, battleaxe,
-  halberd, mace, claws, dagger, spear), de vergiftigde versies van dragon dagger, dragon spear,
-  dragon hasta en abyssal dagger, de salamanders, de blessed d'hide bodies, granite body en boots,
-  de Slayer helmet en de steel- tot adamant full helm, en een paar Bounty Hunter-wapens (bh).
+1. Een lijst die per item op de OSRS Wiki is nagekeken (`MANUAL_REQUIREMENTS`):
+   - battlestaves, ook de elementaire en de combinatie-battlestaves (lava, mud, steam, smoke, dust,
+     mist): 30 Attack en 30 Magic;
+   - mystic staves: 40 Attack en 40 Magic (de Mystic smoke staff heeft die eis al in de cache);
+   - ongeladen, lege en inactieve versies die je wel kunt dragen, met de eis van de geladen versie:
+     Bryophyta's staff (uncharged), Scythe of Vitur (uncharged), Thammaron's sceptre en Accursed
+     sceptre (u) en (au), Viggora's en Ursine chainmace (u), de lege tomes en de inactieve crystal
+     helm, body en legs;
+   - een selectie veelgebruikte items met hoge bonussen waarvoor de cache ook in de gewone versie
+     geen eis heeft: de ancient sceptres, Iban's staff, mystic gloves en boots, Crystal halberd en
+     shield, Dragon halberd en battleaxe, Sarachnis cudgel, de rune-wapens (longsword, warhammer,
+     battleaxe, halberd, mace, claws, dagger, spear), de vergiftigde versies van dragon dagger,
+     dragon spear, dragon hasta en abyssal dagger, de salamanders, de blessed d'hide bodies, granite
+     body en boots, de Slayer helmet en de steel- tot adamant full helm, en een paar Bounty
+     Hunter-wapens (bh).
+2. De Skill Guide van de game (tabel `skill_features` in `dump.dbrow`): alleen de gidsen van
+   combat-skills, alleen eisen in combat-skills, Agility en Slayer, en niet het betoveren van bolts,
+   zegenen of maken. Zo'n regel geldt voor het item van het icoon en voor de stukken die de tekst
+   opsomt ("Mixed hide top, cape, and boots"). Een groepsregel zoals "Rune armour" geldt alleen voor
+   het icoon (de rune med helm). De gids werkt per naam en noemt bij een groep soms maar één skill:
+   bij de Rune en Dragon halberd alleen Strength, terwijl ze ook 40 en 60 Attack vragen. Daarom gaat
+   de nagekeken lijst voor; wijkt de gids daarvan af, dan meldt het script dat.
+3. Een korte lijst losse stukken van bekende sets die dan nog geen eis hebben
+   (`WIKI_REQUIREMENTS`: Ahrim's hood, Dharok's platebody, void, granite legs, lunar …), nagekeken
+   op de wiki. Een eis naar de hele set kopiëren kan niet: binnen een set verschillen de eisen soms
+   (de Guthix d'hide body vraagt 40 Defence, de chaps niet).
 
 Ook skillcapes en max capes hebben hun eis niet in de cache; het script leidt die af uit de naam
 (`capeRequirements`): een skillcape en de hood vragen 99 in die skill, een max cape en de max hood
 99 in alle skills. Zo stelt de beste setup geen Dizana's max cape voor aan wie 66 Ranged heeft.
 
-Geeft de cache na een sync zelf een eis, dan wint de cache. De lege Camphor-, Ironwood- en
-Rosewood-blowpipe krijgen geen eis: die kun je niet dragen. De Sanguinesti staff (uncharged) heeft
-ook geen eis: volgens de wiki kun je die niet dragen, al noemt dezelfde pagina wel de optie Wield.
+Tot slot krijgt een versie zonder eis (Locked, Broken, Empty …) de eis van een versie met dezelfde
+naam, en een variant zoals "Rune platebody (g)", "Lava battlestaff (or)" of "Void knight top (or)"
+die van het basisitem (`inheritRequirements`); niet bij Castle Wars-capes, want die zijn geen
+variant. Zo krijgen ook de lege Camphor-, Ironwood- en Rosewood-blowpipe, die je niet kunt dragen,
+de eis van de geladen versie in plaats van het Fletching-level uit de cache, en de Sanguinesti
+staff (uncharged) 82 Magic (de cache geeft hem de optie Wield). Een variant zonder eigen regel
+krijgt ook in de app de eisen van het basisitem (via `canonicalItemId`). Geeft de cache na een sync
+zelf een eis, dan wint de cache.
 
-Een tweede automatische bron is er niet. De wiki heeft de eisen niet als gestructureerde data (geen
-veld in een Bucket of infobox, alleen tekst op de itempagina's), en osrsreboxed-db (eisen per item)
-is sinds 2024 niet bijgewerkt: waar het en de cache allebei een eis geven, is maar 84% gelijk.
-Daardoor hebben nog 3.287 van de 4.726 items buiten minigames en spelmodi geen eis. Veel daarvan
-hebben ook echt geen eis (de meeste ringen en amuletten, bronze- en iron-uitrusting, de Fire cape),
-maar de app controleert bijvoorbeeld niet: steel- tot adamant-wapens en -armour behalve de full
-helms (Mithril scimitar 20 Attack, Adamant platebody 30 Defence), de god-versies van rune armour
-(Saradomin platebody 40 Defence), granite helm en legs, de meeste Bounty Hunter-armour (bh) en
-gereedschap dat ook een wapen is (Dragon axe 60 Attack). Quest- en diary-eisen (Regicide voor de
-Dragon halberd …) controleert de app nooit.
+Behalve de Skill Guide is er geen automatische bron. De wiki heeft de eisen niet als
+gestructureerde data (geen veld in een Bucket of infobox, alleen tekst op de itempagina's), en
+osrsreboxed-db (eisen per item) is sinds 2024 niet bijgewerkt: waar het en de cache allebei een eis
+geven, is maar 84% gelijk. Daardoor hebben nog 3.127 van de 4.688 items buiten minigames en
+spelmodi geen eis. Veel daarvan hebben ook echt geen eis (de meeste ringen en amuletten, bronze- en
+iron-uitrusting, de Fire cape), maar de app controleert bijvoorbeeld niet: steel- tot
+adamant-wapens en -armour die de Skill Guide niet noemt (Mithril scimitar 20 Attack, Adamant
+platebody 30 Defence), de god-versies van rune armour (Saradomin platebody 40 Defence), de meeste
+Bounty Hunter-armour (bh) en gereedschap dat ook een wapen is (Dragon axe 60 Attack). Quest- en
+diary-eisen (Regicide voor de Dragon halberd …) controleert de app nooit.
 
 De eisen tellen mee bij "Hiervoor heb je nodig" in de uitkomst, "Alleen wat ik kan dragen" in de
 ranglijst en het upgrade-advies, en in de optimizer. Combat levels komen van de speler, levels
