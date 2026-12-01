@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import type { WorkerRequest, WorkerResponse } from '../../src/workers/ranking.worker';
 
 /*
  * Browsertests voor de uitkomst en de kaarten eromheen. Elke test zet zijn eigen instelling en
@@ -19,6 +20,72 @@ const ID = {
   adamantDart: 810,
   dragonDart: 11230,
 } as const;
+
+/** Haken in de Web Workers van de app, zodat een test antwoorden kan aanpassen of tegenhouden. */
+interface WorkerHooks {
+  /** Past een antwoord aan voordat de app het krijgt. */
+  edit: ((request: WorkerRequest, response: WorkerResponse) => void) | null;
+  /** Soorten opdrachten waarvan de antwoorden wachten tot release(). */
+  hold: Set<string>;
+  /** Geeft de vastgehouden antwoorden alsnog door. */
+  release: () => void;
+  /** Aantal antwoorden dat de app heeft gekregen. */
+  delivered: number;
+}
+
+declare global {
+  interface Window {
+    __workers: WorkerHooks;
+  }
+}
+
+async function hookWorkers(page: Page) {
+  await page.addInitScript(() => {
+    const held: { worker: Worker; data: WorkerResponse }[] = [];
+    const seen = new WeakSet<object>();
+    const hooks: WorkerHooks = {
+      edit: null,
+      hold: new Set(),
+      delivered: 0,
+      release: () => {
+        for (const { worker, data } of held.splice(0)) {
+          worker.dispatchEvent(new MessageEvent('message', { data }));
+        }
+      },
+    };
+    window.__workers = hooks;
+    const Original = window.Worker;
+    window.Worker = class extends Original {
+      private readonly requests = new Map<number, WorkerRequest>();
+
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        // Deze luisteraar komt vóór de onmessage van de app, dus kan hij een antwoord tegenhouden.
+        this.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
+          const response = event.data;
+          const request = this.requests.get(response.id);
+          if (seen.has(response) || !request) {
+            hooks.delivered++;
+            return;
+          }
+          seen.add(response);
+          hooks.edit?.(request, response);
+          if (hooks.hold.has(request.kind)) {
+            event.stopImmediatePropagation();
+            held.push({ worker: this, data: response });
+          } else {
+            hooks.delivered++;
+          }
+        });
+      }
+
+      postMessage(message: WorkerRequest) {
+        this.requests.set(message.id, message);
+        super.postMessage(message);
+      }
+    };
+  });
+}
 
 interface Patch {
   [key: string]: unknown;
@@ -241,5 +308,52 @@ test.describe('Mijn bank en loadouts', () => {
     );
     const file = JSON.parse(await readFile(await download.path(), 'utf8')) as { itemIds: number[] };
     expect(file.itemIds).toEqual([ID.runeCrossbow]);
+  });
+});
+
+test.describe('inventaris', () => {
+  test('"Beste items erin" houdt wat je intussen aantrekt', async ({ page }) => {
+    await hookWorkers(page);
+    await page.goto('');
+    await page.evaluate(() => window.__workers.hold.add('upgrades'));
+    await page.getByText('Inventaris (zoals in het spel)').click();
+    await page.getByLabel('Item zoeken en in je inventaris zetten').fill('Abyssal whip');
+    await page.locator('.invresults button', { hasText: /^Abyssal whip$/ }).click();
+
+    const fill = page.locator('.invpanel .pre button').first();
+    await fill.click();
+    await expect(fill).toHaveText('Bezig…');
+    // Terwijl de worker rekent: de whip aantrekken; de crossbow komt in zijn vakje.
+    await page.getByRole('button', { name: 'Abyssal whip aantrekken' }).click();
+    await expect(page.locator('.hero h2')).toHaveText('Abyssal whip');
+
+    await page.evaluate(() => {
+      window.__workers.hold.clear();
+      window.__workers.release();
+    });
+    await expect(fill).toHaveText('Beste items erin');
+    await expect(page.locator('.invpanel [role=status]')).toContainText('in je inventaris gezet');
+    const inventory = page.locator('.inv');
+    await expect(
+      inventory.getByRole('button', { name: /^Rune crossbow.* aantrekken$/ }),
+    ).toHaveCount(1);
+    await expect(inventory.getByRole('button', { name: 'Abyssal whip aantrekken' })).toHaveCount(0);
+  });
+
+  test('"Beste items erin" meldt een fout van de worker', async ({ page }) => {
+    await hookWorkers(page);
+    await page.goto('');
+    await page.evaluate(() => {
+      window.__workers.edit = (request, response) => {
+        if (request.kind !== 'upgrades') return;
+        delete response.upgrades;
+        response.error = 'testfout';
+      };
+    });
+    await page.getByText('Inventaris (zoals in het spel)').click();
+    await page.getByRole('button', { name: 'Beste items erin' }).click();
+    await expect(page.locator('.invpanel [role=status]')).toHaveText(
+      'De beste items konden niet worden gezocht: testfout',
+    );
   });
 });
