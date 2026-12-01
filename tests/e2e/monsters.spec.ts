@@ -72,6 +72,8 @@ test('Metzli met ranged is apart te kiezen, ook na herladen en via een link', as
 
   await version(page).selectOption({ label: 'Standaard (ranged)' });
   await expect(stats(page)).toContainText('Aanvalsstijl: ranged');
+  // Ook de uitkomst noemt de gekozen versie.
+  await expect(page.locator('.hero .vs')).toContainText(`Tegen ${METZLI} (Standaard (ranged))`);
   // De waarde van de optie bevat id en versie.
   await expect(version(page)).toHaveValue('14313|');
   expect(await storedMonster(page)).toEqual({ name: METZLI, version: '', id: 14313 });

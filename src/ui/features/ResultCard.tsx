@@ -11,6 +11,7 @@ import {
   type Player,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
+import { monsterVersions, versionOf } from '../../data/monsterVersions';
 import { CAST_STANCES, knownOtherLevels, useSetup } from '../../state/setup';
 import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
@@ -71,6 +72,14 @@ export function ResultCard({
   );
   const levelText = attackLevelText(player);
   const title = setupTitle(player, data);
+  // De gekozen versie zoals in de keuzelijst, met het detail bij dubbele versies, bijv.
+  // "Standaard (ranged)" bij Metzli. Een gewone standaardversie noemen we niet.
+  const versionLabel =
+    versionOf(
+      monsterVersions(data.monstersByName.get(encounter.monster.name) ?? []),
+      encounter.monster,
+    )?.label ?? encounter.monster.version;
+  const versionText = versionLabel === 'Standaard' ? '' : versionLabel;
 
   const notes: Note[] = [];
   if (missing.length > 0) {
@@ -106,7 +115,7 @@ export function ResultCard({
         <h2>{title}</h2>
         <p className="vs">
           Tegen <b>{encounter.monster.name}</b>
-          {encounter.monster.version && ` (${encounter.monster.version})`} · stijl{' '}
+          {versionText && ` (${versionText})`} · stijl{' '}
           {styleLabel(player.style, combatStylesFor(weapon))}
           {levelText && ` · ${levelText}`}
         </p>
