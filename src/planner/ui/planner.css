@@ -44,6 +44,11 @@
   line-height: 1.15;
 }
 
+.pbank .notes .good,
+.phero .notes .good {
+  color: #14511a;
+}
+
 .card .info.err,
 .card .warn {
   color: #8f1d10;
@@ -384,7 +389,7 @@
 }
 
 .greqs li.ok b {
-  color: #1f6b1c;
+  color: #14511a;
 }
 
 .pgoal details summary {
@@ -394,7 +399,116 @@
 
 /* Skill calculator en skill guide */
 .pskillgrid {
-  grid-template-areas: 'ctl calc' 'ctl guide' 'data data';
+  grid-template-areas: 'ctl bank' 'ctl calc' 'ctl guide' 'data data';
+}
+
+.pbank {
+  grid-area: bank;
+  padding: 16px 18px;
+}
+
+.pbank h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.pbank .chk {
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 32px;
+}
+
+.blist {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.blist > li {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.blist > li.later {
+  background: rgba(80, 55, 20, 0.08);
+}
+
+.blevel {
+  font:
+    700 16px/1.4 Inter,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--redd);
+}
+
+.blist b {
+  display: block;
+  font-weight: 600;
+}
+
+.blist small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.bxp {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shopping {
+  margin-top: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+
+.shopping ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}
+
+.shopping small {
+  color: var(--ink-muted);
+}
+
+.bimport {
+  margin-top: 10px;
+}
+
+.bimport summary {
+  cursor: pointer;
+  min-height: 32px;
+  font-weight: 600;
+}
+
+.bimport label {
+  color: var(--ink-muted);
+}
+
+.bimport textarea {
+  width: 100%;
+  margin-top: 4px;
+  font:
+    14px/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: var(--ink);
+  background: #f3e7c4;
+  border: 2px solid var(--parch2);
+  border-radius: 4px;
+  padding: 8px 10px;
 }
 
 .pcalc {
@@ -518,7 +632,7 @@
 }
 
 .ulist > li.done .ulevel {
-  color: #1f6b1c;
+  color: #14511a;
 }
 
 .ulist > li.next {
@@ -581,7 +695,7 @@
   }
 
   .pskillgrid {
-    grid-template-areas: 'ctl' 'calc' 'guide' 'data';
+    grid-template-areas: 'ctl' 'bank' 'calc' 'guide' 'data';
   }
 }
 

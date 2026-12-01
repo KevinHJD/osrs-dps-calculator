@@ -30,6 +30,10 @@ export interface PlannerSettings {
   kinds: Record<MethodKind, boolean>;
   excluded: string[];
   goalQuest: string | null;
+  /** Banked XP: secondaries die in een shop te koop zijn, tellen als beschikbaar. */
+  buyShopItems: boolean;
+  /** De skill calculator rekent vanaf je huidige XP plus wat je bank nu meteen oplevert. */
+  useBanked: boolean;
 }
 
 export const DEFAULT_SETTINGS: PlannerSettings = {
@@ -50,6 +54,8 @@ export const DEFAULT_SETTINGS: PlannerSettings = {
   kinds: { skilling: true, minigame: true, passief: true, combat: true },
   excluded: [],
   goalQuest: null,
+  buyShopItems: true,
+  useBanked: true,
 };
 
 interface PlannerStore extends PlannerSettings {

@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
 import { WikiImage } from '../../ui/components/ItemIcon';
 import { formatDate, formatInteger } from '../../ui/format';
+import { useBankItemsStore } from '../../state/bankItems';
+import { bankedXp } from '../banked';
 import { estimateMethod, skillUnlocks, type MethodEstimate, type Unlock } from '../calculator';
-import { useQuests } from '../data';
+import { useBankedData, useQuests } from '../data';
 import { ALL_METHODS, SKILL_METHODS } from '../methods';
 import { rateAt, type AccountType } from '../plan';
-import type { QuestsFile, TrainingMethod } from '../schema';
+import { BANKED_SKILLS, type BankedSkill, type QuestsFile, type TrainingMethod } from '../schema';
 import { skillIcon, skillName, type SkillId } from '../skills';
 import { currentXp, targetLevel, usePlannerStore } from '../store';
 import { levelForXp, xpForLevel } from '../xp';
@@ -18,6 +20,7 @@ import {
   requirementParts,
   wikiLink,
 } from './format';
+import { BankedCard } from './BankedCard';
 import { AccountFieldset, SkillFieldset } from './SettingsPanel';
 import './planner.css';
 
@@ -51,11 +54,12 @@ function sortEstimates(rows: MethodEstimate[], key: SortKey, account: AccountTyp
   );
 }
 
-function CalculatorCard({ skill }: { skill: SkillId }) {
+function CalculatorCard({ skill, bankXp }: { skill: SkillId; bankXp: number }) {
   const settings = usePlannerStore();
   const [sort, setSort] = useState<SortKey>('tijd');
   const [all, setAll] = useState(false);
-  const startXp = currentXp(settings, skill);
+  // Met "rekent vanaf je bank" begint de calculator na wat je bank nu meteen oplevert.
+  const startXp = currentXp(settings, skill) + bankXp;
   const target = targetLevel(settings, skill);
   const targetXp = xpForLevel(target);
   const methods = ALL_METHODS.filter((m) => m.skill === skill);
@@ -82,8 +86,10 @@ function CalculatorCard({ skill }: { skill: SkillId }) {
       ) : (
         <>
           <p className="vs">
-            Nog <b>{formatInteger(targetXp - startXp)} XP</b>. Per methode: hoeveel acties, hoeveel
-            speeltijd en wat het kost, van je huidige XP tot je doel.
+            Nog <b>{formatInteger(targetXp - startXp)} XP</b>
+            {bankXp > 0 && ` (na ${formatInteger(Math.round(bankXp))} XP uit je bank)`}. Per
+            methode: hoeveel acties, hoeveel speeltijd en wat het kost, van je huidige XP tot je
+            doel.
           </p>
           {settings.xp[skill] === undefined && (
             <p className="info err">
@@ -291,8 +297,30 @@ function GuideCard({ skill, quests }: { skill: SkillId; quests: QuestsFile }) {
   );
 }
 
+const isBankedSkill = (skill: SkillId): skill is BankedSkill =>
+  (BANKED_SKILLS as readonly string[]).includes(skill);
+
 function SkillCalculator({ quests }: { quests: QuestsFile }) {
-  const skill = usePlannerStore((s) => s.skill);
+  const settings = usePlannerStore();
+  const skill = settings.skill;
+  const bank = useBankItemsStore((s) => s.items);
+  const banked = useBankedData();
+  const startXp = currentXp(settings, skill);
+  const target = targetLevel(settings, skill);
+  const levelCap = levelForXp(startXp) >= target ? 99 : target;
+  const result = useMemo(
+    () =>
+      banked.status === 'ready' && isBankedSkill(skill) && Object.keys(bank).length > 0
+        ? bankedXp(bank, banked.data, {
+            skill,
+            startXp,
+            levelCap,
+            buyShopItems: settings.buyShopItems,
+          })
+        : null,
+    [banked, skill, bank, startXp, levelCap, settings.buyShopItems],
+  );
+  const bankXp = settings.useBanked && result ? result.usableXp : 0;
   return (
     <main className="band">
       <div className="wrap pgrid pskillgrid">
@@ -304,7 +332,14 @@ function SkillCalculator({ quests }: { quests: QuestsFile }) {
             zie je je route met quests, lampen, diaries en Tears of Guthix.
           </p>
         </form>
-        <CalculatorCard skill={skill} />
+        <BankedCard
+          skill={skill}
+          startXp={startXp}
+          target={target}
+          result={result}
+          loading={banked.status === 'loading'}
+        />
+        <CalculatorCard skill={skill} bankXp={bankXp} />
         <GuideCard skill={skill} quests={quests} />
         <p className="pdata">
           Questdata: OSRS Wiki, bijgewerkt op <strong>{formatDate(quests.bron.syncedAt)}</strong>.

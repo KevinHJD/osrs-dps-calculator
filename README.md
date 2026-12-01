@@ -6,8 +6,8 @@ kill-tijd en XP per uur tegen elke boss of elk monster, met alle items uit het s
 Daarnaast, elk in een eigen tabblad:
 
 - **Skill calculator**: kies een skill en een doel-level en zie per trainingsmethode hoeveel acties,
-  speeltijd en GP het kost, met een skill guide die per level laat zien welke methodes en quests
-  vrijkomen;
+  speeltijd en GP het kost, hoeveel XP er in je bank zit (banked XP, met secondaries uit shops), en
+  een skill guide die per level laat zien welke methodes en quests vrijkomen;
 - **Trainingsplanner**: zet quests, lampen, achievement diaries en Tears of Guthix op een rij (in de
   volgorde van de optimale questgids) en vult de rest aan met trainingsmethodes: snelst,
   goedkoopst, slimst voor een ironman of het meest AFK.
@@ -49,6 +49,7 @@ npm run dev
 | `npm run sync-requirements` | level-eisen en minigame-items uit de game-cache    |
 | `npm run sync-recipes`      | maak-eisen uit de recepten van de OSRS Wiki        |
 | `npm run sync-quests`       | questdata voor de trainingsplanner van de wiki     |
+| `npm run sync-banked`       | recepten en shops voor banked XP van de wiki       |
 | `npm run vendor-engine`     | rekenkern van de wiki-calculator opnieuw overnemen |
 | `npm run golden:generate`   | verwachte waarden van de golden tests vastleggen   |
 | `npm run engine-items`      | items die de rekenkern bij naam kent, vastleggen   |

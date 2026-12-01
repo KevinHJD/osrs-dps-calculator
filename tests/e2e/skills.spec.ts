@@ -120,3 +120,32 @@ test('een levelveld kun je leegmaken en opnieuw invullen', async ({ page }) => {
   await level.blur();
   await expect(level).toHaveValue('28');
 });
+
+test('banked XP: bank inlezen, potions uit je herbs en secondaries uit de shop', async ({
+  page,
+}) => {
+  await page.goto('#skill-calculator');
+  await page.getByLabel('Level nu').fill('40');
+  await expect(page.locator('.pcalc h2')).toHaveText('Herblore 40 → 70');
+  await page
+    .getByLabel('Bankinhoud')
+    .fill(
+      [
+        'Item id\tItem name\tItem quantity',
+        '207\tGrimy ranarr weed\t100',
+        '231\tSnape grass\t60',
+        '201\tGrimy marrentill\t10',
+      ].join('\n'),
+    );
+  await page.getByRole('button', { name: 'Bank inlezen' }).click();
+  const card = page.locator('.pbank');
+  await expect(card).toContainText('60× Prayer potion(3)');
+  await expect(card).toContainText('Boodschappenlijst');
+  await expect(card).toContainText('Vial of water');
+  await expect(page.locator('.pcalc')).toContainText('uit je bank');
+  expect(await seriousAxeViolations(page)).toEqual([]);
+
+  await page.getByLabel(/Secondaries meetellen/).uncheck();
+  await expect(card).not.toContainText('Prayer potion(3)');
+  await expect(card).toContainText('Ranarr weed');
+});
