@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../engine';
 import { readGameData } from '../../tests/helpers/gameData';
-import { createDefaultSetup, findItemByName, resolveEncounter, resolvePlayer } from './setup';
+import {
+  createDefaultSetup,
+  findItemByName,
+  resolveEncounter,
+  resolvePlayer,
+  type Setup,
+} from './setup';
 
 const data = readGameData();
 
@@ -67,7 +73,7 @@ describe('fase 4: opgeslagen instellingen en stijlen', async () => {
       inWilderness: false,
       chinchompaDistance: 4,
     } as never;
-    const { setup } = migrateSetup({ setup: old }, 1);
+    const { setup } = migrateSetup({ setup: old });
     expect(setup?.username).toBe('');
     expect(setup?.otherLevels).toEqual({});
     expect(setup?.spellName).toBeNull();
@@ -99,5 +105,138 @@ describe('fase 4: opgeslagen instellingen en stijlen', async () => {
     expect(
       resolvePlayer({ ...setup, styleName: 'Bash', stance: 'Accurate' }, data).spell,
     ).toBeNull();
+  });
+});
+
+describe('kapotte instellingen uit een link of localStorage', async () => {
+  const { migrateSetup, sanitizeSetup } = await import('./setup');
+  const { createSkills } = await import('../engine');
+
+  const dps = (setup: Setup) =>
+    calculate(resolvePlayer(setup, data), resolveEncounter(setup, data)).dps;
+
+  it('vult ontbrekende velden aan met de standaardwaarden', () => {
+    const setup = sanitizeSetup({
+      monster: { name: 'Vorkath' },
+      skills: { ranged: 90 },
+      equipment: {},
+    });
+    expect(setup).toEqual({
+      monster: { name: 'Vorkath', version: '' },
+      partySize: 1,
+      toa: { raidLevel: 150, pathLevel: 0 },
+      coxChallengeMode: false,
+      phase: null,
+      levelMode: 'manual',
+      username: '',
+      skills: { ...createSkills(99), ranged: 90 },
+      otherLevels: {},
+      potion: null,
+      prayer: null,
+      styleName: 'Rapid',
+      stance: 'Rapid',
+      spellName: null,
+      equipment: {},
+      dartId: null,
+      buffs: {
+        onSlayerTask: false,
+        kandarinDiary: true,
+        inWilderness: false,
+        chinchompaDistance: 4,
+        chargeSpell: false,
+        markOfDarknessSpell: false,
+        usingSunfireRunes: false,
+        soulreaperStacks: 5,
+      },
+    });
+    // Dezelfde effecten als bij een nieuwe instelling.
+    expect(setup?.buffs).toEqual(createDefaultSetup(data).buffs);
+    expect(dps(setup!)).toBeGreaterThan(0);
+  });
+
+  it('laat een onbekende potion, prayer of stance weg en houdt geldige keuzes', () => {
+    const base = createDefaultSetup(data);
+    const unknown = sanitizeSetup({
+      ...base,
+      potion: 'divine_ranging',
+      prayer: 'rigour_v2',
+      stance: 'Zijwaarts',
+      levelMode: 'alles',
+    });
+    expect(unknown).toMatchObject({
+      potion: null,
+      prayer: null,
+      stance: 'Rapid',
+      levelMode: 'manual',
+    });
+    expect(dps(unknown!)).toBeGreaterThan(0);
+    expect(sanitizeSetup({ ...base, potion: 'super_ranging', prayer: 'rigour' })).toMatchObject({
+      potion: 'super_ranging',
+      prayer: 'rigour',
+    });
+  });
+
+  it('begrenst getallen en houdt alleen item-id’s in bekende slots', () => {
+    const setup = sanitizeSetup({
+      ...createDefaultSetup(data),
+      partySize: 0,
+      toa: { raidLevel: 9000, pathLevel: -2 },
+      skills: { ranged: 150, atk: -5, def: 'veel', str: 50.7, hp: null },
+      otherLevels: { slayer: 120, hunter: 'hoog', fletching: 60 },
+      equipment: { weapon: 9185, ammo: '9244', staart: 1, shield: -1, head: 1.5, body: null },
+      dartId: 'adamant',
+      buffs: { soulreaperStacks: 9, chinchompaDistance: 0, onSlayerTask: 'ja' },
+    });
+    expect(setup).toMatchObject({
+      partySize: 1,
+      toa: { raidLevel: 600, pathLevel: 0 },
+      skills: { ranged: 99, atk: 1, def: 99, str: 50, hp: 99 },
+      otherLevels: { slayer: 99, fletching: 60 },
+      equipment: { weapon: 9185 },
+      dartId: null,
+      buffs: { soulreaperStacks: 5, chinchompaDistance: 1, onSlayerTask: false },
+    });
+    expect(Object.keys(setup!.equipment)).toEqual(['weapon']);
+    expect(Object.keys(setup!.otherLevels)).toEqual(['slayer', 'fletching']);
+    expect(sanitizeSetup({ ...createDefaultSetup(data), partySize: 1000 })?.partySize).toBe(100);
+  });
+
+  it('weigert een instelling zonder monster, levels of uitrusting', () => {
+    const base = createDefaultSetup(data);
+    for (const raw of [
+      null,
+      'Vorkath',
+      [],
+      { ...base, monster: null },
+      { ...base, monster: { name: 5 } },
+      { ...base, skills: null },
+      { ...base, skills: [] },
+      { ...base, equipment: null },
+      { ...base, equipment: 'Rune crossbow' },
+    ]) {
+      expect(sanitizeSetup(raw)).toBeNull();
+    }
+  });
+
+  it('laat een geldige instelling ongemoeid', () => {
+    const setup: Setup = {
+      ...createDefaultSetup(data),
+      monster: { name: 'Zebak', version: 'Normal' },
+      partySize: 3,
+      toa: { raidLevel: 300, pathLevel: 2 },
+      phase: 'Out of Melee Range',
+      levelMode: 'hiscores',
+      username: 'Iemand',
+      otherLevels: { slayer: 87 },
+      spellName: 'Fire Surge',
+    };
+    expect(sanitizeSetup(setup)).toEqual(setup);
+  });
+
+  it('controleert een opgeslagen instelling van elke versie', () => {
+    const stored = { ...createDefaultSetup(data), potion: 'divine_ranging' };
+    expect(migrateSetup({ setup: stored }).setup?.potion).toBeNull();
+    expect(migrateSetup({ setup: { ...stored, equipment: null } }).setup).toBeNull();
+    expect(migrateSetup(null).setup).toBeNull();
   });
 });

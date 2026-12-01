@@ -28,23 +28,26 @@ export function setupLink(setup: Setup, location: Pick<Location, 'origin' | 'pat
   return `${location.origin}${location.pathname}${PREFIX}${encodeSetup(shareableSetup(setup))}`;
 }
 
-/** Leest een instelling uit het #-deel van de URL; null als er geen (geldige) instelling in staat. */
+/**
+ * Leest een instelling uit het #-deel van de URL; null als er geen (geldige) instelling in staat.
+ * Wat ontbreekt of niet klopt, vult migrateSetup aan, zodat een kapotte link de app niet laat
+ * crashen.
+ */
 export function decodeSetup(hash: string): Setup | null {
   if (!hash.startsWith(PREFIX)) return null;
   try {
     const json = decompressFromEncodedURIComponent(hash.slice(PREFIX.length));
-    const parsed = JSON.parse(json ?? '') as { v?: number; setup?: Partial<Setup> };
-    const setup = parsed.setup;
-    if (
-      !setup ||
-      typeof setup.monster?.name !== 'string' ||
-      typeof setup.skills !== 'object' ||
-      typeof setup.equipment !== 'object'
-    ) {
-      return null;
-    }
-    return migrateSetup({ setup }, parsed.v ?? 1).setup;
+    return migrateSetup(JSON.parse(json ?? '')).setup;
   } catch {
     return null;
   }
+}
+
+/**
+ * Haalt de instelling uit de adresbalk (zonder extra stap in de geschiedenis), zodat herladen
+ * later je eigen wijzigingen niet vervangt door die van de link.
+ */
+export function clearSetupHash(): void {
+  if (!window.location.hash.startsWith(PREFIX)) return;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
 }

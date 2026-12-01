@@ -120,6 +120,15 @@ instelling gecomprimeerd in het #-deel van de URL; er gaat niets naar een server
 gaat niet mee: levels uit de hiscores worden in de link gewone ingevulde levels. "Kopieer voor
 Discord" zet zo'n link met de uitkomst als korte tekst op je klembord.
 
+Een link, de opgeslagen instelling en elke opgeslagen loadout worden bij het openen gecontroleerd
+(`sanitizeSetup` in `src/state/setup.ts`), ook als ze van dezelfde versie zijn. Wat ontbreekt of
+niet klopt, krijgt de standaardwaarde: een onbekende potion of prayer valt weg, levels worden
+begrensd op 1–99 (een ontbrekend level wordt 99) en alleen item-id's in bekende slots blijven
+staan. Zonder monster, levels of uitrusting is er niets te herstellen: zo'n link wordt genegeerd
+en zo'n loadout valt weg. Kan de calculator een instelling toch niet tonen, dan zie je een melding
+met een knop om opnieuw te beginnen met de standaardinstelling; je bank en loadouts blijven dan
+bewaard.
+
 ## Special attacks
 
 De special attack komt uit dezelfde rekenkern (`getSpecCalc`), met de velden die de wiki-calculator

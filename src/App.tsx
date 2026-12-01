@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { calculate } from './engine';
 import { useGameData } from './data/gameData';
 import { GameDataProvider } from './data/GameDataProvider';
-import { decodeSetup } from './state/deeplink';
+import { clearSetupHash, decodeSetup } from './state/deeplink';
 import {
   createDefaultSetup,
   resolveEncounter,
@@ -11,6 +11,7 @@ import {
   type Setup,
 } from './state/setup';
 import { DataFooter } from './ui/components/DataFooter';
+import { ErrorBoundary } from './ui/components/ErrorBoundary';
 import { BankCard } from './ui/features/BankCard';
 import { LoadoutsCard } from './ui/features/LoadoutsCard';
 import { GearPanel } from './ui/features/GearPanel';
@@ -53,6 +54,29 @@ function CalculatorView({ setup }: { setup: Setup }) {
   );
 }
 
+/** Melding als de calculator een instelling niet kan tonen, met een knop om opnieuw te beginnen. */
+function CalculatorError({ error, onReset }: { error: unknown; onReset: () => void }) {
+  return (
+    <main className="band">
+      <div className="wrap">
+        <p className="loading" role="alert">
+          De calculator kan deze instelling niet tonen. Dat kan komen door een kapotte link of door
+          opgeslagen gegevens van een oudere versie.
+        </p>
+        <p className="info">
+          Begin opnieuw met de standaardinstelling; je bank en je loadouts blijven bewaard.
+          (Foutmelding: {error instanceof Error ? error.message : String(error)})
+        </p>
+        <p>
+          <button type="button" className="act" onClick={onReset}>
+            Opnieuw beginnen met de standaardinstelling
+          </button>
+        </p>
+      </div>
+    </main>
+  );
+}
+
 function Calculator() {
   const data = useGameData();
   const setup = useSetupStore((state) => state.setup);
@@ -62,12 +86,27 @@ function Calculator() {
     const fromLink = decodeSetup(window.location.hash);
     if (fromLink) {
       init(fromLink);
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      clearSetupHash();
     } else if (!useSetupStore.getState().setup) {
       init(createDefaultSetup(data));
     }
   }, [init, data]);
-  return setup ? <CalculatorView setup={setup} /> : null;
+  if (!setup) return null;
+  // Gaat er bij het tekenen toch iets mis, dan blijft de pagina niet leeg (en daarna bij elk
+  // herladen ook niet, want de instelling is bewaard): je kunt altijd opnieuw beginnen. Een andere
+  // instelling (bijv. een link) probeert het vanzelf opnieuw.
+  const restart = () => {
+    init(createDefaultSetup(data));
+    clearSetupHash();
+  };
+  return (
+    <ErrorBoundary
+      resetKey={setup}
+      fallback={(error) => <CalculatorError error={error} onReset={restart} />}
+    >
+      <CalculatorView setup={setup} />
+    </ErrorBoundary>
+  );
 }
 
 export function App() {
