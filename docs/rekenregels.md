@@ -198,9 +198,25 @@ bijvoorbeeld 62 Crafting bij de Fire battlestaff en 58 Fletching bij de Camphor 
 Het script laat daarom Crafting, Fletching, Smithing, Herblore, Cooking en Construction weg
 (`MAKE_LEVEL_SKILLS`); die staan in de cache nooit als eis om te dragen. Eisen buiten combat die
 overblijven: Agility (crystal armour, Bow of Faerdhinen), Slayer (leaf-bladed wapens, Boots of
-Brimstone) en Firemaking (Bruma torch). Niet elke eis staat in de cache: de 30 Attack en 30 Magic
-van battlestaves bijvoorbeeld niet, dus die controleert de app niet. Een variant zonder eigen eisen
-(Barrows 0–100, Dragon claws (or), Black d'hide body (g) …) krijgt de eisen van het basisitem.
+Brimstone) en Firemaking (Bruma torch). Een variant zonder eigen eisen (Barrows 0–100, Dragon claws
+(or), Lava battlestaff (or), Black d'hide body (g) …) krijgt de eisen van het basisitem.
+
+Niet elke eis staat in de cache. Geeft de cache een item geen eis, dan vult het script die aan uit
+een kleine lijst die op de itempagina's van de OSRS Wiki is nagekeken (`MANUAL_REQUIREMENTS`):
+
+- battlestaves, ook de elementaire en de combinatie-battlestaves (lava, mud, steam, smoke, dust,
+  mist): 30 Attack en 30 Magic;
+- mystic staves: 40 Attack en 40 Magic (de Mystic smoke staff heeft die eis al in de cache);
+- ongeladen, lege en inactieve versies die je wel kunt dragen, met de eis van de geladen versie:
+  Bryophyta's staff (uncharged), Scythe of Vitur (uncharged), Thammaron's sceptre en Accursed
+  sceptre (u) en (au), Viggora's en Ursine chainmace (u), de lege tomes en de inactieve crystal
+  helm, body en legs.
+
+Geeft de cache na een sync zelf een eis, dan wint de cache. De lege Camphor-, Ironwood- en
+Rosewood-blowpipe krijgen geen eis: die kun je niet dragen. Andere eisen die niet in de cache staan,
+controleert de app niet, bijvoorbeeld de 50 Attack en 50 Magic van Iban's staff en de 40 Magic en
+20 Defence van mystic gloves. Ook de Sanguinesti staff (uncharged) heeft geen eis: volgens de wiki
+kun je die niet dragen, al noemt dezelfde pagina wel de optie Wield.
 
 De eisen tellen mee bij "Hiervoor heb je nodig" in de uitkomst, "Alleen wat ik kan dragen" in de
 ranglijst en het upgrade-advies, en in de optimizer. Combat levels komen van de speler, levels
