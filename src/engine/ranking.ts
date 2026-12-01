@@ -209,14 +209,19 @@ const ELEMENTAL_SPELLS: readonly (readonly [name: string, level: number])[] = [
 /**
  * Zonder gekozen spell: per element de sterkste standaard-spell die je met je Magic-level kunt
  * casten (een monster kan zwak zijn tegen één element).
+ *
+ * Volgorde: wind, water, earth, fire. Alle elementen van hetzelfde niveau raken even hard (de max
+ * hit van het hoogste element dat je kunt casten), dus zonder zwakte is de DPS gelijk. Dan wint de
+ * eerste: wind, want die heeft alleen air runes en een catalytic rune nodig.
  */
 export function defaultSpells(magicLevel: number): Spell[] {
+  // Een Map houdt de volgorde van de eerste keer toevoegen aan: wind, water, earth, fire.
   const best = new Map<string, string>();
   for (const [name, level] of ELEMENTAL_SPELLS) {
     if (level <= magicLevel) best.set(name.split(' ')[0] ?? name, name);
   }
-  const names = new Set(best.values());
-  return (spellsData as unknown as Spell[]).filter((spell) => names.has(spell.name));
+  const all = spellsData as unknown as Spell[];
+  return [...best.values()].flatMap((name) => all.filter((spell) => spell.name === name));
 }
 
 /**
@@ -277,7 +282,8 @@ export function rankCombos(
     if (result.dps <= 0) continue;
     const key = `${attempt.weapon.id}|${attempt.ammo?.id ?? ''}`;
     const current = best.get(key);
-    if (current && current.result.dps >= result.dps) continue;
+    // Bij gelijke DPS blijft de eerste poging staan (bijv. de goedkoopste spell).
+    if (current && current.result.dps >= result.dps - 1e-9) continue;
     best.set(key, {
       weapon: attempt.weapon,
       ammo: attempt.ammo,

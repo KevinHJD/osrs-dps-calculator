@@ -55,12 +55,7 @@ describe('ranglijst voor melee en magic', async () => {
     expect(autocast.length).toBeGreaterThan(0);
     // Met 99 Magic: per element de surge-spell.
     const defaults = defaultSpells(base.skills.magic).map((s) => s.name);
-    expect([...defaults].sort()).toEqual([
-      'Earth Surge',
-      'Fire Surge',
-      'Water Surge',
-      'Wind Surge',
-    ]);
+    expect(defaults).toEqual(['Wind Surge', 'Water Surge', 'Earth Surge', 'Fire Surge']);
     for (const row of autocast) expect(defaults).toContain(row.spell?.name);
     // Powered staves hebben een ingebouwde spell, dus geen gekozen spell in de regel.
     expect(without.find((r) => r.weapon.name === 'Sanguinesti staff')!.spell).toBeNull();
@@ -78,12 +73,32 @@ describe('ranglijst voor melee en magic', async () => {
 
   it('magic: standaard-spells passen bij het Magic-level', () => {
     expect(defaultSpells(1).map((s) => s.name)).toEqual(['Wind Strike']);
-    expect([...defaultSpells(60).map((s) => s.name)].sort()).toEqual([
+    expect(defaultSpells(60).map((s) => s.name)).toEqual([
+      'Wind Blast',
+      'Water Blast',
       'Earth Blast',
       'Fire Blast',
-      'Water Blast',
-      'Wind Blast',
     ]);
+    // Op 90: Fire Surge nog niet, dus Fire Wave.
+    expect(defaultSpells(90).map((s) => s.name)).toEqual([
+      'Wind Surge',
+      'Water Surge',
+      'Earth Surge',
+      'Fire Wave',
+    ]);
+  });
+
+  it('magic: zonder zwakte bij gelijke DPS de goedkoopste spell (wind)', () => {
+    const rows = rankCombos(base, encounter, equipment, { style: 'magic' });
+    const staff = rows.find((r) => r.weapon.name === 'Mystic air staff')!;
+    expect(staff.spell?.name).toBe('Wind Surge');
+  });
+
+  it('magic: tegen een monster dat zwak is tegen vuur wint fire', () => {
+    const vorkath = SCENARIOS.find((s) => s.name.includes('Vorkath'))!;
+    const rows = rankCombos(base, buildEncounter(vorkath), equipment, { style: 'magic' });
+    const staff = rows.find((r) => r.weapon.name === 'Mystic air staff')!;
+    expect(staff.spell?.name).toBe('Fire Surge');
   });
 });
 
