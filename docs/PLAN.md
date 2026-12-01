@@ -383,3 +383,12 @@ export function rankCombos(
   loadouts opslaan en vergelijken, deeplinks, en een wekelijkse controle of rekenkern en data nog
   gelijk zijn aan de wiki-calculator. Voor de wiki-toegang heeft het project een eigen cloudomgeving
   (`osrs-dps-calculator`) met oldschool.runescape.wiki als toegestane host.
+- **Fase 6 (1 december 2026):** special attacks (zelfde velden als de wiki-calculator), de verdeling
+  van de kill-tijd als grafiek met tabel, en upgrade-advies (beste item per slot, hogere levels,
+  prayer en potion). De getoonde accuracy is nu die van de wiki (`getDisplayHitChance`, bijv. met de
+  Brimstone ring). Items uit Leagues, Deadman Mode en verdwenen content worden gemarkeerd via
+  wiki-categorieën, zodat ze niet meer in de ranglijst en het advies opduiken. Op verzoek erbij:
+  delen via Discord (kopieerknop met link en een linkvoorvertoning), vier opmaakvarianten
+  (Standaard, Horizontaal, Verticaal, Spelclient) en browsertests met Playwright en axe in CI. De
+  optionele wekelijkse data-sync-workflow die zelf een PR opent, is nog niet gebouwd; de wekelijkse
+  controle meldt wel wanneer de wiki is bijgewerkt.
