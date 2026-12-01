@@ -14,8 +14,8 @@ export const LAYOUTS: { id: Layout; label: string; hint: string }[] = [
   { id: 'verticaal', label: 'Verticaal', hint: 'Alles onder elkaar in één smalle kolom' },
   {
     id: 'client',
-    label: 'Spelclient',
-    hint: 'Zijpaneel met tabbladen, zoals een gameclient; onderin tabbladen voor de rest',
+    label: 'In het spel',
+    hint: 'Zoals in het spel: inventaris en uitrusting in een zijpaneel; klik om gear aan of uit te doen',
   },
 ];
 

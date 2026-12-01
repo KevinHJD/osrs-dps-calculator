@@ -18,6 +18,10 @@ export function LayoutSwitch() {
           {option.label}
         </button>
       ))}
+      <small className="layouttip">
+        Op een smal scherm lijken Standaard en Verticaal op elkaar; maak het venster breder om alle
+        verschillen te zien.
+      </small>
     </div>
   );
 }

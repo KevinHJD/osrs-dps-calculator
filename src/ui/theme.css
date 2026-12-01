@@ -1849,3 +1849,116 @@ button.act:disabled {
     grid-template-areas: 'hero' 'ctl' 'dock';
   }
 }
+
+.layouttip {
+  display: none;
+  flex-basis: 100%;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .layouttip {
+    display: block;
+  }
+}
+
+/* Middenbreedte (tablet, smal venster): Horizontaal zet de bediening naast elkaar, bovenaan. */
+@media (min-width: 601px) and (max-width: 900px) {
+  [data-layout='horizontaal'] .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'ctl ctl' 'hero hero' 'ttk ttk' 'upg upg' 'rank rank' 'loadouts bank' 'steps steps';
+  }
+
+  [data-layout='horizontaal'] .ctl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 20px;
+    align-items: start;
+  }
+
+  [data-layout='horizontaal'] .ctl > fieldset {
+    margin: 0 0 18px;
+  }
+
+  [data-layout='horizontaal'] .ctl > fieldset:last-child {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
+/* Inventaris (spelweergave) */
+.invsearch {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.invresults {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px;
+  background: var(--inset);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+}
+
+.invresults button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.invresults button:hover {
+  background: rgba(255, 152, 31, 0.15);
+}
+
+.inv {
+  display: grid;
+  grid-template-columns: repeat(4, 54px);
+  gap: 6px;
+  justify-content: center;
+  padding: 12px;
+  background: var(--inset);
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+}
+
+.invslot {
+  width: 54px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.invslot:hover:not(:disabled) {
+  background: rgba(255, 152, 31, 0.14);
+  border-color: var(--orange);
+}
+
+.invslot:disabled {
+  cursor: default;
+}
+
+.inv.dropping .invslot:not(:disabled) {
+  border: 2px dashed #ff7a5c;
+}
+
+.pre button[aria-pressed='true'] {
+  color: var(--yellow);
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
