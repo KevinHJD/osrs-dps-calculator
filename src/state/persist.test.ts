@@ -124,6 +124,29 @@ describe('opgeslagen loadouts bij het laden', () => {
   });
 });
 
+describe('opgeslagen bank bij het laden', () => {
+  it("houdt alleen geldige item-id's en een bekende manier van gebruiken", async () => {
+    const { useBankStore } = await freshStores({
+      'osrsdps.bank.v1': stored(
+        { mode: 'iets', itemIds: [4151, '9185', null, 4151, -1, 1.5, 9185], updatedAt: 3 },
+        1,
+      ),
+    });
+    expect(useBankStore.getState()).toMatchObject({
+      mode: 'runelite',
+      itemIds: [4151, 9185],
+      updatedAt: null,
+    });
+  });
+
+  it('start met een lege bank als er geen lijst is opgeslagen', async () => {
+    const { useBankStore } = await freshStores({
+      'osrsdps.bank.v1': stored({ mode: 'manual', itemIds: 'kapot' }, 1),
+    });
+    expect(useBankStore.getState()).toMatchObject({ mode: 'manual', itemIds: [] });
+  });
+});
+
 describe('de app in twee tabbladen', () => {
   /** Het event dat een tabblad krijgt als een ander tabblad localStorage wijzigt. */
   const storageEvent = (key: string | null) => Object.assign(new Event('storage'), { key });

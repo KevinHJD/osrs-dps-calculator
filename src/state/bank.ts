@@ -22,6 +22,25 @@ interface BankStore {
 
 const now = () => new Date().toISOString();
 
+const BANK_MODES: readonly BankMode[] = ['runelite', 'manual', 'off'];
+
+/**
+ * Opgeslagen bank, gecontroleerd bij het laden: alleen geldige item-id's (zonder dubbele), een
+ * bekende manier van gebruiken en een datum als tekst. Een kapotte opslag laat de bankkaart anders
+ * crashen, en de knop om opnieuw te beginnen herstelt alleen de instelling.
+ */
+export function sanitizeBank(raw: unknown): Pick<BankStore, 'mode' | 'itemIds' | 'updatedAt'> {
+  const state = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const itemIds = Array.isArray(state.itemIds)
+    ? state.itemIds.filter((id): id is number => Number.isSafeInteger(id) && Number(id) >= 0)
+    : [];
+  return {
+    mode: BANK_MODES.find((mode) => mode === state.mode) ?? 'runelite',
+    itemIds: [...new Set(itemIds)],
+    updatedAt: typeof state.updatedAt === 'string' ? state.updatedAt : null,
+  };
+}
+
 export const useBankStore = create<BankStore>()(
   persist(
     (set) => ({
@@ -42,7 +61,13 @@ export const useBankStore = create<BankStore>()(
         }),
       clear: () => set({ itemIds: [], updatedAt: now() }),
     }),
-    { name: 'osrsdps.bank.v1', version: 1, storage: createJSONStorage(() => localStorage) },
+    {
+      name: 'osrsdps.bank.v1',
+      version: 1,
+      storage: createJSONStorage(() => localStorage),
+      // Bij elke keer laden (ook als een ander tabblad de bank opslaat, zie sync.ts).
+      merge: (persisted, current) => ({ ...current, ...sanitizeBank(persisted) }),
+    },
   ),
 );
 
