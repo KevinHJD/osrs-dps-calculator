@@ -10,13 +10,14 @@ import {
   type Player,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { knownOtherLevels, useSetup } from '../../state/setup';
+import { CAST_STANCES, knownOtherLevels, useSetup } from '../../state/setup';
 import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
 import { setupTitle } from '../title';
 import { ShareBar } from './ShareBar';
 import { SpecialAttackBox } from './SpecialAttackBox';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
+import { damageNotes, type Note } from '../issues';
 import { skillLabel } from '../labels';
 
 const XP_LABELS: Record<string, string> = {
@@ -80,19 +81,21 @@ export function ResultCard({
   const levelText = attackLevelText(player);
   const title = setupTitle(player, data);
 
-  const notes: { text: string; tone?: 'bad' }[] = [];
+  const notes: Note[] = [];
   if (missing.length > 0) {
     notes.push({
       tone: 'bad',
       text: `Hiervoor heb je nodig: ${missing.map((r) => `${r.level} ${skillLabel(r.skill)}`).join(', ')}.`,
     });
   }
-  if (result.dps === 0) {
-    notes.push({
-      tone: 'bad',
-      text: 'Dit monster is immuun voor deze aanval: je doet geen schade.',
-    });
-  }
+  // Waarom je geen schade doet (verkeerde ammo, geen spell …); "immuun" alleen als niets anders.
+  notes.push(
+    ...damageNotes({
+      dps: result.dps,
+      issues: result.issues,
+      spellMissing: CAST_STANCES.includes(player.style.stance) && !player.spell,
+    }),
+  );
   if (result.maxHitWithEffects > result.maxHit) {
     notes.push({
       text: `${second ? `Het effect van ${second.name}` : 'Een speciaal effect'} kan één aanval tot ${result.maxHitWithEffects} schade laten doen. Dat zit al in de DPS.`,
