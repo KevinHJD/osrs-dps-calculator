@@ -29,14 +29,24 @@ async function openLink(page: Page, hash: string) {
 
 const monsterShown = (page: Page) => page.locator('.hero .vs b').first();
 
-const storedSetup = (page: Page) =>
-  page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.state?.setup as StoredSetup,
-    SETUP_KEY,
-  );
+/** Wat de app onder `key` in localStorage heeft bewaard (de state van de store). */
+const stored = (page: Page, key: string) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null')?.state, key);
+
+const storedSetup = async (page: Page) =>
+  ((await stored(page, SETUP_KEY)) as { setup: StoredSetup }).setup;
 
 const crashNotice = (page: Page) =>
   page.getByRole('alert').filter({ hasText: 'De calculator kan deze instelling niet tonen' });
+
+async function saveLoadout(page: Page, name: string) {
+  const card = page.locator('details.loadouts');
+  if (!(await card.evaluate((details: HTMLDetailsElement) => details.open))) {
+    await card.locator('summary').click();
+  }
+  await card.getByLabel('Naam van de loadout').fill(name);
+  await card.getByRole('button', { name: 'Huidige setup opslaan' }).click();
+}
 
 test('een link met ontbrekende velden opent gewoon, ook na herladen', async ({ page }) => {
   const errors: string[] = [];
@@ -162,18 +172,6 @@ test('een link in een tabblad waar de app al openstaat, laadt ook', async ({ pag
   await expect(monsterShown(page)).toHaveText('Zulrah');
   await expect(ranged).toHaveValue('75');
 });
-
-async function saveLoadout(page: Page, name: string) {
-  const card = page.locator('details.loadouts');
-  if (!(await card.evaluate((details: HTMLDetailsElement) => details.open))) {
-    await card.locator('summary').click();
-  }
-  await card.getByLabel('Naam van de loadout').fill(name);
-  await card.getByRole('button', { name: 'Huidige setup opslaan' }).click();
-}
-
-const stored = (page: Page, key: string) =>
-  page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null')?.state, key);
 
 test('twee tabbladen delen loadouts, bank en inventaris, maar niet de instelling', async ({
   context,
