@@ -8,7 +8,7 @@ export type OptimizerState =
   | { status: 'done'; result: OptimizeResult }
   | { status: 'error'; message: string };
 
-/** Zoekt in de worker de beste setup uit de opgegeven items (bijv. je bank). */
+/** Zoekt in de worker de beste setup: uit je bank, of uit alle items die je kunt dragen. */
 export function useOptimizer() {
   const [state, setState] = useState<OptimizerState>({ status: 'idle' });
 
@@ -16,7 +16,8 @@ export function useOptimizer() {
     player: Player;
     encounter: Encounter;
     style: RankingStyle;
-    ownedItemIds: readonly number[];
+    /** Alleen deze items (je bank); null = alle items (best in slot voor je levels). */
+    ownedItemIds: readonly number[] | null;
     includeRestricted: boolean;
     otherLevels: Readonly<Record<string, number>> | null;
   }) => {

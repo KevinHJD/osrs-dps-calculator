@@ -48,6 +48,46 @@ const RESTRICTED_PREFIXES: readonly [prefix: string, label: string][] = [
   ['trailblazer_', 'Leagues'],
 ];
 
+/**
+ * Skillcapes en max capes hebben hun eis niet als draag-eis in de cache; die volgt uit de naam:
+ * "Ranging cape" vraagt 99 Ranged, een max cape vraagt 99 in alle skills.
+ */
+const CAPE_SKILLS: Record<string, string> = {
+  Attack: 'atk',
+  Strength: 'str',
+  Defence: 'def',
+  Ranging: 'ranged',
+  Prayer: 'prayer',
+  Magic: 'magic',
+  Runecraft: 'runecraft',
+  Hitpoints: 'hp',
+  Agility: 'agility',
+  Herblore: 'herblore',
+  Thieving: 'thieving',
+  Crafting: 'crafting',
+  Fletching: 'fletching',
+  Slayer: 'slayer',
+  'Construct.': 'construction',
+  Mining: 'mining',
+  Smithing: 'smithing',
+  Fishing: 'fishing',
+  Cooking: 'cooking',
+  Firemaking: 'firemaking',
+  'Woodcut.': 'woodcutting',
+  Farming: 'farming',
+  Hunter: 'hunter',
+  Sailing: 'sailing',
+};
+
+function capeRequirements(name: string): [string, number][] {
+  if (/\bmax (cape|hood)\b/i.test(name)) {
+    return Object.values(CAPE_SKILLS).map((skill) => [skill, 99]);
+  }
+  const skill = /^(\S+) (cape|hood)$/.exec(name)?.[1];
+  const key = skill === undefined ? undefined : CAPE_SKILLS[skill];
+  return key ? [[key, 99]] : [];
+}
+
 const SKILL_KEYS: Record<string, string> = {
   attack: 'atk',
   strength: 'str',
@@ -245,7 +285,13 @@ async function main(): Promise<void> {
   const labels = await wikiLabels(equipment);
   for (const id of ids) {
     const entry = cache.get(id);
-    const requirements = requirementsOf(entry?.params ?? new Map(), byId.get(id)!);
+    const item = byId.get(id)!;
+    const requirements = requirementsOf(entry?.params ?? new Map(), item);
+    for (const [skill, level] of capeRequirements(item.name)) {
+      const existing = requirements.find(([s]) => s === skill);
+      if (existing) existing[1] = Math.max(existing[1], level);
+      else requirements.push([skill, level]);
+    }
     if (requirements.length > 0) items[String(id)] = requirements;
     const match = RESTRICTED_PREFIXES.find(([prefix]) => entry?.internalName.startsWith(prefix));
     if (match) labels.set(id, (labels.get(id) ?? new Set()).add(match[1]));
