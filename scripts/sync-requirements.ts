@@ -61,6 +61,17 @@ const RESTRICTED_PREFIXES: readonly [prefix: string, label: string][] = [
 const UNRESTRICTED_PREFIXES: readonly string[] = ['barbassault_penance_'];
 
 /**
+ * Namen die altijd buiten de gewone game vallen, ook met dezelfde stats als een gewoon item:
+ * (bh)-items werken alleen in PvP-gebieden, echo-items komen uit Leagues, en (beta)-items uit een
+ * bètawereld.
+ */
+const RESTRICTED_NAMES: readonly [pattern: RegExp, label: string][] = [
+  [/\(bh\)/i, 'Bounty Hunter'],
+  [/^Echo /, 'Leagues'],
+  [/\(beta\)/i, 'Niet meer verkrijgbaar'],
+];
+
+/**
  * Skillcapes en max capes hebben hun eis niet als draag-eis in de cache; die volgt uit de naam:
  * "Ranging cape" vraagt 99 Ranged, een max cape vraagt 99 in alle skills.
  */
@@ -395,6 +406,9 @@ async function main(): Promise<void> {
     }
     if (requirements.length > 0) items[String(id)] = requirements;
     const internalName = entry?.internalName ?? '';
+    for (const [pattern, label] of RESTRICTED_NAMES) {
+      if (pattern.test(item.name)) labels.set(id, (labels.get(id) ?? new Set()).add(label));
+    }
     const match = UNRESTRICTED_PREFIXES.some((prefix) => internalName.startsWith(prefix))
       ? undefined
       : RESTRICTED_PREFIXES.find(([prefix]) => internalName.startsWith(prefix));
@@ -406,8 +420,13 @@ async function main(): Promise<void> {
     equipment.filter((item) => !labels.has(item.id)).map((item) => statsKey(item)),
   );
   for (const [id, set] of labels) {
-    // Een variant met precies dezelfde stats als een gewoon item (ornament, recolour) doet mee.
-    if (regular.has(statsKey(byId.get(id)!))) {
+    // Een variant met precies dezelfde stats als een gewoon item (ornament, recolour) doet mee,
+    // behalve (bh)-, echo- en bèta-items: die bestaan in de gewone game niet.
+    const item = byId.get(id)!;
+    if (
+      regular.has(statsKey(item)) &&
+      !RESTRICTED_NAMES.some(([pattern]) => pattern.test(item.name))
+    ) {
       set.delete(LEAGUES);
       set.delete('Bounty Hunter');
     }

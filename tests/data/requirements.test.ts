@@ -73,6 +73,14 @@ describe('level-eisen uit de game-cache', () => {
     expect(file.restricted['27238']).toBeUndefined(); // Masori body (f)
   });
 
+  it('markeert (bh)-, echo- en bèta-items ook met dezelfde stats als een gewoon item', () => {
+    expect(file.restricted['27904']).toBe('Bounty Hunter'); // Vesta's longsword (bh)
+    expect(file.restricted['24617']).toBe('Bounty Hunter'); // Vesta's blighted longsword
+    expect(file.restricted['30445']).toBe('Leagues'); // Echo ahrim's hood
+    expect(file.restricted['4708']).toBeUndefined(); // Ahrim's hood
+    expect(file.restricted['25496']).toBe('Niet meer verkrijgbaar'); // Crystal body (beta)
+  });
+
   it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {
     expect(file.restricted['26482']).toBeUndefined(); // Abyssal whip (or)
     expect(file.restricted['4151']).toBeUndefined(); // Abyssal whip

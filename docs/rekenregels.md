@@ -167,7 +167,9 @@ prayer-levels (bijv. 74 voor Rigour) en Herblore-levels voor potions komen van d
 (The Gauntlet, Barbarian Assault, LMS, PvP Arena …) en daarnaast via categorieën op de OSRS Wiki:
 alle Leagues, Deadman Mode (seizoensitems) en verdwenen content (bijv. de Wilderness champion
 amulet). Een League-item met dezelfde stats als een gewoon item (een ornament-variant zoals de
-Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Met "Ook items uit
+Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Uitzonderingen op die
+regel: (bh)-items (alleen in PvP-gebieden te gebruiken, ook voor PvM), echo-items uit Leagues en
+(beta)-items tellen nooit mee, ook niet met dezelfde stats als een gewoon item. Met "Ook items uit
 minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien. De beloningen uit Barbarian
 Assault (Penance-uitrusting zoals de fighter torso) draag je overal en tellen dus gewoon mee; alleen
 de BA-pijlen werken alleen in de minigame.
