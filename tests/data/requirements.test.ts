@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MANUAL_REQUIREMENTS, withManualRequirements } from '../../scripts/sync-requirements';
+import {
+  MANUAL_REQUIREMENTS,
+  RESTRICTED_ITEMS,
+  restrictedLabelOf,
+  withManualRequirements,
+} from '../../scripts/sync-requirements';
 import { requirementsFileSchema } from '../../src/data/schema';
 import { combinedRequirements } from '../../src/engine/requirements';
 
@@ -79,6 +84,55 @@ describe('level-eisen uit de game-cache', () => {
   it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {
     expect(file.restricted['26482']).toBeUndefined(); // Abyssal whip (or)
     expect(file.restricted['4151']).toBeUndefined(); // Abyssal whip
+  });
+
+  it('markeert Bounty Hunter-items die alleen in PvP-gebieden werken', () => {
+    for (const id of [
+      27904, // Vesta's longsword (bh): interne naam vestas_longsword_bh
+      27920, // Zuriel's staff (bh)
+      27916, // Morrigan's javelin (bh)
+      27840, // Zuriel's robe top (bh): bh_zuriels_robe_top
+      27851, // Corrupted zuriel's robe top (bh)
+      27861, // Abyssal dagger (bh): bh_abyssal_dagger_imbue
+      27853, // Dark bow (bh)
+      24617, // Vesta's blighted longsword: alleen op Bounty Hunter-werelden
+    ]) {
+      expect([id, file.restricted[String(id)]]).toEqual([id, 'Bounty Hunter']);
+    }
+  });
+
+  it('markeert de Silvthrill ballista en javelin: alleen tijdens The Blood Moon Rises', () => {
+    expect(file.restricted['33800']).toBe('The Blood Moon Rises'); // Silvthrill ballista
+    expect(file.restricted['33801']).toBe('The Blood Moon Rises'); // Silvthrill javelin
+  });
+
+  it('laat de gewone versies en cosmetische Bounty Hunter-items meedoen', () => {
+    for (const id of [
+      4151, // Abyssal whip
+      13265, // Abyssal dagger
+      1305, // Dragon longsword
+      11235, // Dark bow
+      10887, // Barrelchest anchor
+      28031, // Dragon scimitar (cr): cosmetisch, interne naam bh_dragon_scimitar_corrupted
+      28067, // Fighter torso (or): cosmetisch, bh_barbassault_penance_fighter_torso_corrupted
+      24338, // Bounty hunter hat (tier 1): bh_hat_tier1
+      12855, // Hunter's honour
+      830, // Rune javelin: dezelfde stats als de Silvthrill javelin
+      33718, // Hallowed flail: een beloning van The Blood Moon Rises
+    ]) {
+      expect([id, file.restricted[String(id)]]).toEqual([id, undefined]);
+    }
+  });
+
+  it('herkent ze aan de interne naam, de quest-items aan hun id', () => {
+    expect(restrictedLabelOf(0, 'statius_warhammer_bh')).toBe('Bounty Hunter');
+    expect(restrictedLabelOf(0, 'bh_abyssal_dagger_p+_imbue')).toBe('Bounty Hunter');
+    expect(restrictedLabelOf(0, 'bh_morrigans_coif_corrupt')).toBe('Bounty Hunter');
+    expect(restrictedLabelOf(0, 'bh_dragon_claws_corrupted')).toBeUndefined();
+    expect(restrictedLabelOf(0, 'bh_hat_tier3')).toBeUndefined();
+    expect(restrictedLabelOf(0, 'gauntlet_crystal_bow')).toBe('The Gauntlet');
+    expect(restrictedLabelOf(33800, 'myq6_ballista')).toBe(RESTRICTED_ITEMS[33800]);
+    expect(restrictedLabelOf(33715, 'myq6_xp_tome')).toBeUndefined(); // ander item van de quest
   });
 });
 

@@ -220,6 +220,15 @@ amulet). Een League-item met dezelfde stats als een gewoon item (een ornament-va
 Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Met "Ook items uit
 minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien.
 
+Ook Bounty Hunter-items herkent het script aan hun interne naam ("alleen in Bounty Hunter"): de
+(bh)-versies van de uitrusting van de Ancient Warriors (Vesta's longsword (bh), Zuriel's robe top
+(bh) …) en de wapens met een imbue scroll (Abyssal dagger (bh), Dark bow (bh) …) werken alleen in
+PvP-gebieden (Daimon's Crater, Castle Wars, Clan Wars, Soul Wars, de TzHaar Fight Pit en de
+gevechtsringen in een huis of Clan Hall), en Vesta's blighted longsword alleen op Bounty
+Hunter-werelden. De cosmetische Bounty Hunter-items (de hats, de (cr)- en (or)-versies) doen gewoon
+mee. Items die je alleen tijdens een quest gebruikt, staan met de hand in `RESTRICTED_ITEMS`: de
+Silvthrill ballista en javelin ("alleen in The Blood Moon Rises").
+
 ## Level-eisen
 
 De level-eisen komen uit de game-cache (`npm run sync-requirements`): per item maximaal zeven eisen

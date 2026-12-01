@@ -10,9 +10,9 @@
  * lijst die met de hand op de OSRS Wiki is nagekeken (MANUAL_REQUIREMENTS: battlestaves, mystic
  * staves, ongeladen varianten en een selectie veelgebruikte items); de wiki heeft deze eisen niet
  * als gestructureerde data.
- * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame of
- * spelmodus (interne naam in de cache) en uit Leagues, Deadman Mode of content die niet meer
- * bestaat (categorieën op de OSRS Wiki).
+ * Daarnaast markeert het items die je in de gewone game niet kunt gebruiken: uit een minigame,
+ * spelmodus of Bounty Hunter (interne naam in de cache), een paar quest-items (RESTRICTED_ITEMS)
+ * en items uit Leagues, Deadman Mode of content die niet meer bestaat (categorieën op de OSRS Wiki).
  *
  * Achter een HTTP-proxy: start met NODE_USE_ENV_PROXY=1.
  */
@@ -62,16 +62,42 @@ export const MAKE_LEVEL_SKILLS: ReadonlySet<string> = new Set([
 const RANGED_USE_PARAM = 23;
 const RANGED_CATEGORIES = new Set(['Bow', 'Crossbow', 'Thrown', 'Chinchompas']);
 
-/** Interne namen van items die je alleen in een minigame of speciale spelmodus kunt gebruiken. */
-const RESTRICTED_PREFIXES: readonly [prefix: string, label: string][] = [
-  ['gauntlet_', 'The Gauntlet'],
-  ['barbassault_', 'Barbarian Assault'],
-  ['br_', 'Last Man Standing'],
-  ['deadman_', 'Deadman Mode'],
-  ['pvpa_', 'PvP Arena'],
-  ['league_', 'Leagues'],
-  ['trailblazer_', 'Leagues'],
+/**
+ * Interne namen (in de cache) van items die je alleen in een minigame, spelmodus of PvP-gebied kunt
+ * gebruiken, met de naam daarvan.
+ */
+const RESTRICTED_NAMES: readonly [pattern: RegExp, label: string][] = [
+  [/^gauntlet_/, 'The Gauntlet'],
+  [/^barbassault_/, 'Barbarian Assault'],
+  [/^br_/, 'Last Man Standing'],
+  [/^deadman_/, 'Deadman Mode'],
+  [/^pvpa_/, 'PvP Arena'],
+  [/^league_/, 'Leagues'],
+  [/^trailblazer_/, 'Leagues'],
+  // Bounty Hunter: de (bh)-versies werken alleen in Daimon's Crater, Castle Wars, Clan Wars, Soul
+  // Wars, de TzHaar Fight Pit en de gevechtsringen in een huis of Clan Hall, Vesta's blighted
+  // longsword alleen op Bounty Hunter-werelden (OSRS Wiki). Niet alles met bh_ ervoor: de Bounty
+  // hunter hats en de cosmetische (cr)- en (or)-items (bh_dragon_scimitar_corrupted …) werken overal.
+  [/_bh$/, 'Bounty Hunter'], // wapens van de Ancient Warriors, bijv. vestas_longsword_bh
+  [/^bh_.+_imbue$/, 'Bounty Hunter'], // met een imbue scroll, bijv. bh_abyssal_dagger_imbue
+  [/^bh_(vestas|statius|morrigans|zuriels)_/, 'Bounty Hunter'], // armour en blighted longsword
 ];
+
+/**
+ * Items die je alleen tijdens een quest gebruikt, met de hand. Hun interne naam (myq6_…) hebben
+ * alle items van die quest, ook een beloning, dus daar herkent een regel ze niet aan.
+ */
+export const RESTRICTED_ITEMS: Readonly<Record<number, string>> = {
+  33800: 'The Blood Moon Rises', // Silvthrill ballista: alleen tijdens de quest (OSRS Wiki)
+  33801: 'The Blood Moon Rises', // Silvthrill javelin
+};
+
+/** Waarom een item in de gewone game niet bruikbaar is: op de interne naam, of RESTRICTED_ITEMS. */
+export function restrictedLabelOf(id: number, internalName: string): string | undefined {
+  return (
+    RESTRICTED_NAMES.find(([pattern]) => pattern.test(internalName))?.[1] ?? RESTRICTED_ITEMS[id]
+  );
+}
 
 const SKILL_KEYS: Record<string, string> = {
   attack: 'atk',
@@ -488,8 +514,8 @@ async function main(): Promise<void> {
     if (fromCache.length === 0 && MANUAL_REQUIREMENTS[id]) manual.add(id);
     const requirements = withManualRequirements(id, fromCache);
     if (requirements.length > 0) items[String(id)] = requirements;
-    const match = RESTRICTED_PREFIXES.find(([prefix]) => entry?.internalName.startsWith(prefix));
-    if (match) labels.set(id, (labels.get(id) ?? new Set()).add(match[1]));
+    const label = restrictedLabelOf(id, entry?.internalName ?? '');
+    if (label) labels.set(id, (labels.get(id) ?? new Set()).add(label));
   }
   // Een League-item met een tweeling uit de gewone game (dezelfde stats, bijv. een
   // ornament-variant) bestaat ook gewoon; alleen echte League-items vallen af.
