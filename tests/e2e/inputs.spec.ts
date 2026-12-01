@@ -323,3 +323,48 @@ test('de versiekeuze toont elke versie één keer', async ({ page }) => {
   await search.fill('Fortress Guard');
   await expect(page.getByRole('option', { name: 'Fortress Guard' })).toHaveText('Fortress Guard');
 });
+
+test.describe('na een plaatje dat niet laadt, toont dezelfde plek het volgende plaatje weer', () => {
+  test.beforeEach(async ({ page }) => {
+    // Plaatjes van de wiki komen uit de test: deze drie geven een 404, de rest een leeg plaatje.
+    const failing = ['Gemstone_Crab.png', 'Rune_crossbow.png', 'Wooden_shield.png'];
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      'base64',
+    );
+    await page.route(/oldschool\.runescape\.wiki\/images\//, async (route) => {
+      const url = new URL(route.request().url());
+      const file = decodeURIComponent(url.pathname.split('/').pop() ?? '');
+      if (failing.includes(file)) await route.fulfill({ status: 404, body: 'Not Found' });
+      else await route.fulfill({ contentType: 'image/png', body: png });
+    });
+    await open(page);
+  });
+
+  test('de kop van het monster', async ({ page }) => {
+    // Gemstone Crab laadt niet, Vorkath daarna wel.
+    const header = page.locator('.mhead');
+    await expect(header.locator('img')).toHaveCount(0);
+    await chooseMonster(page, 'Vorkath');
+    await expect(header.locator('img')).toHaveAttribute('src', /Vorkath\.png$/);
+  });
+
+  test('een slot in Uitrusting', async ({ page }) => {
+    // De naam van de Rune crossbow, daarna het plaatje van de whip.
+    const weapon = page.locator('.worn .slot-weapon');
+    await weapon.scrollIntoViewIfNeeded();
+    await expect(weapon.locator('.imgfallback')).toHaveText('Rune crossbow');
+    await wear(page, 'Wapen', 'Abyssal whip');
+    await expect(weapon.locator('img')).toHaveAttribute('src', /Abyssal_whip\.png$/);
+  });
+
+  test('het schild in de tekening bij de uitkomst', async ({ page }) => {
+    // Een ander schild verandert de uitkomst niet, dus de tekening wordt niet opnieuw opgebouwd.
+    const fighter = page.locator('.battle .fighter');
+    await wear(page, 'Schild', 'Wooden shield');
+    await expect(fighter.locator('image[href*="Rune_crossbow"]')).toHaveCount(0);
+    await expect(fighter.locator('image[href*="Wooden_shield"]')).toHaveCount(0);
+    await wear(page, 'Schild', 'Bronze sq shield');
+    await expect(fighter.locator('image[href*="Bronze_sq_shield"]')).toHaveCount(1);
+  });
+});

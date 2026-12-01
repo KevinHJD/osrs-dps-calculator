@@ -134,7 +134,10 @@ function Block({ front, side, color }: { front: string; side: string; color: str
   );
 }
 
-/** Plaatje van de wiki in de tekening, met een getekende vorm als het plaatje niet laadt. */
+/**
+ * Plaatje van de wiki in de tekening, met een getekende vorm als het plaatje niet laadt. Een ander
+ * item op dezelfde plek (bijv. een ander schild) probeert het weer.
+ */
 function WikiSprite({
   item,
   x,
@@ -150,8 +153,8 @@ function WikiSprite({
   rotate: number;
   fallback: ReactNode;
 }) {
-  const [failed, setFailed] = useState(false);
-  if (failed || !item.image) return <>{fallback}</>;
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  if (!item.image || failedImage === item.image) return <>{fallback}</>;
   return (
     <image
       href={wikiImage(item.image)}
@@ -160,7 +163,7 @@ function WikiSprite({
       width={size}
       height={size}
       transform={`rotate(${rotate} ${x + size / 2} ${y + size / 2})`}
-      onError={() => setFailed(true)}
+      onError={() => setFailedImage(item.image)}
     />
   );
 }
