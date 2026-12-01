@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { hasInfiniteHp, type CalcResult, type Encounter } from '../../engine';
-import { useLayoutStore } from '../../state/layout';
 import { formatClock, formatDps, formatInteger, formatPercent } from '../format';
 
 /**
@@ -16,7 +15,6 @@ export function MiniBar({
   result: CalcResult;
   encounter: Encounter;
 }) {
-  const layout = useLayoutStore((state) => state.layout);
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -27,7 +25,7 @@ export function MiniBar({
     });
     observer.observe(figures);
     return () => observer.disconnect();
-  }, [layout]);
+  }, []);
 
   const infinite = hasInfiniteHp(encounter.monster);
   const xp = Object.entries(result.xpPerHour).find(([skill]) => skill !== 'hp')?.[1] ?? 0;

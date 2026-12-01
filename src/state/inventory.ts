@@ -82,22 +82,6 @@ export function wearFromInventory(
   return { setup: { ...setup, equipment: withoutEmpty(equipment) }, slots: placed };
 }
 
-/** Een gedragen item uitdoen: het gaat naar het eerste lege vakje van de inventaris. */
-export function removeToInventory(
-  setup: Setup,
-  slots: InventorySlots,
-  slot: EquipmentSlot,
-): GameAction {
-  const id = setup.equipment[slot];
-  if (id === undefined) return { setup, slots: [...slots] };
-  const placed = putInFreeSlots([...slots], [id]);
-  if (!placed) return { setup, slots: [...slots], message: FULL };
-  return {
-    setup: { ...setup, equipment: withoutEmpty({ ...setup.equipment, [slot]: undefined }) },
-    slots: placed,
-  };
-}
-
 /** Items toevoegen aan de eerste lege vakjes (wat niet past, valt af); geeft het aantal terug. */
 export function addToInventory(
   slots: InventorySlots,

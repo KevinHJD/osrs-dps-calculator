@@ -81,8 +81,7 @@ export function InventoryPanel({ player, encounter }: { player: Player; encounte
   };
 
   return (
-    <fieldset>
-      <legend>Inventaris</legend>
+    <div className="invpanel">
       <div className="invsearch">
         <label htmlFor="inv-search">Item zoeken en in je inventaris zetten</label>
         <input
@@ -166,9 +165,9 @@ export function InventoryPanel({ player, encounter }: { player: Player; encounte
         </p>
       )}
       <p className="info">
-        Klik op een item om het aan te trekken; wat je droeg, komt ervoor terug. Bij Uitrusting doe
-        je gear uit door erop te klikken. Rechtsklik of "Weggooien" haalt een item weg.
+        Klik op een item om het aan te trekken; wat je droeg, komt in dat vakje terug. Zo wissel je
+        met één klik tussen twee items. Rechtsklik of "Weggooien" haalt een item weg.
       </p>
-    </fieldset>
+    </div>
   );
 }

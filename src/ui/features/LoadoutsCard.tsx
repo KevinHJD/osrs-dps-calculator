@@ -48,9 +48,11 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
   };
 
   return (
-    <section className="card loadouts" aria-label="Loadouts">
+    <details className="card loadouts" open={loadouts.length > 0}>
+      <summary>
+        Loadouts vergelijken <small>({loadouts.length} opgeslagen)</small>
+      </summary>
       <div className="rhead">
-        <h2>Loadouts vergelijken</h2>
         <button type="button" className="act" onClick={() => void copyLink()}>
           Link naar deze instelling kopiëren
         </button>
@@ -144,6 +146,6 @@ export function LoadoutsCard({ encounter }: { encounter: Encounter }) {
         Alle loadouts tegen {encounter.monster.name}, met de levels van elke loadout. Ze blijven in
         deze browser bewaard; de link bevat alleen de huidige instelling.
       </p>
-    </section>
+    </details>
   );
 }
