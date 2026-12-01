@@ -8,8 +8,16 @@ export interface DefenceReductions {
   elderMaul: number;
   /** Totale schade van Bandos godsword-specials. */
   bgs: number;
-  /** Aantal geraakte Arclight/Emberlight-specials. */
+  /** Aantal geraakte Arclight-specials. */
   arclight: number;
+  /** Aantal geraakte Emberlight-specials. */
+  emberlight: number;
+  /** Aantal geraakte Tonalztics of glory-specials. */
+  tonalztic: number;
+  /** Totale schade van Seercull-specials. */
+  seercull: number;
+  /** Aantal geraakte Eye of ayak-specials. */
+  ayak: number;
   accursed: boolean;
   vulnerability: boolean;
 }
@@ -17,12 +25,18 @@ export interface DefenceReductions {
 /** Alles wat bij het gevecht hoort naast de speler: het monster en de raid-instellingen. */
 export interface Encounter {
   monster: Monster;
-  toa: { raidLevel: number; partySize: number; pathLevel: number };
-  cox: { partySize: number; challengeMode: boolean };
-  tob: { partySize: number; hardMode: boolean };
-  defenceReductions: DefenceReductions;
-  /** Huidige HP als die afwijkt van het maximum; null = vol. */
+  /** Aantal spelers in de raid (CoX, ToB, ToA). */
+  partySize: number;
+  toa: { raidLevel: number; pathLevel: number };
+  cox: {
+    challengeMode: boolean;
+    partyMaxCombatLevel: number;
+    partySumMiningLevel: number;
+    partyMaxHpLevel: number;
+  };
+  /** Huidige HP; null = volle HP (na schaling). */
   currentHp: number | null;
-  /** Speler staat binnen melee-afstand (o.a. Royal Titans). */
-  inMeleeRange: boolean;
+  /** Fase of situatie, bijv. 'Out of Melee Range' bij de Royal Titans; zie monsterPhases(). */
+  phase: string | null;
+  defenceReductions: DefenceReductions;
 }

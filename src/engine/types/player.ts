@@ -29,7 +29,24 @@ export interface Skills {
   magic: number;
   hp: number;
   prayer: number;
+  /** Mining, herblore en farming spelen mee bij enkele wapens en potions. */
+  mining: number;
+  herblore: number;
+  farming: number;
 }
+
+export const SKILL_KEYS = [
+  'atk',
+  'str',
+  'def',
+  'ranged',
+  'magic',
+  'hp',
+  'prayer',
+  'mining',
+  'herblore',
+  'farming',
+] as const satisfies readonly (keyof Skills)[];
 
 /** Prayers die de berekening beïnvloeden (namen volgen de wiki-calculator). */
 export const PRAYERS = [
@@ -58,8 +75,12 @@ export const PRAYERS = [
 ] as const;
 export type PrayerId = (typeof PRAYERS)[number];
 
-/** Potions en andere boosts; divine- en bastion-varianten geven dezelfde boost als hun basis. */
+/**
+ * Potions en andere boosts (namen volgen de wiki-calculator); divine- en bastion-varianten geven
+ * dezelfde boost als hun basis.
+ */
 export const POTIONS = [
+  'ancient',
   'attack',
   'strength',
   'defence',
@@ -76,7 +97,6 @@ export const POTIONS = [
   'overload',
   'overload_plus',
   'smelling_salts',
-  'ancient_brew',
   'forgotten_brew',
   'moonlight',
   'ruby_harvest',
@@ -85,22 +105,36 @@ export const POTIONS = [
 ] as const;
 export type PotionId = (typeof POTIONS)[number];
 
+/** Overige effecten; namen en standaardwaarden volgen de wiki-calculator. */
 export interface PlayerBuffs {
   onSlayerTask: boolean;
-  kandarinHardDiary: boolean;
   inWilderness: boolean;
-  /** Charge-spell actief (fase 4). */
+  /** Kandarin hard diary voltooid (10% meer kans op een bolt-effect). */
+  kandarinDiary: boolean;
   chargeSpell: boolean;
+  markOfDarknessSpell: boolean;
+  forinthrySurge: boolean;
+  soulreaperStacks: number;
+  baAttackerLevel: number;
+  /** Afstand tot het doel in tiles (chinchompa's). */
+  chinchompaDistance: number;
+  usingSunfireRunes: boolean;
+  fragmentOfWind: boolean;
+  fragmentOfWater: boolean;
+  fragmentOfEarth: boolean;
+  fragmentOfFire: boolean;
 }
 
 export interface Player {
   skills: Skills;
-  /** Boosts boven het basislevel; afgeleid van potions en handmatig aan te passen. */
-  boosts: Skills;
+  /** Handmatige boost per skill; overschrijft voor die skill de boost van de potions. */
+  boostOverrides: Partial<Skills>;
   potions: PotionId[];
   prayers: PrayerId[];
   style: CombatStyle;
   equipment: Record<EquipmentSlot, EquipmentPiece | null>;
+  /** Item-id van de dart in de blowpipe; alleen van belang bij een blowpipe. */
+  blowpipeDartId: number | null;
   /** Gekozen spell (vanaf fase 4). */
   spell: Spell | null;
   buffs: PlayerBuffs;
