@@ -118,7 +118,9 @@ Loadouts bewaren de speler-kant van een instelling (levels, gear, stijl, potion,
 browser en worden vergeleken tegen het monster dat je nu hebt gekozen. Een deeplink zet de hele
 instelling gecomprimeerd in het #-deel van de URL; er gaat niets naar een server. Je RuneScape-naam
 gaat niet mee: levels uit de hiscores worden in de link gewone ingevulde levels. "Kopieer voor
-Discord" zet zo'n link met de uitkomst als korte tekst op je klembord.
+Discord" zet zo'n link met de uitkomst als korte tekst op je klembord. Een link werkt ook in een
+tabblad waar de app al openstaat (dan verandert alleen het #-deel). Na het laden haalt de app de
+link uit de adresbalk, zodat herladen je latere wijzigingen niet vervangt door die van de link.
 
 Een link, de opgeslagen instelling en elke opgeslagen loadout worden bij het openen gecontroleerd
 (`sanitizeSetup` in `src/state/setup.ts`), ook als ze van dezelfde versie zijn. Wat ontbreekt of

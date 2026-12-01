@@ -124,6 +124,44 @@ test('een kapotte opgeslagen instelling en loadouts laten de pagina niet leeg', 
   ]);
 });
 
+test('een link in een tabblad waar de app al openstaat, laadt ook', async ({ page }) => {
+  await open(page);
+  const setup = await storedSetup(page);
+  await page.evaluate(() => Object.assign(window, { zelfdePagina: true }));
+  // De naam bevat ook de boost van de potion, bijv. "Ranged +13".
+  const ranged = page.getByRole('spinbutton', { name: /^Ranged\b/ });
+
+  // Zoals een link in de adresbalk van dit tabblad: alleen het #-deel verandert.
+  await page.goto(
+    link({
+      v: 3,
+      setup: {
+        ...setup,
+        monster: { name: 'Vorkath', version: '' },
+        skills: { ...(setup.skills as object), ranged: 90 },
+      },
+    }),
+  );
+  await expect(monsterShown(page)).toHaveText('Vorkath');
+  await expect(ranged).toHaveValue('90');
+  await expect(page).not.toHaveURL(/#s=/);
+
+  // Zoals een klik op een link binnen dezelfde pagina.
+  await page.evaluate(
+    (hash) => (window.location.hash = hash),
+    link({ v: 3, setup: { ...setup, monster: { name: 'Zulrah', version: 'Serpentine' } } }),
+  );
+  await expect(monsterShown(page)).toHaveText('Zulrah');
+  await expect(page).not.toHaveURL(/#s=/);
+  expect(await page.evaluate(() => 'zelfdePagina' in window)).toBe(true);
+
+  // Wat je daarna aanpast, blijft staan na herladen (de link staat niet meer in de adresbalk).
+  await ranged.fill('75');
+  await page.reload();
+  await expect(monsterShown(page)).toHaveText('Zulrah');
+  await expect(ranged).toHaveValue('75');
+});
+
 test('na een onverwachte fout kun je opnieuw beginnen met de standaardinstelling', async ({
   page,
   context,
@@ -137,12 +175,21 @@ test('na een onverwachte fout kun je opnieuw beginnen met de standaardinstelling
   });
   await open(page);
   const setup = await storedSetup(page);
+  const vorkath = link({ v: 3, setup: { ...setup, monster: { name: 'Vorkath', version: '' } } });
   await page.goto('about:blank');
-  await page.goto(link({ v: 3, setup: { ...setup, monster: { name: 'Vorkath', version: '' } } }));
+  await page.goto(vorkath);
   await expect(crashNotice(page)).toBeVisible();
 
   // De kapotte instelling is bewaard, maar ook na herladen blijft de pagina niet leeg.
   await page.reload();
+  await expect(crashNotice(page)).toBeVisible();
+
+  // Een geldige link helpt ook.
+  await page.goto(
+    link({ v: 3, setup: { ...setup, monster: { name: 'Zulrah', version: 'Serpentine' } } }),
+  );
+  await expect(monsterShown(page)).toHaveText('Zulrah');
+  await page.goto(vorkath);
   await expect(crashNotice(page)).toBeVisible();
 
   await page.getByRole('button', { name: 'Opnieuw beginnen met de standaardinstelling' }).click();

@@ -82,14 +82,20 @@ function Calculator() {
   const setup = useSetupStore((state) => state.setup);
   const init = useSetupStore((state) => state.init);
   useEffect(() => {
+    const openLink = () => {
+      const fromLink = decodeSetup(window.location.hash);
+      if (fromLink) {
+        init(fromLink);
+        clearSetupHash();
+      }
+      return fromLink !== null;
+    };
     // Een deeplink (#s=…) gaat voor; daarna de opgeslagen instelling; anders de standaard.
-    const fromLink = decodeSetup(window.location.hash);
-    if (fromLink) {
-      init(fromLink);
-      clearSetupHash();
-    } else if (!useSetupStore.getState().setup) {
-      init(createDefaultSetup(data));
-    }
+    if (!openLink() && !useSetupStore.getState().setup) init(createDefaultSetup(data));
+    // Ook een link die je opent in een tabblad waar de app al openstaat: dan verandert alleen het
+    // #-deel en laadt de pagina niet opnieuw.
+    window.addEventListener('hashchange', openLink);
+    return () => window.removeEventListener('hashchange', openLink);
   }, [init, data]);
   if (!setup) return null;
   // Gaat er bij het tekenen toch iets mis, dan blijft de pagina niet leeg (en daarna bij elk
