@@ -44,8 +44,9 @@ Na elke stap wordt naar beneden afgerond.
   is daardoor iets hoger dan accuracy × max hit / 2.
 - **Kandarin hard diary staat standaard aan**, net als op de website: bolt-effecten hebben dan 10%
   meer kans (ruby 6% → 6,6%).
-- **Max hit** toont de gewone max hit (bijv. 19). De hoogst mogelijke schade met effecten staat
-  apart (`maxHitWithEffects`, bijv. 60 bij een ruby-effect tegen de Gemstone Crab).
+- **Max hit** toont de gewone max hit (bijv. 19): de basis-max hit, of lager als het monster de
+  schade begrenst (bijv. 23 tegen de Olm-klauwen in plaats van 70). De hoogst mogelijke schade met
+  effecten staat apart (`maxHitWithEffects`, bijv. 60 bij een ruby-effect tegen de Gemstone Crab).
 - **Huidige HP** is standaard de maximale HP na schaling (ToA, CoX, ToB), zoals op de website.
 - **Oneindig HP** (Gemstone Crab): het ruby-effect is dan 60 en er wordt geen kill-tijd berekend.
 
@@ -62,12 +63,26 @@ Kandarin diary en zonder de regel "geslaagde hit minimaal 1". De golden tests re
 
 ## Ranglijst
 
-De ranglijst (`rankRangedCombos`, in de app in een Web Worker) combineert elk ranged wapen met alle
-ammo die het volgens de wiki-calculator kan gebruiken (`ammoApplicability`), en elke blowpipe met
-alle darts. Levels, prayers, potions en de rest van de uitrusting blijven gelijk. De stijl met
+De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
+
+- **Ranged:** elk ranged wapen met alle ammo die het volgens de wiki-calculator kan gebruiken
+  (`ammoApplicability`), en elke blowpipe met alle darts.
+- **Melee:** elk wapen met elk van zijn melee-stijlen; per wapen telt de beste stijl. Unarmed-items
+  (greegrees, questitems) doen niet mee.
+- **Magic:** powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
+  je bij Speler hebt gekozen.
+
+Bij ranged Levels, prayers, potions en de rest van de uitrusting blijven gelijk. De stijl met
 dezelfde stance (bijv. rapid) wordt gekozen. Weggelaten worden: cosmetische varianten, lege of kapotte
 versies en (standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is HP ÷ DPS,
 zonder overkill; de kill-tijd bovenaan de pagina is exact.
+
+## Hiscores
+
+"Levels ophalen" leest de levels uit de officiële OSRS-hiscores, via de proxy van de OSRS Wiki (Jagex
+staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler; de overige levels
+(Slayer, Hunter …) gebruikt de app voor de level-eisen. Skills die te laag zijn om in de hiscores te
+staan, blijven ongewijzigd.
 
 ## Level-eisen
 

@@ -27,11 +27,17 @@ export function combinedRequirements(
 const isTrackedSkill = (skill: string, skills: Skills): skill is keyof Skills => skill in skills;
 
 /**
- * Eisen waaraan de speler niet voldoet. Skills die we niet bijhouden (bijv. Slayer of Hunter)
- * tellen als behaald; de app toont ze wel.
+ * Eisen waaraan de speler niet voldoet. Voor skills buiten combat (bijv. Slayer of Hunter) kijken
+ * we in `otherLevels` (uit de hiscores); onbekende skills tellen als behaald.
  */
-export const missingRequirements = (
+export function missingRequirements(
   requirements: readonly Requirement[],
   skills: Skills,
-): Requirement[] =>
-  requirements.filter((r) => isTrackedSkill(r.skill, skills) && skills[r.skill] < r.level);
+  otherLevels: Readonly<Record<string, number>> = {},
+): Requirement[] {
+  return requirements.filter((r) => {
+    if (isTrackedSkill(r.skill, skills)) return skills[r.skill] < r.level;
+    const level = otherLevels[r.skill];
+    return level !== undefined && level < r.level;
+  });
+}

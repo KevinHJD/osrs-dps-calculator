@@ -1,4 +1,5 @@
 import type { EquipmentPiece } from './equipment';
+import type { CombatStyle } from './player';
 
 /** Eén tussenstap van de berekening, voor de toelichting in de app. */
 export interface CalcStep {
@@ -37,6 +38,8 @@ export interface RankingRow {
   weapon: EquipmentPiece;
   /** Ammo, of bij een blowpipe de dart; null als het wapen geen ammo gebruikt. */
   ammo: EquipmentPiece | null;
+  /** Aanvalsstijl waarmee deze regel is berekend (de beste van het wapen). */
+  style: CombatStyle;
   result: CalcResult;
   /** Gecombineerde level-eisen van wapen en ammo (leeg als ze niet zijn meegegeven). */
   requirements: { skill: string; level: number }[];

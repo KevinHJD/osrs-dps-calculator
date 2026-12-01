@@ -286,6 +286,64 @@ button.link {
   position: relative;
 }
 
+.hiscores .inline {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.hiscores .inline button,
+.tabs button {
+  flex: none;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--inset);
+  border: 2px solid var(--orange);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.hiscores .inline button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.info.err {
+  color: #ff9a7a;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tabs button {
+  min-height: 36px;
+  margin: 0;
+  color: var(--ink);
+  background: var(--parch2);
+  border-color: var(--edge);
+}
+
+.tabs button[aria-pressed='true'] {
+  color: var(--yellow);
+  background: #6b4a1c;
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+
+.rfilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-bottom: 6px;
+}
+
 .options {
   position: absolute;
   z-index: 10;
@@ -582,14 +640,20 @@ button.link {
 
 .hero h2 {
   margin: 0;
-  font-size: clamp(21px, 2.6vw, 28px);
-  line-height: 1.15;
+  font:
+    700 clamp(20px, 2.4vw, 26px) / 1.2 Inter,
+    system-ui,
+    sans-serif;
 }
 
 .vs {
-  margin: 2px 0 12px;
+  margin: 4px 0 14px;
   font-size: 15px;
   color: var(--ink-muted);
+}
+
+.vs b {
+  color: var(--ink);
 }
 
 .splat {
@@ -601,7 +665,7 @@ button.link {
 }
 
 .splat text {
-  font-family: var(--display);
+  font-family: Inter, system-ui, sans-serif;
 }
 
 .splat.pop {
@@ -622,8 +686,8 @@ button.link {
 
 .figs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr));
-  gap: 10px 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
   margin: 0;
 }
 
@@ -646,14 +710,9 @@ button.link {
   white-space: nowrap;
 }
 
-.figs .main {
-  grid-column: 1 / -1;
-}
-
-.figs .main dd {
-  font-family: var(--display);
-  font-size: clamp(34px, 5vw, 48px);
-  line-height: 1.05;
+.figs .primary dd {
+  font-size: clamp(28px, 3.4vw, 36px);
+  line-height: 1.1;
   color: var(--redd);
 }
 
@@ -903,6 +962,10 @@ button.link {
     max-width: 160px;
   }
 
+  .figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .levels {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -929,5 +992,170 @@ button.link {
 @media (prefers-reduced-motion: reduce) {
   .splat.pop {
     animation: none;
+  }
+}
+
+/* Gevecht bovenaan de uitkomst */
+.battle {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 112px;
+  padding: 0 12% 6px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: linear-gradient(#c8b685 0 78%, #9c8656 78% 100%);
+  box-shadow: inset 0 0 0 2px var(--parch2);
+}
+
+.fighter {
+  width: 64px;
+  height: 96px;
+  flex: none;
+  transform-origin: 50% 90%;
+}
+
+.foe {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  width: 96px;
+  height: 96px;
+}
+
+.foe .wikiimg {
+  image-rendering: auto;
+}
+
+.tiny-splat {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  translate: -50% 0;
+  min-width: 34px;
+  padding: 4px 6px;
+  text-align: center;
+  font:
+    700 18px/1 Inter,
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: radial-gradient(circle at 40% 35%, #ef5a3f, #a3150f 70%);
+  border: 2px solid #3b0805;
+  border-radius: 45% 55% 50% 50%;
+  text-shadow: 1px 1px 0 #3b0805;
+  opacity: 0;
+  animation: splat 1.4s ease-out 0.75s both;
+}
+
+.tiny-splat.miss {
+  background: radial-gradient(circle at 40% 35%, #5aa0ff, #1f4fa3 70%);
+}
+
+.shot {
+  position: absolute;
+  left: calc(12% + 58px);
+  bottom: 52px;
+  opacity: 0;
+  animation: fly 0.45s ease-in 0.3s both;
+}
+
+.shot-ranged {
+  width: 26px;
+  height: 3px;
+  background: linear-gradient(90deg, #7a5528 80%, #d9d9d9 80%);
+}
+
+.shot-magic {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 20%, #7fd0ff 45%, rgb(47 79 154 / 0%) 72%);
+}
+
+.battle-ranged .fighter,
+.battle-magic .fighter {
+  animation: recoil 0.5s ease-out 0.15s;
+}
+
+.battle-melee .fighter {
+  animation: lunge 0.9s ease-in-out 0.1s;
+}
+
+.foe.struck {
+  animation: shake 0.35s ease-in-out 0.75s;
+}
+
+@keyframes fly {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(calc(76cqw - 100px));
+  }
+}
+
+.battle {
+  container-type: inline-size;
+}
+
+@keyframes recoil {
+  40% {
+    transform: rotate(-6deg) translateX(-3px);
+  }
+}
+
+@keyframes lunge {
+  45% {
+    transform: translateX(calc(76cqw - 150px)) rotate(8deg);
+  }
+  60% {
+    transform: translateX(calc(76cqw - 150px)) rotate(-4deg);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(4px);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes splat {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  25% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle *,
+  .battle .fighter {
+    animation: none !important;
+  }
+  .tiny-splat {
+    opacity: 1;
   }
 }

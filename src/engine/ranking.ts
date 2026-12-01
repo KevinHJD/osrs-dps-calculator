@@ -1,12 +1,25 @@
 import { calculate, combatStylesFor } from './calculate';
 import { combinedRequirements, type RequirementsTable } from './requirements';
-import type { Encounter, EquipmentPiece, Player, RankingRow, WeaponCategory } from './types';
+import type {
+  CombatStyle,
+  Encounter,
+  EquipmentPiece,
+  Player,
+  RankingRow,
+  WeaponCategory,
+} from './types';
 import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki/lib/Equipment';
+
+export type RankingStyle = 'ranged' | 'melee' | 'magic';
 
 const RANGED_CATEGORIES: readonly WeaponCategory[] = ['Bow', 'Crossbow', 'Thrown', 'Chinchompas'];
 const UNUSABLE_VERSION = /empty|uncharged|inactive|broken|locked/i;
+const CAST_STANCES = new Set(['Autocast', 'Defensive Autocast', 'Manual Cast']);
+const MELEE_TYPES = new Set(['stab', 'slash', 'crush']);
 
 export interface RankOptions {
+  /** Welke vechtstijl: ranged (standaard), melee of magic. */
+  style?: RankingStyle;
   /** Alleen items met deze id's meenemen, bijvoorbeeld de items uit "Mijn bank". */
   ownedItemIds?: ReadonlySet<number>;
   /** Level-eisen per item, om bij elke regel de eisen te tonen. */
@@ -30,31 +43,34 @@ function candidates(items: readonly EquipmentPiece[], options: RankOptions): Equ
 
 const isBlowpipe = (weapon: EquipmentPiece): boolean => /blowpipe/i.test(weapon.name);
 
-/**
- * Alle ranged wapen- en ammo-combinaties tegen het monster, van hoog naar laag op DPS.
- * De rest van de uitrusting, de levels, prayers en potions blijven zoals in `base`.
- */
-export function rankRangedCombos(
-  base: Player,
-  encounter: Encounter,
-  items: readonly EquipmentPiece[],
-  options: RankOptions = {},
-): RankingRow[] {
-  const usable = candidates(items, options);
-  const weapons = usable.filter(
-    (item) => item.slot === 'weapon' && RANGED_CATEGORIES.includes(item.category as WeaponCategory),
-  );
+interface Attempt {
+  weapon: EquipmentPiece;
+  ammo: EquipmentPiece | null;
+  style: CombatStyle;
+  player: Player;
+}
+
+function withWeapon(base: Player, weapon: EquipmentPiece, style: CombatStyle): Player {
+  return {
+    ...base,
+    style,
+    equipment: { ...base.equipment, weapon, ...(weapon.isTwoHanded ? { shield: null } : {}) },
+  };
+}
+
+/** Ranged: elk wapen met alle ammo die het kan gebruiken (blowpipes met alle darts). */
+function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
   const ammo = usable.filter((item) => item.slot === 'ammo');
   const darts = usable.filter(
     (item) => item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name),
   );
-
-  const rows: RankingRow[] = [];
-  for (const weapon of weapons) {
-    const styles = combatStylesFor(weapon).filter((style) => style.type === 'ranged');
+  const attempts: Attempt[] = [];
+  for (const weapon of usable) {
+    if (weapon.slot !== 'weapon' || !RANGED_CATEGORIES.includes(weapon.category as WeaponCategory))
+      continue;
+    const styles = combatStylesFor(weapon).filter((s) => s.type === 'ranged');
     const style = styles.find((s) => s.stance === base.style.stance) ?? styles[0];
     if (!style) continue;
-
     const blowpipe = isBlowpipe(weapon);
     const validAmmo = ammo.filter(
       (item) => ammoApplicability(weapon.id, item.id) === AmmoApplicability.INCLUDED,
@@ -64,25 +80,94 @@ export function rankRangedCombos(
       : validAmmo.length > 0
         ? validAmmo
         : [null];
-
     for (const option of choices) {
-      const player: Player = {
-        ...base,
-        style,
-        equipment: {
-          ...base.equipment,
-          weapon,
-          ...(weapon.isTwoHanded ? { shield: null } : {}),
-          ...(!blowpipe && option ? { ammo: option } : {}),
-        },
-        blowpipeDartId: blowpipe ? (option?.id ?? null) : base.blowpipeDartId,
-      };
-      const result = calculate(player, encounter, { killTime: false, steps: false });
-      const requirements = options.requirements
-        ? combinedRequirements([weapon.id, option?.id], options.requirements)
-        : [];
-      rows.push({ weapon, ammo: option, result, requirements });
+      const player = withWeapon(base, weapon, style);
+      if (!blowpipe && option) player.equipment = { ...player.equipment, ammo: option };
+      player.blowpipeDartId = blowpipe ? (option?.id ?? null) : base.blowpipeDartId;
+      attempts.push({ weapon, ammo: option, style, player });
     }
   }
-  return rows.sort((a, b) => b.result.dps - a.result.dps);
+  return attempts;
 }
+
+/** Melee: elk wapen met elk van zijn melee-stijlen (de beste stijl telt). */
+function meleeAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
+  const attempts: Attempt[] = [];
+  for (const weapon of usable) {
+    // Unarmed-items (greegrees, questitems) slaan net zo hard als je vuisten: niet in de ranglijst.
+    if (weapon.slot !== 'weapon' || !weapon.category || weapon.category === 'Unarmed') continue;
+    for (const style of combatStylesFor(weapon)) {
+      if (!style.type || !MELEE_TYPES.has(style.type)) continue;
+      attempts.push({ weapon, ammo: null, style, player: withWeapon(base, weapon, style) });
+    }
+  }
+  return attempts;
+}
+
+/**
+ * Magic: powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
+ * de speler heeft gekozen (zonder gekozen spell alleen de powered staves).
+ */
+function magicAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
+  const attempts: Attempt[] = [];
+  for (const weapon of usable) {
+    if (weapon.slot !== 'weapon') continue;
+    for (const style of combatStylesFor(weapon)) {
+      if (style.type !== 'magic') continue;
+      const casts = CAST_STANCES.has(style.stance);
+      if (casts && (!base.spell || style.stance !== 'Autocast')) continue;
+      const player = withWeapon(base, weapon, style);
+      if (!casts) player.spell = null;
+      attempts.push({ weapon, ammo: null, style, player });
+    }
+  }
+  return attempts;
+}
+
+/**
+ * Alle wapencombinaties voor een vechtstijl tegen het monster, van hoog naar laag op DPS. Per
+ * wapen (en ammo) telt de beste aanvalsstijl. De rest van de uitrusting, de levels, prayers en
+ * potions blijven zoals in `base`.
+ */
+export function rankCombos(
+  base: Player,
+  encounter: Encounter,
+  items: readonly EquipmentPiece[],
+  options: RankOptions = {},
+): RankingRow[] {
+  const usable = candidates(items, options);
+  const style = options.style ?? 'ranged';
+  const attempts =
+    style === 'melee'
+      ? meleeAttempts(base, usable)
+      : style === 'magic'
+        ? magicAttempts(base, usable)
+        : rangedAttempts(base, usable);
+
+  const best = new Map<string, RankingRow>();
+  for (const attempt of attempts) {
+    const result = calculate(attempt.player, encounter, { killTime: false, steps: false });
+    if (result.dps <= 0) continue;
+    const key = `${attempt.weapon.id}|${attempt.ammo?.id ?? ''}`;
+    const current = best.get(key);
+    if (current && current.result.dps >= result.dps) continue;
+    best.set(key, {
+      weapon: attempt.weapon,
+      ammo: attempt.ammo,
+      style: attempt.style,
+      result,
+      requirements: options.requirements
+        ? combinedRequirements([attempt.weapon.id, attempt.ammo?.id], options.requirements)
+        : [],
+    });
+  }
+  return [...best.values()].sort((a, b) => b.result.dps - a.result.dps);
+}
+
+/** Ranglijst voor ranged (bestaande naam, blijft werken). */
+export const rankRangedCombos = (
+  base: Player,
+  encounter: Encounter,
+  items: readonly EquipmentPiece[],
+  options: Omit<RankOptions, 'style'> = {},
+): RankingRow[] => rankCombos(base, encounter, items, { ...options, style: 'ranged' });

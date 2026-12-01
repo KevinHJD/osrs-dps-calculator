@@ -2,11 +2,15 @@ import {
   combinedRequirements,
   hasInfiniteHp,
   missingRequirements,
+  monsterXpModifier,
+  playerBoosts,
   type CalcResult,
   type Encounter,
   type Player,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
+import { useSetup } from '../../state/setup';
+import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
 import { itemLabel, skillLabel } from '../labels';
@@ -20,7 +24,25 @@ const XP_LABELS: Record<string, string> = {
   hp: 'Hitpoints',
 };
 
-/** De uitkomst: hitsplat met de max hit, kill-tijd, DPS, accuracy en XP per uur. */
+/** Het level waarmee wordt aangevallen, bijv. "Ranged 66 + 10 = 76". */
+function attackLevelText(player: Player): string | null {
+  const skill =
+    player.style.type === 'ranged'
+      ? 'ranged'
+      : player.style.type === 'magic'
+        ? 'magic'
+        : player.style.type
+          ? 'str'
+          : null;
+  if (!skill) return null;
+  const level = player.skills[skill];
+  const boost = playerBoosts(player)[skill];
+  return boost
+    ? `${skillLabel(skill)} ${level} + ${boost} = ${level + boost}`
+    : `${skillLabel(skill)} ${level}`;
+}
+
+/** De uitkomst: hitsplat met de max hit, DPS, accuracy, kill-tijd en XP per uur. */
 export function ResultCard({
   player,
   encounter,
@@ -31,92 +53,114 @@ export function ResultCard({
   result: CalcResult;
 }) {
   const data = useGameData();
+  const setup = useSetup();
   const { weapon, ammo } = player.equipment;
   const blowpipe = weapon !== null && /blowpipe/i.test(weapon.name);
   const second = blowpipe ? (data.itemsById.get(player.blowpipeDartId ?? -1) ?? null) : ammo;
   const infinite = hasInfiniteHp(encounter.monster);
-  const xp = Object.entries(result.xpPerHour).filter(([skill]) => skill !== 'hp');
+  const [xpSkill, xpValue] = Object.entries(result.xpPerHour).find(([skill]) => skill !== 'hp') ?? [
+    '',
+    0,
+  ];
+  const hpXp = result.xpPerHour.hp ?? 0;
+  const xpModifier = monsterXpModifier(encounter.monster);
   const missing = missingRequirements(
     combinedRequirements([weapon?.id, second?.id], data.requirements),
     player.skills,
+    setup.otherLevels,
   );
+  const levelText = attackLevelText(player);
 
-  const notes: { text: string; tone?: 'bad' | 'good' }[] = [];
+  const notes: { text: string; tone?: 'bad' }[] = [];
   if (missing.length > 0) {
     notes.push({
       tone: 'bad',
       text: `Hiervoor heb je nodig: ${missing.map((r) => `${r.level} ${skillLabel(r.skill)}`).join(', ')}.`,
     });
   }
-  if (result.dps === 0)
-    notes.push({ tone: 'bad', text: 'Dit monster is immuun voor deze aanval.' });
-  if (result.maxHitWithEffects > result.maxHit) {
+  if (result.dps === 0) {
     notes.push({
-      text: `Met een speciaal effect (bijv. een bolt-effect) kan één aanval tot ${result.maxHitWithEffects} schade doen.`,
+      tone: 'bad',
+      text: 'Dit monster is immuun voor deze aanval: je doet geen schade.',
     });
   }
-  if (result.xpPerHour.hp) {
+  if (result.maxHitWithEffects > result.maxHit) {
     notes.push({
-      text: `Daarnaast ${formatInteger(Math.round(result.xpPerHour.hp))} Hitpoints-XP per uur.`,
+      text: `${second ? `Het effect van ${second.name}` : 'Een speciaal effect'} kan één aanval tot ${result.maxHitWithEffects} schade laten doen. Dat zit al in de DPS.`,
+    });
+  }
+  if (infinite) {
+    notes.push({
+      text: `${encounter.monster.name} heeft oneindig HP, dus er is geen kill-tijd.${xpModifier !== 1 ? ` Je krijgt hier ${formatNumber((1 - xpModifier) * 100, 1)}% minder XP; dat zit al in de XP per uur.` : ''}`,
     });
   }
 
   return (
     <section className="card hero" aria-label="Uitkomst">
+      <BattleScene player={player} encounter={encounter} result={result} />
       <Hitsplat value={result.maxHit} />
       <div>
         <h2>
           {weapon ? itemLabel(weapon) : 'Zonder wapen'}
-          {second && ` + ${second.name}`}
+          {player.spell ? ` + ${player.spell.name}` : second && ` + ${second.name}`}
         </h2>
         <p className="vs">
-          tegen {encounter.monster.name}
-          {encounter.monster.version && ` (${encounter.monster.version})`} · {player.style.name}
+          Tegen <b>{encounter.monster.name}</b>
+          {encounter.monster.version && ` (${encounter.monster.version})`} · stijl{' '}
+          {player.style.name}
+          {levelText && ` · ${levelText}`}
         </p>
         <dl className="figs">
-          <div className="main">
-            <dt>
-              {infinite
-                ? `XP per uur (${XP_LABELS[xp[0]?.[0] ?? ''] ?? ''})`
-                : 'Gemiddelde kill-tijd (m:ss)'}
-            </dt>
-            <dd>
-              {infinite ? formatInteger(Math.round(xp[0]?.[1] ?? 0)) : formatClock(result.killTime)}
-            </dd>
-          </div>
-          <div>
-            <dt>DPS</dt>
+          <div className="primary">
+            <dt>DPS (schade per seconde)</dt>
             <dd>{formatDps(result.dps)}</dd>
           </div>
           <div>
-            <dt>Accuracy</dt>
+            <dt>Accuracy (kans om te raken)</dt>
             <dd>{formatPercent(result.accuracy)}</dd>
           </div>
+          {infinite ? (
+            <div>
+              <dt>{XP_LABELS[xpSkill] ?? ''}-XP per uur</dt>
+              <dd>{formatInteger(Math.round(xpValue))}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>Gemiddelde kill-tijd (m:ss)</dt>
+              <dd>{formatClock(result.killTime)}</dd>
+            </div>
+          )}
           <div>
-            <dt>Gem. schade per aanval</dt>
+            <dt>Gemiddelde schade per aanval</dt>
             <dd>{formatNumber(result.expectedHit, 2)}</dd>
           </div>
           <div>
             <dt>Aanvalssnelheid</dt>
             <dd>
-              {result.attackSpeed} ticks · {formatNumber(result.attackSpeed * 0.6, 1)} s
+              {result.attackSpeed} ticks ({formatNumber(result.attackSpeed * 0.6, 1)} s)
             </dd>
           </div>
-          {!infinite &&
-            xp.map(([skill, value]) => (
-              <div key={skill}>
-                <dt>XP per uur ({XP_LABELS[skill]})</dt>
-                <dd>{formatInteger(Math.round(value))}</dd>
-              </div>
-            ))}
+          {infinite ? (
+            <div>
+              <dt>Hitpoints-XP per uur</dt>
+              <dd>{formatInteger(Math.round(hpXp))}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>{XP_LABELS[xpSkill] ?? ''}-XP per uur</dt>
+              <dd>{formatInteger(Math.round(xpValue))}</dd>
+            </div>
+          )}
         </dl>
-        <ul className="notes">
-          {notes.map((note) => (
-            <li key={note.text} className={note.tone}>
-              {note.text}
-            </li>
-          ))}
-        </ul>
+        {notes.length > 0 && (
+          <ul className="notes">
+            {notes.map((note) => (
+              <li key={note.text} className={note.tone}>
+                {note.text}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );

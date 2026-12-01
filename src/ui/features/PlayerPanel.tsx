@@ -1,22 +1,119 @@
+import { useMemo, useState } from 'react';
 import {
   combatStylesFor,
   playerBoosts,
+  type CombatStyle,
   type Player,
   type PotionId,
   type PrayerId,
 } from '../../engine';
-import { updateSetup, useSetup } from '../../state/setup';
+import { useGameData } from '../../data/gameData';
+import { fetchHiscores } from '../../data/hiscores';
+import { CAST_STANCES, updateSetup, useSetup } from '../../state/setup';
 import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel } from '../labels';
 
-/** Levels, potion, prayer, aanvalsstijl en overige instellingen van de speler. */
+const SPELLBOOKS = [
+  ['standard', 'Standard'],
+  ['ancient', 'Ancient'],
+  ['arceuus', 'Arceuus'],
+] as const;
+
+type LookupStatus = { kind: 'idle' | 'busy' } | { kind: 'ok' | 'error'; text: string };
+
+/** Label van een stijl; bij dubbele namen (bijv. "Spell") komt de stance erbij. */
+const styleLabel = (style: CombatStyle, styles: readonly CombatStyle[]) =>
+  styles.filter((s) => s.name === style.name).length > 1
+    ? `${style.name} (${style.stance})`
+    : style.name;
+
+function HiscoresLookup() {
+  const setup = useSetup();
+  const [status, setStatus] = useState<LookupStatus>({ kind: 'idle' });
+
+  const lookup = async () => {
+    setStatus({ kind: 'busy' });
+    try {
+      const { levels, unranked } = await fetchHiscores(setup.username);
+      updateSetup((s) => {
+        const skills = { ...s.skills };
+        const otherLevels = { ...s.otherLevels };
+        for (const [skill, level] of Object.entries(levels)) {
+          if (skill in skills) skills[skill as keyof typeof skills] = level;
+          else otherLevels[skill] = level;
+        }
+        return { ...s, skills, otherLevels };
+      });
+      setStatus({
+        kind: 'ok',
+        text: `Levels van ${setup.username.trim()} opgehaald.${unranked.length > 0 ? ` Niet in de hiscores (te laag): ${unranked.join(', ')}.` : ''}`,
+      });
+    } catch (error) {
+      setStatus({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
+    }
+  };
+
+  return (
+    <div className="hiscores">
+      <label>
+        RuneScape-naam
+        <span className="inline">
+          <input
+            type="search"
+            value={setup.username}
+            placeholder="Bijv. je eigen naam"
+            autoComplete="off"
+            onChange={(e) => updateSetup((s) => ({ ...s, username: e.target.value }))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void lookup();
+              }
+            }}
+          />
+          <button
+            type="button"
+            disabled={status.kind === 'busy' || !setup.username.trim()}
+            onClick={() => void lookup()}
+          >
+            {status.kind === 'busy' ? 'Bezig…' : 'Levels ophalen'}
+          </button>
+        </span>
+      </label>
+      {(status.kind === 'ok' || status.kind === 'error') && (
+        <p className={`info ${status.kind === 'error' ? 'err' : ''}`} role="status">
+          {status.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Levels, potion, prayer, aanvalsstijl, spell en overige instellingen van de speler. */
 export function PlayerPanel({ player }: { player: Player }) {
+  const data = useGameData();
   const setup = useSetup();
   const boosts = playerBoosts(player);
   const styles = combatStylesFor(player.equipment.weapon);
+  const casting = player.style.type === 'magic' && CAST_STANCES.includes(player.style.stance);
+  const spellsByBook = useMemo(
+    () =>
+      SPELLBOOKS.map(([book, label]) => ({
+        label,
+        spells: data.spells
+          .filter((spell) => spell.spellbook === book && spell.max_hit > 0)
+          .sort((a, b) => a.max_hit - b.max_hit || a.name.localeCompare(b.name)),
+      })),
+    [data],
+  );
+  const otherLevels = Object.entries(setup.otherLevels).sort(([a], [b]) => a.localeCompare(b));
+  const toggle = (key: keyof typeof setup.buffs) => (checked: boolean) =>
+    updateSetup((s) => ({ ...s, buffs: { ...s.buffs, [key]: checked } }));
 
   return (
     <fieldset>
       <legend>Speler</legend>
+      <HiscoresLookup />
+
       <div className="levels">
         {COMBAT_SKILLS.map((skill) => (
           <label key={skill}>
@@ -43,6 +140,12 @@ export function PlayerPanel({ player }: { player: Player }) {
           </label>
         ))}
       </div>
+      {otherLevels.length > 0 && (
+        <p className="info">
+          Uit de hiscores, voor de level-eisen:{' '}
+          {otherLevels.map(([skill, level]) => `${skillLabel(skill)} ${level}`).join(' · ')}
+        </p>
+      )}
 
       <div className="two">
         <label>
@@ -87,27 +190,46 @@ export function PlayerPanel({ player }: { player: Player }) {
       <div className="seg" role="group" aria-label="Aanvalsstijl">
         {styles.map((style) => (
           <button
-            key={style.name}
+            key={`${style.name}|${style.stance}`}
             type="button"
-            aria-pressed={style.name === player.style.name}
+            aria-pressed={style.name === player.style.name && style.stance === player.style.stance}
             title={`${style.stance}${style.type ? ` · ${style.type}` : ''}`}
             onClick={() =>
               updateSetup((s) => ({ ...s, styleName: style.name, stance: style.stance }))
             }
           >
-            {style.name}
+            {styleLabel(style, styles)}
           </button>
         ))}
       </div>
+
+      {casting && (
+        <label>
+          Spell
+          <select
+            value={setup.spellName ?? ''}
+            onChange={(e) => updateSetup((s) => ({ ...s, spellName: e.target.value || null }))}
+          >
+            <option value="">Kies een spell</option>
+            {spellsByBook.map((book) => (
+              <optgroup key={book.label} label={book.label}>
+                {book.spells.map((spell) => (
+                  <option key={spell.name} value={spell.name}>
+                    {spell.name} (max {spell.max_hit})
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      )}
 
       <div className="checks">
         <label className="chk">
           <input
             type="checkbox"
             checked={setup.buffs.onSlayerTask}
-            onChange={(e) =>
-              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, onSlayerTask: e.target.checked } }))
-            }
+            onChange={(e) => toggle('onSlayerTask')(e.target.checked)}
           />
           Op slayer task
         </label>
@@ -115,9 +237,7 @@ export function PlayerPanel({ player }: { player: Player }) {
           <input
             type="checkbox"
             checked={setup.buffs.kandarinDiary}
-            onChange={(e) =>
-              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, kandarinDiary: e.target.checked } }))
-            }
+            onChange={(e) => toggle('kandarinDiary')(e.target.checked)}
           />
           Kandarin hard diary (+10% kans op bolt-effect)
         </label>
@@ -125,13 +245,55 @@ export function PlayerPanel({ player }: { player: Player }) {
           <input
             type="checkbox"
             checked={setup.buffs.inWilderness}
-            onChange={(e) =>
-              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, inWilderness: e.target.checked } }))
-            }
+            onChange={(e) => toggle('inWilderness')(e.target.checked)}
           />
           In de Wilderness
         </label>
+        {player.style.type === 'magic' && (
+          <>
+            <label className="chk">
+              <input
+                type="checkbox"
+                checked={setup.buffs.chargeSpell}
+                onChange={(e) => toggle('chargeSpell')(e.target.checked)}
+              />
+              Charge actief (god spells)
+            </label>
+            <label className="chk">
+              <input
+                type="checkbox"
+                checked={setup.buffs.markOfDarknessSpell}
+                onChange={(e) => toggle('markOfDarknessSpell')(e.target.checked)}
+              />
+              Mark of Darkness actief (demonbane spells)
+            </label>
+            <label className="chk">
+              <input
+                type="checkbox"
+                checked={setup.buffs.usingSunfireRunes}
+                onChange={(e) => toggle('usingSunfireRunes')(e.target.checked)}
+              />
+              Sunfire runes (fire spells)
+            </label>
+          </>
+        )}
       </div>
+
+      {player.equipment.weapon?.name.startsWith('Soulreaper axe') && (
+        <label>
+          Soulreaper-stacks
+          <input
+            type="number"
+            min={0}
+            max={5}
+            value={setup.buffs.soulreaperStacks}
+            onChange={(e) => {
+              const stacks = Math.min(5, Math.max(0, Math.trunc(e.target.valueAsNumber || 0)));
+              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, soulreaperStacks: stacks } }));
+            }}
+          />
+        </label>
+      )}
     </fieldset>
   );
 }

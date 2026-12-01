@@ -14,6 +14,10 @@ export interface GoldenScenario {
   name: string;
   monster: Ref;
   stance: Stance;
+  /** Naam van de aanvalsstijl, als de stance alleen niet genoeg is (bijv. melee of "Spell"). */
+  styleName?: string;
+  /** Spell bij autocast of handmatig casten. */
+  spell?: string;
   equipment: Partial<Record<EquipmentSlot, Ref>>;
   /** Dart in de blowpipe. */
   dart?: Ref;
@@ -47,6 +51,22 @@ const CRYSTAL_ARMOUR = {
   head: ['Crystal helm', 'Active'],
   body: ['Crystal body', 'Active'],
   legs: ['Crystal legs', 'Active'],
+} as const satisfies GoldenScenario['equipment'];
+
+const MAX_MELEE_GEAR = {
+  head: ['Torva full helm', 'Restored'],
+  cape: ['Infernal cape', 'Normal'],
+  neck: 'Amulet of torture',
+  body: ['Torva platebody', 'Restored'],
+  legs: ['Torva platelegs', 'Restored'],
+  hands: 'Ferocious gloves',
+  feet: 'Primordial boots',
+  ring: 'Ultor ring',
+} as const satisfies GoldenScenario['equipment'];
+
+const MAGIC_GEAR = {
+  head: 'Ancestral hat',
+  neck: 'Occult necklace',
 } as const satisfies GoldenScenario['equipment'];
 
 const ARROWS = ['Dragon arrow', 'Unpoisoned'] as const;
@@ -293,6 +313,84 @@ export const SCENARIOS: readonly GoldenScenario[] = [
     monster: DEMON,
     stance: 'Rapid',
     equipment: { weapon: 'Eclipse atlatl', ammo: 'Atlatl dart' },
+  },
+  {
+    name: 'Abyssal whip (Lash), Piety + super combat, Abyssal demon',
+    monster: DEMON,
+    stance: 'Controlled',
+    styleName: 'Lash',
+    prayers: ['piety'],
+    potions: ['super_combat'],
+    equipment: {
+      ...MAX_MELEE_GEAR,
+      weapon: 'Abyssal whip',
+      shield: ['Avernic defender', 'Normal'],
+    },
+  },
+  {
+    name: "Osmumten's fang (Lunge), Piety + super combat, Abyssal demon",
+    monster: DEMON,
+    stance: 'Aggressive',
+    styleName: 'Lunge',
+    prayers: ['piety'],
+    potions: ['super_combat'],
+    equipment: {
+      ...MAX_MELEE_GEAR,
+      weapon: "Osmumten's fang",
+      shield: ['Avernic defender', 'Normal'],
+    },
+  },
+  {
+    name: "Osmumten's fang (Lunge), Zebak, ToA raid level 300",
+    monster: ['Zebak', 'Normal'],
+    stance: 'Aggressive',
+    styleName: 'Lunge',
+    prayers: ['piety'],
+    potions: ['smelling_salts'],
+    toa: { raidLevel: 300, pathLevel: 0 },
+    equipment: {
+      ...MAX_MELEE_GEAR,
+      weapon: "Osmumten's fang",
+      shield: ['Avernic defender', 'Normal'],
+    },
+  },
+  {
+    name: 'Sanguinesti staff, Augury, Abyssal demon',
+    monster: DEMON,
+    stance: 'Accurate',
+    styleName: 'Accurate',
+    prayers: ['augury'],
+    potions: ['super_magic'],
+    equipment: { ...MAGIC_GEAR, weapon: ['Sanguinesti staff', 'Charged'] },
+  },
+  {
+    name: "Tumeken's shadow, Akkha, ToA raid level 300",
+    monster: 'Akkha',
+    stance: 'Accurate',
+    styleName: 'Accurate',
+    prayers: ['augury'],
+    potions: ['smelling_salts'],
+    toa: { raidLevel: 300, pathLevel: 0 },
+    equipment: { ...MAGIC_GEAR, weapon: ["Tumeken's shadow", 'Charged'] },
+  },
+  {
+    name: 'Kodai wand + Ice Barrage (autocast), Abyssal demon',
+    monster: DEMON,
+    stance: 'Autocast',
+    styleName: 'Spell',
+    spell: 'Ice Barrage',
+    prayers: ['augury'],
+    equipment: { ...MAGIC_GEAR, weapon: 'Kodai wand' },
+  },
+  {
+    name: "Slayer's staff + Magic Dart (autocast), op slayer task",
+    monster: DEMON,
+    stance: 'Autocast',
+    styleName: 'Spell',
+    spell: 'Magic Dart',
+    skills: { magic: 75 },
+    buffs: { onSlayerTask: true },
+    equipment: { head: 'Slayer helmet (i)', weapon: "Slayer's staff" },
   },
   {
     name: 'Twisted bow, Great Olm linkerklauw, CoX party van 3',

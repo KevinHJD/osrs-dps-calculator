@@ -36,6 +36,6 @@ export {
   createSkills,
   NO_DEFENCE_REDUCTIONS,
 } from './defaults';
-export { rankRangedCombos, type RankOptions } from './ranking';
+export { rankCombos, rankRangedCombos, type RankingStyle, type RankOptions } from './ranking';
 export { monsterXpModifier, xpPerDamage, xpPerHour } from './xp';
 export * from './formulas';

@@ -7,6 +7,7 @@ import {
   createSkills,
   EQUIPMENT_SLOTS,
   monsterPhases,
+  type CombatStyle,
   type EquipmentPiece,
   type EquipmentSlot,
   type Encounter,
@@ -20,6 +21,9 @@ import {
 } from '../engine';
 import type { GameData } from '../data/gameData';
 
+/** Stances waarbij je een spell gebruikt (autocast of handmatig). */
+export const CAST_STANCES: readonly Stance[] = ['Autocast', 'Defensive Autocast', 'Manual Cast'];
+
 /**
  * De instelling van de calculator in een vorm die je kunt opslaan (localStorage, later ook de URL):
  * alleen namen, id's en getallen. De volledige objecten maken we met resolvePlayer/resolveEncounter.
@@ -30,17 +34,30 @@ export interface Setup {
   toa: { raidLevel: number; pathLevel: number };
   coxChallengeMode: boolean;
   phase: string | null;
+  /** RuneScape-naam voor de hiscores. */
+  username: string;
   skills: Skills;
+  /** Levels buiten combat uit de hiscores (bijv. slayer, hunter), voor de level-eisen. */
+  otherLevels: Record<string, number>;
   potion: PotionId | null;
   prayer: PrayerId | null;
-  /** Gekozen aanvalsstijl (naam) en de stance, voor als het nieuwe wapen die naam niet kent. */
+  /** Gekozen aanvalsstijl (naam + stance; bij staves bestaan twee stijlen met de naam "Spell"). */
   styleName: string;
   stance: Stance;
+  /** Gekozen spell (bij autocast of handmatig casten). */
+  spellName: string | null;
   equipment: Partial<Record<EquipmentSlot, number>>;
   dartId: number | null;
   buffs: Pick<
     PlayerBuffs,
-    'onSlayerTask' | 'kandarinDiary' | 'inWilderness' | 'chinchompaDistance'
+    | 'onSlayerTask'
+    | 'kandarinDiary'
+    | 'inWilderness'
+    | 'chinchompaDistance'
+    | 'chargeSpell'
+    | 'markOfDarknessSpell'
+    | 'usingSunfireRunes'
+    | 'soulreaperStacks'
   >;
 }
 
@@ -75,7 +92,6 @@ export function findItemByName(
   const matches = data.equipment.filter(
     (item) => item.name === name && (!slot || item.slot === slot),
   );
-  if (matches.length === 0) return null;
   const rank = (item: EquipmentPiece) => {
     const index = VERSION_PREFERENCE.indexOf(item.version);
     return index === -1 ? VERSION_PREFERENCE.length : index;
@@ -96,11 +112,14 @@ export function createDefaultSetup(data: GameData): Setup {
     toa: { raidLevel: 150, pathLevel: 0 },
     coxChallengeMode: false,
     phase: null,
+    username: '',
     skills: { ...createSkills(99), ranged: 66 },
+    otherLevels: {},
     potion: 'ranging',
     prayer: 'eagle_eye',
     styleName: 'Rapid',
     stance: 'Rapid',
+    spellName: null,
     equipment,
     dartId: findItemByName(data, 'Adamant dart')?.id ?? null,
     buffs: {
@@ -108,8 +127,26 @@ export function createDefaultSetup(data: GameData): Setup {
       kandarinDiary: buffs.kandarinDiary,
       inWilderness: false,
       chinchompaDistance: buffs.chinchompaDistance,
+      chargeSpell: false,
+      markOfDarknessSpell: false,
+      usingSunfireRunes: false,
+      soulreaperStacks: buffs.soulreaperStacks,
     },
   };
+}
+
+/** Kiest de stijl op naam én stance, en anders op naam of stance (bijv. na een ander wapen). */
+export function pickStyle(
+  styles: readonly CombatStyle[],
+  name: string,
+  stance: Stance,
+): CombatStyle | undefined {
+  return (
+    styles.find((s) => s.name === name && s.stance === stance) ??
+    styles.find((s) => s.name === name) ??
+    styles.find((s) => s.stance === stance) ??
+    styles[0]
+  );
 }
 
 /** Bouwt de speler voor de rekenkern uit de opgeslagen instelling. */
@@ -125,12 +162,13 @@ export function resolvePlayer(setup: Setup, data: GameData): Player {
   if (player.equipment.weapon?.isTwoHanded) player.equipment.shield = null;
   player.blowpipeDartId = setup.dartId;
   player.buffs = { ...player.buffs, ...setup.buffs };
-  const styles = combatStylesFor(player.equipment.weapon);
   player.style =
-    styles.find((s) => s.name === setup.styleName) ??
-    styles.find((s) => s.stance === setup.stance) ??
-    styles[0] ??
+    pickStyle(combatStylesFor(player.equipment.weapon), setup.styleName, setup.stance) ??
     player.style;
+  player.spell =
+    CAST_STANCES.includes(player.style.stance) && setup.spellName
+      ? (data.spells.find((spell) => spell.name === setup.spellName) ?? null)
+      : null;
   return player;
 }
 
@@ -154,6 +192,36 @@ export function resolveEncounter(setup: Setup, data: GameData): Encounter {
   };
 }
 
+/**
+ * Vult een opgeslagen instelling van een eerdere versie aan. Versie 2 (fase 4) voegt de naam voor de
+ * hiscores, overige levels, de spell en de magic- en melee-effecten toe.
+ */
+export function migrateSetup(persisted: unknown, version: number): { setup: Setup | null } {
+  const state = (persisted ?? {}) as { setup?: Partial<Setup> | null };
+  const setup = state.setup;
+  if (!setup) return { setup: null };
+  if (version >= 2) return { setup: setup as Setup };
+  return {
+    setup: {
+      ...(setup as Setup),
+      username: setup.username ?? '',
+      otherLevels: setup.otherLevels ?? {},
+      spellName: setup.spellName ?? null,
+      buffs: {
+        onSlayerTask: false,
+        kandarinDiary: true,
+        inWilderness: false,
+        chinchompaDistance: 4,
+        chargeSpell: false,
+        markOfDarknessSpell: false,
+        usingSunfireRunes: false,
+        soulreaperStacks: 5,
+        ...(setup.buffs as Partial<Setup['buffs']> | undefined),
+      },
+    },
+  };
+}
+
 interface SetupStore {
   setup: Setup | null;
   /** Past de instelling aan met een functie die een nieuwe instelling teruggeeft. */
@@ -170,9 +238,10 @@ export const useSetupStore = create<SetupStore>()(
     }),
     {
       name: 'osrsdps.setup.v1',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ setup: state.setup }),
+      migrate: (persisted, version) => migrateSetup(persisted, version),
     },
   ),
 );

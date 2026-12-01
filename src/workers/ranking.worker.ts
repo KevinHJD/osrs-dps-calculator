@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { rankRangedCombos, type Encounter, type Player } from '../engine';
+import { rankCombos, type Encounter, type Player, type RankingStyle } from '../engine';
 import { loadGameData, type GameData } from '../data/gameData';
 
 /* Rekent de ranglijst buiten de hoofdthread, zodat de pagina vlot blijft. */
@@ -10,12 +10,17 @@ export interface RankingRequest {
   encounter: Encounter;
   /** Ook items meenemen die alleen in een minigame werken (Gauntlet, LMS …). */
   includeRestricted: boolean;
+  style: RankingStyle;
 }
 
 export interface RankingRowData {
   weaponId: number;
   ammoId: number | null;
+  styleName: string;
+  stance: string;
   dps: number;
+  /** XP per uur in de aanvalsskill(s), zonder Hitpoints. */
+  xp: number;
   maxHit: number;
   accuracy: number;
   requirements: { skill: string; level: number }[];
@@ -30,20 +35,26 @@ export interface RankingResponse {
 let data: Promise<GameData> | null = null;
 
 self.onmessage = async (event: MessageEvent<RankingRequest>) => {
-  const { id, player, encounter, includeRestricted } = event.data;
+  const { id, player, encounter, includeRestricted, style } = event.data;
   try {
     data ??= loadGameData();
     const { equipment, requirements, restricted } = await data;
     const excludeItemIds = includeRestricted
       ? undefined
       : new Set(Object.keys(restricted).map(Number));
-    const rows = rankRangedCombos(player, encounter, equipment, {
+    const rows = rankCombos(player, encounter, equipment, {
       requirements,
       excludeItemIds,
+      style,
     }).map((row): RankingRowData => ({
       weaponId: row.weapon.id,
       ammoId: row.ammo?.id ?? null,
+      styleName: row.style.name,
+      stance: row.style.stance,
       dps: row.result.dps,
+      xp: Object.entries(row.result.xpPerHour)
+        .filter(([skill]) => skill !== 'hp')
+        .reduce((sum, [, value]) => sum + (value ?? 0), 0),
       maxHit: row.result.maxHit,
       accuracy: row.result.accuracy,
       requirements: row.requirements,

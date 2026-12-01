@@ -20,7 +20,7 @@ registerData({
 });
 
 // Pas na het registreren van de data importeren: TestUtils leest de monsters bij het laden.
-const { calculatePlayerVsNpc, findEquipment, getTestMonster, getTestPlayer } =
+const { calculatePlayerVsNpc, findEquipment, findSpell, getTestMonster, getTestPlayer } =
   await import('../src/engine/wiki/tests/utils/TestUtils');
 const { getCombatStylesForCategory, PotionMap } = await import('../src/engine/wiki/shims/utils');
 const { Prayer } = await import('../src/engine/wiki/enums/Prayer');
@@ -75,7 +75,7 @@ for (const scenario of SCENARIOS) {
   }
 
   const style = getCombatStylesForCategory(equipment.weapon!.category).find(
-    (s) => s.stance === scenario.stance,
+    (s) => s.stance === scenario.stance && (!scenario.styleName || s.name === scenario.styleName),
   );
   const player = getTestPlayer(monster, {
     skills,
@@ -84,12 +84,16 @@ for (const scenario of SCENARIOS) {
       (id) => Prayer[id.toUpperCase() as keyof typeof Prayer] as number,
     ),
     style,
+    spell: scenario.spell ? findSpell(scenario.spell) : null,
     equipment,
     buffs: { ...scenario.buffs, potions },
   });
 
   const result = calculatePlayerVsNpc(monster, player);
-  const maxHit = new PlayerVsNPCCalc(player, monster, { loadoutName: 'test' }).getMinAndMax()[1];
+  const maxHit = Math.min(
+    new PlayerVsNPCCalc(player, monster, { loadoutName: 'test' }).getMinAndMax()[1],
+    result.maxHit,
+  );
   scenarios[scenario.name] = {
     maxHit,
     maxHitWithEffects: result.maxHit,

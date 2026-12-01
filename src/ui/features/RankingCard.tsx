@@ -2,35 +2,49 @@ import { useMemo, useState } from 'react';
 import {
   hasInfiniteHp,
   missingRequirements,
-  monsterXpModifier,
   scaledMaxHp,
   type Encounter,
   type Player,
+  type RankingStyle,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { updateSetup } from '../../state/setup';
+import { CAST_STANCES, updateSetup, useSetup } from '../../state/setup';
 import { useRanking } from '../../state/useRanking';
 import { formatClock, formatDps, formatNumber } from '../format';
 import { skillLabel } from '../labels';
 
 const PAGE = 40;
 
-/** Ranglijst van alle ranged wapen- en ammo-combinaties tegen het gekozen monster. */
+const STYLE_TABS: { id: RankingStyle; label: string }[] = [
+  { id: 'ranged', label: 'Ranged' },
+  { id: 'melee', label: 'Melee' },
+  { id: 'magic', label: 'Magic' },
+];
+
+const styleOf = (player: Player): RankingStyle =>
+  player.style.type === 'magic' ? 'magic' : player.style.type === 'ranged' ? 'ranged' : 'melee';
+
+/** Ranglijst van alle wapens (en ammo) voor ranged, melee of magic tegen het gekozen monster. */
 export function RankingCard({ player, encounter }: { player: Player; encounter: Encounter }) {
   const data = useGameData();
-  const [includeRestricted, setIncludeRestricted] = useState(false);
-  const ranking = useRanking(player, encounter, includeRestricted);
+  const setup = useSetup();
+  const [rankStyle, setRankStyle] = useState<RankingStyle>(() => styleOf(player));
   const [onlyWearable, setOnlyWearable] = useState(false);
   const [bestPerWeapon, setBestPerWeapon] = useState(true);
+  const [includeRestricted, setIncludeRestricted] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const ranking = useRanking(player, encounter, includeRestricted, rankStyle);
   const infinite = hasInfiniteHp(encounter.monster);
   const hp = useMemo(() => (infinite ? 0 : scaledMaxHp(encounter)), [encounter, infinite]);
 
   const rows = useMemo(() => {
-    if (ranking.status === 'error' || !ranking.rows) return [];
+    if (ranking.status === 'error' || !ranking.rows || ranking.style !== rankStyle) return [];
     const seen = new Set<number>();
     return ranking.rows
-      .map((row) => ({ row, missing: missingRequirements(row.requirements, player.skills) }))
+      .map((row) => ({
+        row,
+        missing: missingRequirements(row.requirements, player.skills, setup.otherLevels),
+      }))
       .filter(({ row, missing }) => {
         if (onlyWearable && missing.length > 0) return false;
         if (!bestPerWeapon) return true;
@@ -38,7 +52,9 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
         seen.add(row.weaponId);
         return true;
       });
-  }, [ranking, player.skills, onlyWearable, bestPerWeapon]);
+  }, [ranking, rankStyle, player.skills, setup.otherLevels, onlyWearable, bestPerWeapon]);
+  const busy =
+    ranking.status === 'busy' || (ranking.status === 'ready' && ranking.style !== rankStyle);
 
   const weapon = player.equipment.weapon;
   const currentSecond =
@@ -51,39 +67,60 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
     <section className="card rank" aria-label="Ranglijst">
       <div className="rhead">
         <h2>Snelste opties tegen {encounter.monster.name}</h2>
-        <div>
-          <label className="chk">
-            <input
-              type="checkbox"
-              checked={onlyWearable}
-              onChange={(e) => setOnlyWearable(e.target.checked)}
-            />
-            Alleen wat ik kan dragen
-          </label>
-          <label className="chk">
-            <input
-              type="checkbox"
-              checked={bestPerWeapon}
-              onChange={(e) => setBestPerWeapon(e.target.checked)}
-            />
-            Alleen de beste ammo per wapen
-          </label>
-          <label className="chk">
-            <input
-              type="checkbox"
-              checked={includeRestricted}
-              onChange={(e) => setIncludeRestricted(e.target.checked)}
-            />
-            Ook items die alleen in een minigame werken
-          </label>
+        <div className="tabs" role="group" aria-label="Vechtstijl">
+          {STYLE_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={rankStyle === tab.id}
+              onClick={() => {
+                setRankStyle(tab.id);
+                setLimit(PAGE);
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
+      <div className="rfilters">
+        <label className="chk">
+          <input
+            type="checkbox"
+            checked={onlyWearable}
+            onChange={(e) => setOnlyWearable(e.target.checked)}
+          />
+          Alleen wat ik kan dragen
+        </label>
+        <label className="chk">
+          <input
+            type="checkbox"
+            checked={bestPerWeapon}
+            onChange={(e) => setBestPerWeapon(e.target.checked)}
+          />
+          Alleen de beste combinatie per wapen
+        </label>
+        <label className="chk">
+          <input
+            type="checkbox"
+            checked={includeRestricted}
+            onChange={(e) => setIncludeRestricted(e.target.checked)}
+          />
+          Ook items die alleen in een minigame werken
+        </label>
+      </div>
+      {rankStyle === 'magic' && !player.spell && (
+        <p className="info">
+          Alleen staves met een ingebouwde spell. Kies bij Speler een staff met "Spell"-stijl en een
+          spell om ook gewone staves mee te nemen.
+        </p>
+      )}
       {ranking.status === 'error' && (
         <p className="info">De ranglijst kon niet worden berekend: {ranking.message}</p>
       )}
-      {ranking.status === 'busy' && <p className="info busy">Bezig met rekenen…</p>}
+      {busy && <p className="info busy">Bezig met rekenen…</p>}
       <div className="colh" aria-hidden="true">
-        <span>Wapen en ammo</span>
+        <span>{rankStyle === 'ranged' ? 'Wapen en ammo' : 'Wapen en stijl'}</span>
         <span />
         <span>DPS</span>
         <span>{infinite ? 'XP/uur' : 'Kill ≈'}</span>
@@ -93,30 +130,44 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
           const w = data.itemsById.get(row.weaponId);
           const a = row.ammoId === null ? null : data.itemsById.get(row.ammoId);
           if (!w) return null;
-          const on = w.id === weapon?.id && row.ammoId === currentSecond;
+          const on =
+            w.id === weapon?.id &&
+            row.styleName === player.style.name &&
+            (rankStyle !== 'ranged' || row.ammoId === currentSecond);
           const blowpipe = /blowpipe/i.test(w.name);
-          const xp = row.dps * 3600 * 4 * monsterXpModifier(encounter.monster);
+          const casts = CAST_STANCES.includes(row.stance as (typeof CAST_STANCES)[number]);
+          const detail =
+            rankStyle === 'ranged'
+              ? (a?.name ?? 'geen ammo nodig')
+              : casts
+                ? `${player.spell?.name ?? 'spell'} (autocast)`
+                : rankStyle === 'magic'
+                  ? 'ingebouwde spell'
+                  : `stijl ${row.styleName}`;
           return (
-            <li key={`${row.weaponId}-${row.ammoId}`}>
+            <li key={`${row.weaponId}-${row.ammoId}-${row.styleName}`}>
               <button
                 type="button"
                 className={`row${on ? ' on' : ''}${missing.length > 0 ? ' off' : ''}`}
                 aria-pressed={on}
                 onClick={() =>
-                  updateSetup((s) => {
-                    const equipment = {
+                  updateSetup((s) => ({
+                    ...s,
+                    styleName: row.styleName,
+                    stance: row.stance as typeof s.stance,
+                    equipment: {
                       ...s.equipment,
                       weapon: w.id,
                       ...(w.isTwoHanded ? { shield: undefined } : {}),
                       ...(!blowpipe && row.ammoId !== null ? { ammo: row.ammoId } : {}),
-                    };
-                    return { ...s, equipment, dartId: blowpipe ? row.ammoId : s.dartId };
-                  })
+                    },
+                    dartId: blowpipe ? row.ammoId : s.dartId,
+                  }))
                 }
               >
                 <span className="nm">
                   <b>{w.name}</b>
-                  <small>{a ? a.name : 'geen ammo nodig'}</small>
+                  <small>{detail}</small>
                   {missing.length > 0 && (
                     <i>
                       vereist {missing.map((r) => `${r.level} ${skillLabel(r.skill)}`).join(', ')}
@@ -132,7 +183,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
                 <span className="v">{formatDps(row.dps)}</span>
                 <span className="t">
                   {infinite
-                    ? `${formatNumber(xp / 1000, 1)}k`
+                    ? `${formatNumber(row.xp / 1000, 1)}k`
                     : formatClock(row.dps > 0 ? hp / row.dps : null)}
                 </span>
               </button>
@@ -146,8 +197,9 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
         </button>
       )}
       <p className="info">
-        {rows.length} combinaties. Kill ≈ is HP gedeeld door DPS (zonder overkill); de kill-tijd
-        bovenaan is exact.
+        {rows.length} {bestPerWeapon ? 'wapens' : 'combinaties'}. Per wapen telt de beste
+        aanvalsstijl. Kill ≈ is HP gedeeld door DPS (zonder overkill); de kill-tijd bovenaan is
+        exact.
       </p>
     </section>
   );
