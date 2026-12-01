@@ -10,7 +10,7 @@ import type {
 } from './types';
 import { SKILL_KEYS } from './types';
 import Potion from './wiki/enums/Potion';
-import { Prayer } from './wiki/enums/Prayer';
+import { Prayer, PrayerMap } from './wiki/enums/Prayer';
 import { calculateAttackSpeed, calculateEquipmentBonusesFromGear } from './wiki/lib/Equipment';
 import { getMonsters, INITIAL_MONSTER_INPUTS } from './wiki/lib/Monsters';
 import { scaleMonster } from './wiki/lib/MonsterScaling';
@@ -56,6 +56,28 @@ export const toWikiPrayer = (id: PrayerId): Prayer =>
 
 export const toWikiPotion = (id: PotionId): Potion =>
   Potion[id.toUpperCase() as keyof typeof Potion] as Potion;
+
+/** Naam, volgorde en vechtstijl van een prayer, zoals in de wiki-calculator. */
+export function prayerInfo(id: PrayerId): {
+  name: string;
+  order: number;
+  combatStyle: 'magic' | 'ranged' | 'melee' | null;
+  offensive: boolean;
+} {
+  const prayer = PrayerMap[toWikiPrayer(id)];
+  return {
+    name: prayer.name,
+    order: prayer.renderOrder,
+    combatStyle: prayer.combatStyle ?? null,
+    offensive: prayer.factorAccuracy !== undefined || prayer.factorStrength !== undefined,
+  };
+}
+
+/** Naam en volgorde van een potion, zoals in de wiki-calculator. */
+export function potionInfo(id: PotionId): { name: string; order: number } {
+  const potion = PotionMap[toWikiPotion(id)];
+  return { name: potion.name, order: potion.order };
+}
 
 /** Boosts van de potions: per skill de hoogste boost (zoals de wiki-calculator). */
 export function potionBoosts(skills: Skills, potions: readonly PotionId[]): Skills {

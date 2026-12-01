@@ -1,4 +1,5 @@
 import { calculate, combatStylesFor } from './calculate';
+import { combinedRequirements, type RequirementsTable } from './requirements';
 import type { Encounter, EquipmentPiece, Player, RankingRow, WeaponCategory } from './types';
 import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki/lib/Equipment';
 
@@ -8,6 +9,10 @@ const UNUSABLE_VERSION = /empty|uncharged|inactive|broken|locked/i;
 export interface RankOptions {
   /** Alleen items met deze id's meenemen, bijvoorbeeld de items uit "Mijn bank". */
   ownedItemIds?: ReadonlySet<number>;
+  /** Level-eisen per item, om bij elke regel de eisen te tonen. */
+  requirements?: RequirementsTable;
+  /** Items die niet mee mogen doen, bijvoorbeeld items die alleen in een minigame werken. */
+  excludeItemIds?: ReadonlySet<number>;
 }
 
 /** Eén item per naam, zonder cosmetische varianten of onbruikbare versies (leeg, kapot …). */
@@ -16,6 +21,7 @@ function candidates(items: readonly EquipmentPiece[], options: RankOptions): Equ
   for (const item of items) {
     if (UNUSABLE_VERSION.test(item.version) || getCanonicalItemId(item.id) !== item.id) continue;
     if (options.ownedItemIds && !options.ownedItemIds.has(item.id)) continue;
+    if (options.excludeItemIds?.has(item.id)) continue;
     const existing = byName.get(item.name);
     if (!existing || (existing.version !== '' && item.version === '')) byName.set(item.name, item);
   }
@@ -53,13 +59,13 @@ export function rankRangedCombos(
     const validAmmo = ammo.filter(
       (item) => ammoApplicability(weapon.id, item.id) === AmmoApplicability.INCLUDED,
     );
-    const options: (EquipmentPiece | null)[] = blowpipe
+    const choices: (EquipmentPiece | null)[] = blowpipe
       ? darts
       : validAmmo.length > 0
         ? validAmmo
         : [null];
 
-    for (const option of options) {
+    for (const option of choices) {
       const player: Player = {
         ...base,
         style,
@@ -72,7 +78,10 @@ export function rankRangedCombos(
         blowpipeDartId: blowpipe ? (option?.id ?? null) : base.blowpipeDartId,
       };
       const result = calculate(player, encounter, { killTime: false, steps: false });
-      rows.push({ weapon, ammo: option, result, requirements: [] });
+      const requirements = options.requirements
+        ? combinedRequirements([weapon.id, option?.id], options.requirements)
+        : [];
+      rows.push({ weapon, ammo: option, result, requirements });
     }
   }
   return rows.sort((a, b) => b.result.dps - a.result.dps);
