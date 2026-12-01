@@ -35,7 +35,8 @@ export function calculate(
   const dps = calc.getDps();
   const infinite = INFINITE_HEALTH_MONSTERS.includes(encounter.monster.id);
   return {
-    maxHit: calc.getMinAndMax()[1],
+    // Gewone max hit: de basis, tenzij het monster de schade begrenst (bijv. Zulrah of de Olm-klauwen).
+    maxHit: Math.min(calc.getMinAndMax()[1], calc.getDistribution().getMax()),
     maxHitWithEffects: calc.getDistribution().getMax(),
     accuracy: calc.getHitChance(),
     attackRoll: calc.getMaxAttackRoll(),
