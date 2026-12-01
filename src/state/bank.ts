@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { expandOwned, type BankSource } from '../data/bankImport';
+import type { RequirementsTable, Skills } from '../engine';
 
 /** Hoe je de bank gebruikt: importeren uit RuneLite, zelf afvinken, of helemaal niet. */
 export type BankMode = 'runelite' | 'manual' | 'off';
@@ -56,4 +57,24 @@ export function useOwnedItemIds(source: BankSource): Set<number> | null {
     () => (mode !== 'off' && itemIds.length > 0 ? expandOwned(itemIds, source) : null),
     [itemIds, mode, source],
   );
+}
+
+/**
+ * Items die je zelf kunt maken: er is een recept en je haalt alle maak-eisen. Een skill waarvan we
+ * het level niet weten (bijv. Fletching zonder hiscores), telt als niet gehaald.
+ */
+export function makeableItemIds(
+  recipes: RequirementsTable,
+  skills: Skills,
+  otherLevels: Readonly<Record<string, number>>,
+): Set<number> {
+  const result = new Set<number>();
+  for (const [id, requirements] of Object.entries(recipes)) {
+    const ok = requirements.every(([skill, level]) => {
+      const known = skill in skills ? skills[skill as keyof Skills] : otherLevels[skill];
+      return known !== undefined && known >= level;
+    });
+    if (ok) result.add(Number(id));
+  }
+  return result;
 }

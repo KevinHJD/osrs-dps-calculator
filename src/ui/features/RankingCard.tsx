@@ -9,7 +9,7 @@ import {
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { CAST_STANCES, knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
-import { useOwnedItemIds } from '../../state/bank';
+import { makeableItemIds, useOwnedItemIds } from '../../state/bank';
 import { useRanking } from '../../state/useRanking';
 import { formatClock, formatDps, formatNumber } from '../format';
 import { skillLabel } from '../labels';
@@ -35,7 +35,16 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
   const [includeRestricted, setIncludeRestricted] = useState(false);
   const [onlyOwned, setOnlyOwned] = useState(false);
   const owned = useOwnedItemIds(data);
-  const ownedList = useMemo(() => (onlyOwned && owned ? [...owned] : null), [onlyOwned, owned]);
+  const [orMakeable, setOrMakeable] = useState(false);
+  const levelsForRecipes = knownOtherLevels(setup);
+  const makeable = useMemo(
+    () => (orMakeable ? makeableItemIds(data.recipes, player.skills, levelsForRecipes) : null),
+    [orMakeable, data.recipes, player.skills, levelsForRecipes],
+  );
+  const ownedList = useMemo(() => {
+    if (!onlyOwned || !owned) return null;
+    return [...new Set([...owned, ...(makeable ?? [])])];
+  }, [onlyOwned, owned, makeable]);
   const [limit, setLimit] = useState(PAGE);
   const otherLevels = knownOtherLevels(setup);
   const ranking = useRanking(player, encounter, includeRestricted, rankStyle, ownedList);
@@ -100,6 +109,18 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
             onChange={(e) => setOnlyOwned(e.target.checked)}
           />
           Alleen wat ik heb (Mijn bank)
+        </label>
+        <label
+          className="chk"
+          title="Met recepten van de wiki; Fletching, Crafting enz. uit de hiscores"
+        >
+          <input
+            type="checkbox"
+            checked={orMakeable}
+            disabled={!onlyOwned || owned === null}
+            onChange={(e) => setOrMakeable(e.target.checked)}
+          />
+          … of zelf kan maken
         </label>
         <label className="chk">
           <input
@@ -185,6 +206,16 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
                 <span className="nm">
                   <b>{w.name}</b>
                   <small>{detail}</small>
+                  {onlyOwned && owned && [w, a].some((item) => item && !owned.has(item.id)) && (
+                    <i className="make">
+                      zelf te maken:{' '}
+                      {[w, a]
+                        .filter((item) => item && !owned.has(item.id))
+                        .flatMap((item) => data.recipes[String(item?.id)] ?? [])
+                        .map(([skill, level]) => `${level} ${skillLabel(skill)}`)
+                        .join(', ')}
+                    </i>
+                  )}
                   {missing.length > 0 && (
                     <i>
                       vereist {missing.map((r) => `${r.level} ${skillLabel(r.skill)}`).join(', ')}

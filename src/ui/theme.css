@@ -96,7 +96,7 @@ a {
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  grid-template-areas: 'ctl hero' 'ctl rank' 'ctl bank' 'ctl steps';
+  grid-template-areas: 'ctl hero' 'ctl rank' 'ctl loadouts' 'ctl bank' 'ctl steps';
   gap: 18px 24px;
   align-items: start;
 }
@@ -115,6 +115,9 @@ a {
 }
 .bank {
   grid-area: bank;
+}
+.loadouts {
+  grid-area: loadouts;
 }
 
 .panel {
@@ -825,6 +828,10 @@ button.link {
   font-size: 13px;
 }
 
+.nm i.make {
+  color: #1f6b1c;
+}
+
 .nm i {
   display: block;
   font-style: normal;
@@ -935,7 +942,7 @@ button.link {
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hero' 'ctl' 'rank' 'bank' 'steps';
+    grid-template-areas: 'hero' 'ctl' 'rank' 'loadouts' 'bank' 'steps';
   }
 
   .mini {
@@ -1259,4 +1266,119 @@ button.act:disabled {
 .unknown {
   margin-top: 4px;
   font-size: 13px;
+}
+
+/* Beste setup uit mijn bank */
+.optim {
+  margin: 4px 0 14px;
+}
+
+.optim .inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.optim select {
+  flex: 1 1 140px;
+  width: auto;
+}
+
+.optim button {
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 14px;
+  font:
+    600 14px Inter,
+    system-ui,
+    sans-serif;
+  color: var(--yellow);
+  background: #6b4a1c;
+  border: 2px solid var(--orange);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.optim button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.proposal {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--inset);
+  border: 2px solid var(--orange);
+  border-radius: 6px;
+}
+
+.proposal ul {
+  margin: 6px 0 8px;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.proposal b {
+  color: var(--yellow);
+}
+
+/* Loadouts vergelijken */
+.loadouts {
+  padding: 16px 18px;
+}
+
+.loadouts input[type='search'] {
+  flex: 1 1 220px;
+  width: auto;
+  margin-top: 0;
+  color: var(--ink);
+  background: #f3e7c4;
+  border-color: var(--parch2);
+}
+
+.tablewrap {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare th,
+.compare td {
+  padding: 6px 8px;
+  text-align: right;
+  border-bottom: 1px solid var(--parch2);
+  white-space: nowrap;
+}
+
+.compare thead th {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.compare tbody th {
+  text-align: left;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.compare tbody th small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.compare tr.best {
+  background: #f4e9c8;
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.compare .acts button.link {
+  color: #8f1d10;
 }

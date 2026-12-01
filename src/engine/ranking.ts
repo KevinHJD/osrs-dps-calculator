@@ -13,7 +13,6 @@ import { AmmoApplicability, ammoApplicability, getCanonicalItemId } from './wiki
 export type RankingStyle = 'ranged' | 'melee' | 'magic';
 
 const RANGED_CATEGORIES: readonly WeaponCategory[] = ['Bow', 'Crossbow', 'Thrown', 'Chinchompas'];
-const UNUSABLE_VERSION = /empty|uncharged|inactive|broken|locked/i;
 const CAST_STANCES = new Set(['Autocast', 'Defensive Autocast', 'Manual Cast']);
 const MELEE_TYPES = new Set(['stab', 'slash', 'crush']);
 
@@ -28,17 +27,48 @@ export interface RankOptions {
   excludeItemIds?: ReadonlySet<number>;
 }
 
-/** Eén item per naam, zonder cosmetische varianten of onbruikbare versies (leeg, kapot …). */
-function candidates(items: readonly EquipmentPiece[], options: RankOptions): EquipmentPiece[] {
-  const byName = new Map<string, EquipmentPiece>();
+/**
+ * Voorkeur voor een versie van een item: zonder versie, dan geladen/actief, dan met ladingen, en
+ * leeg of onopgeladen pas als laatste. Kapotte en vastgezette versies doen niet mee.
+ */
+function versionRank(version: string): number {
+  const v = version.toLowerCase();
+  if (/broken|locked/.test(v)) return Number.POSITIVE_INFINITY;
+  if (v === '') return 0;
+  if (/^(charged|active|normal|regular|unpoisoned|restored)$/.test(v)) return 1;
+  if (/^\d+$/.test(v)) return 2;
+  if (/uncharged|inactive|empty/.test(v)) return 5;
+  return 3;
+}
+
+/**
+ * Eén item per naam, in de beste versie, zonder cosmetische varianten. Wapens die alleen leeg of
+ * onopgeladen bestaan, vallen af (daarmee kun je niet aanvallen).
+ */
+export function candidates(
+  items: readonly EquipmentPiece[],
+  options: RankOptions,
+): EquipmentPiece[] {
+  const better = (a: EquipmentPiece, b: EquipmentPiece | undefined) =>
+    !b || versionRank(a.version) < versionRank(b.version);
+  const byCanonical = new Map<number, EquipmentPiece>();
   for (const item of items) {
-    if (UNUSABLE_VERSION.test(item.version) || getCanonicalItemId(item.id) !== item.id) continue;
     if (options.ownedItemIds && !options.ownedItemIds.has(item.id)) continue;
     if (options.excludeItemIds?.has(item.id)) continue;
-    const existing = byName.get(item.name);
-    if (!existing || (existing.version !== '' && item.version === '')) byName.set(item.name, item);
+    if (!Number.isFinite(versionRank(item.version))) continue;
+    const key = getCanonicalItemId(item.id);
+    const current = byCanonical.get(key);
+    // Bij gelijke voorkeur wint het basisitem (niet een ornament- of andere variant).
+    const tie = current !== undefined && versionRank(item.version) === versionRank(current.version);
+    if (better(item, current) || (tie && item.id === key)) byCanonical.set(key, item);
   }
-  return [...byName.values()];
+  const byName = new Map<string, EquipmentPiece>();
+  for (const item of byCanonical.values()) {
+    if (better(item, byName.get(item.name))) byName.set(item.name, item);
+  }
+  return [...byName.values()].filter(
+    (item) => !(item.slot === 'weapon' && versionRank(item.version) === 5),
+  );
 }
 
 const isBlowpipe = (weapon: EquipmentPiece): boolean => /blowpipe/i.test(weapon.name);

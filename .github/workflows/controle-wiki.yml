@@ -1,0 +1,43 @@
+name: Controle wiki-calculator
+
+# Controleert elke week of onze rekenkern en data nog dezelfde versie hebben als de
+# OSRS Wiki DPS-calculator. Zo niet, dan faalt deze workflow en stuurt GitHub een melding.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    name: Zelfde versie als de wiki-calculator?
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Vergelijk de vastgepinde commit met de wiki-calculator
+        run: |
+          engine=$(node -p "require('./src/engine/wiki/VERSION.json').commit")
+          data=$(node -p "require('./public/data/meta.json').upstream.commit")
+          upstream=$(git ls-remote https://github.com/weirdgloop/osrs-dps-calc.git refs/heads/main | cut -f1)
+          echo "Rekenkern: $engine"
+          echo "Data: $data"
+          echo "Wiki-calculator: $upstream"
+          if [ "$engine" != "$upstream" ] || [ "$data" != "$upstream" ]; then
+            {
+              echo "## De wiki-calculator is bijgewerkt"
+              echo ""
+              echo "Nieuwe versie: \`$upstream\`. Neem die over met:"
+              echo ""
+              echo '```bash'
+              echo "npm run vendor-engine -- --ref $upstream"
+              echo "npm run sync-data -- --ref $upstream"
+              echo "npm run golden:generate"
+              echo "npm test"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::De wiki-calculator is bijgewerkt ($upstream). Neem de nieuwe versie over."
+            exit 1
+          fi
+          echo "Rekenkern en data zijn gelijk aan de wiki-calculator ($upstream)." >> "$GITHUB_STEP_SUMMARY"

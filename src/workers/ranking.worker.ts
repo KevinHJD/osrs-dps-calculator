@@ -1,19 +1,40 @@
 /// <reference lib="webworker" />
-import { rankCombos, type Encounter, type Player, type RankingStyle } from '../engine';
+import {
+  combinedRequirements,
+  missingRequirements,
+  optimizeGear,
+  rankCombos,
+  type Encounter,
+  type OptimizeResult,
+  type Player,
+  type RankingStyle,
+} from '../engine';
 import { loadGameData, type GameData } from '../data/gameData';
 
-/* Rekent de ranglijst buiten de hoofdthread, zodat de pagina vlot blijft. */
+/* Rekent de ranglijst en de beste setup buiten de hoofdthread, zodat de pagina vlot blijft. */
 
-export interface RankingRequest {
+interface BaseRequest {
   id: number;
   player: Player;
   encounter: Encounter;
+  style: RankingStyle;
   /** Ook items meenemen die alleen in een minigame werken (Gauntlet, LMS …). */
   includeRestricted: boolean;
   /** Alleen deze items meenemen ("Mijn bank"); null = alle items. */
   ownedItemIds: readonly number[] | null;
-  style: RankingStyle;
 }
+
+export interface RankingRequest extends BaseRequest {
+  kind: 'rank';
+}
+
+export interface OptimizeRequest extends BaseRequest {
+  kind: 'optimize';
+  /** Levels buiten combat voor de level-eisen; null = eisen niet controleren. */
+  otherLevels: Readonly<Record<string, number>> | null;
+}
+
+export type WorkerRequest = RankingRequest | OptimizeRequest;
 
 export interface RankingRowData {
   weaponId: number;
@@ -28,45 +49,67 @@ export interface RankingRowData {
   requirements: { skill: string; level: number }[];
 }
 
-export interface RankingResponse {
+export interface WorkerResponse {
   id: number;
   rows?: RankingRowData[];
+  optimized?: OptimizeResult;
   error?: string;
 }
 
 let data: Promise<GameData> | null = null;
 
-self.onmessage = async (event: MessageEvent<RankingRequest>) => {
-  const { id, player, encounter, includeRestricted, style, ownedItemIds } = event.data;
+function rank(request: RankingRequest, game: GameData): RankingRowData[] {
+  const { player, encounter, style, includeRestricted, ownedItemIds } = request;
+  const excludeItemIds = includeRestricted
+    ? undefined
+    : new Set(Object.keys(game.restricted).map(Number));
+  return rankCombos(player, encounter, game.equipment, {
+    requirements: game.requirements,
+    excludeItemIds,
+    style,
+    ownedItemIds: ownedItemIds ? new Set(ownedItemIds) : undefined,
+  }).map((row) => ({
+    weaponId: row.weapon.id,
+    ammoId: row.ammo?.id ?? null,
+    styleName: row.style.name,
+    stance: row.style.stance,
+    dps: row.result.dps,
+    xp: Object.entries(row.result.xpPerHour)
+      .filter(([skill]) => skill !== 'hp')
+      .reduce((sum, [, value]) => sum + (value ?? 0), 0),
+    maxHit: row.result.maxHit,
+    accuracy: row.result.accuracy,
+    requirements: row.requirements,
+  }));
+}
+
+function optimize(request: OptimizeRequest, game: GameData): OptimizeResult {
+  const { player, encounter, style, includeRestricted, ownedItemIds, otherLevels } = request;
+  const owned = ownedItemIds ? new Set(ownedItemIds) : null;
+  const items = game.equipment.filter((item) => {
+    if (owned && !owned.has(item.id)) return false;
+    if (!includeRestricted && game.restricted[String(item.id)]) return false;
+    if (otherLevels === null) return true;
+    const requirements = combinedRequirements([item.id], game.requirements);
+    return missingRequirements(requirements, player.skills, otherLevels).length === 0;
+  });
+  return optimizeGear(player, encounter, items, style);
+}
+
+self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
+  const request = event.data;
   try {
     data ??= loadGameData();
-    const { equipment, requirements, restricted } = await data;
-    const excludeItemIds = includeRestricted
-      ? undefined
-      : new Set(Object.keys(restricted).map(Number));
-    const rows = rankCombos(player, encounter, equipment, {
-      requirements,
-      excludeItemIds,
-      style,
-      ownedItemIds: ownedItemIds ? new Set(ownedItemIds) : undefined,
-    }).map((row): RankingRowData => ({
-      weaponId: row.weapon.id,
-      ammoId: row.ammo?.id ?? null,
-      styleName: row.style.name,
-      stance: row.style.stance,
-      dps: row.result.dps,
-      xp: Object.entries(row.result.xpPerHour)
-        .filter(([skill]) => skill !== 'hp')
-        .reduce((sum, [, value]) => sum + (value ?? 0), 0),
-      maxHit: row.result.maxHit,
-      accuracy: row.result.accuracy,
-      requirements: row.requirements,
-    }));
-    self.postMessage({ id, rows } satisfies RankingResponse);
+    const game = await data;
+    const response: WorkerResponse =
+      request.kind === 'rank'
+        ? { id: request.id, rows: rank(request, game) }
+        : { id: request.id, optimized: optimize(request, game) };
+    self.postMessage(response);
   } catch (error) {
     self.postMessage({
-      id,
+      id: request.id,
       error: error instanceof Error ? error.message : String(error),
-    } satisfies RankingResponse);
+    } satisfies WorkerResponse);
   }
 };
