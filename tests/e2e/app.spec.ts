@@ -191,10 +191,40 @@ test('itemkiezer: met "Alleen uit mijn bank" één klik om ook items buiten je b
   await expect(page.locator('.plist button', { hasText: /^Coif/ }).first()).toBeVisible();
 });
 
+async function wearSet(page: Page, name: RegExp) {
+  const picker = page.getByRole('combobox', { name: 'Standaard-set aantrekken' });
+  const value = await picker.locator('option', { hasText: name }).getAttribute('value');
+  await picker.selectOption(value!);
+}
+
+test('standaard-sets: kiezen uit een lijst, met de levels die je mist', async ({ page }) => {
+  await open(page);
+  const option = page
+    .getByRole('combobox', { name: 'Standaard-set aantrekken' })
+    .locator('option', { hasText: /^Masori — mist/ });
+  await expect(option).toHaveCount(1);
+  await wearSet(page, /^Black d'hide/);
+  await expect(page.locator('.slot-body')).toHaveAttribute('aria-label', /Black d'hide body/);
+  await expect(page.locator('.slot-legs')).toHaveAttribute('aria-label', /Black d'hide chaps/);
+});
+
+test('twee sets vergelijken: opzij zetten, andere set aan, verschil zien', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Vergelijk met een andere set' }).click();
+  await expect(page.locator('.sets [role="status"]')).toContainText('Set A');
+  await expect(page.locator('#sets-vergelijken')).toHaveAttribute('open', '');
+  await wearSet(page, /^Black d'hide/);
+  const row = page.locator('#sets-vergelijken tbody tr', { hasText: 'Set A' });
+  await expect(row.locator('small.diffs')).toContainText('Body:');
+  await expect(row.locator('td').nth(3)).toHaveText(
+    /^[+−]\d+,\d{3} \(([+−]\d+,\d|<0,1)%\)$|^gelijk$/,
+  );
+});
+
 test('bank en loadouts staan dicht zolang je ze niet gebruikt', async ({ page }) => {
   await open(page);
   await expect(page.locator('details.bank')).not.toHaveAttribute('open', '');
-  await expect(page.locator('details.loadouts')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#sets-vergelijken')).not.toHaveAttribute('open', '');
 });
 
 test('de uitkomstbalk loopt mee zodra de cijfers uit beeld zijn', async ({ page }) => {

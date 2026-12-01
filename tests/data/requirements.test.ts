@@ -41,6 +41,21 @@ describe('level-eisen uit de game-cache', () => {
     ]); // Battlestaff
   });
 
+  it('vult losse stukken van sets aan uit de nagekeken wiki-lijst', () => {
+    expect(of(4708)).toEqual([
+      ['magic', 70],
+      ['def', 70],
+    ]); // Ahrim's hood (de Skill Guide noemt alleen de robetop)
+    expect(of(4716)).toEqual([['def', 70]]); // Dharok's helm komt uit de Skill Guide
+    expect(of(4720)).toEqual([['def', 70]]); // Dharok's platebody
+  });
+
+  it('geeft een variant zonder eigen eis de eis van het basisitem', () => {
+    expect(of(26463)).toContainEqual(['prayer', 22]); // Void knight top (or)
+    expect(of(12414)).toEqual([['def', 60]]); // Dragon chainbody (g)
+    expect(of(4041)).toBeUndefined(); // Saradomin cloak (Castle Wars): een gratis teamcape
+  });
+
   it('neemt alle zeven eisen van void mee', () => {
     expect(of(11664)).toContainEqual(['prayer', 22]); // Void ranger helm
     expect(of(11664)).toHaveLength(7);
@@ -79,6 +94,7 @@ describe('level-eisen uit de game-cache', () => {
     expect(file.restricted['30445']).toBe('Leagues'); // Echo ahrim's hood
     expect(file.restricted['4708']).toBeUndefined(); // Ahrim's hood
     expect(file.restricted['25496']).toBe('Niet meer verkrijgbaar'); // Crystal body (beta)
+    expect(file.restricted['30302']).toBe('Niet meer verkrijgbaar'); // Torva full helm (unobtainable item)
   });
 
   it('laat League-varianten met dezelfde stats als een gewoon item meedoen', () => {

@@ -94,6 +94,16 @@ staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler; de
 spelers per skill, maar de hiscores geven het level en de XP ook daarbuiten (met rank −1). De app
 gebruikt die levels gewoon. Alleen een skill zonder XP in de hiscores blijft ongewijzigd.
 
+## Standaard-sets en sets vergelijken
+
+Bij Uitrusting kies je uit een lijst met bekende sets per vechtstijl (van rune en leather tot torva,
+masori en ancestral). Een set trekt alleen zijn eigen stukken aan; de andere slots blijven zoals ze
+zijn. Achter een set staat welke levels je nog mist (de hoogste eis per skill van alle stukken).
+
+"Vergelijk met een andere set" zet de huidige set opzij als Set A (B, C …) en opent "Sets
+vergelijken". Daar staat per set de max hit, accuracy, DPS en kill-tijd, het verschil in DPS met je
+huidige setup, en welke slots anders zijn.
+
 ## Mijn bank
 
 "Mijn bank" bewaart welke uitrusting je hebt (in de browser, localStorage). Importeren kan uit de
@@ -183,8 +193,14 @@ Hueycoatl hide coif: 70 Ranged en 40 Defence). Voor die items komt de eis uit de
 game (tabel `skill_features`): alleen de gidsen van combat-skills, alleen eisen in combat-skills,
 Agility en Slayer, en niet het betoveren van bolts, zegenen of maken. Zo'n regel geldt voor het item
 van het icoon en voor de stukken die de tekst opsomt ("Mixed hide top, cape, and boots"). Een
-groepsregel zoals "Rune armour" geldt alleen voor het icoon (de rune med helm); voor andere oude
-items kan de eis dus nog ontbreken. Eisen buiten combat (Slayer, Hunter …) worden getoond, maar tellen niet mee bij
+groepsregel zoals "Rune armour" geldt alleen voor het icoon (de rune med helm). Voor losse stukken
+van bekende sets die dan nog geen eis hebben (Ahrim's hood, Dharok's platebody, void, mystic …) staat
+er een korte lijst in het script, nagekeken op de wiki. Een eis naar de hele set kopiëren kan niet:
+binnen een set verschillen de eisen soms (de Guthix d'hide body vraagt 40 Defence, de chaps niet).
+Tot slot krijgt een versie zonder eis (Locked, Broken) de eis van een versie met dezelfde naam, en
+een variant zoals "Rune platebody (g)" of "Void knight top (or)" die van het basisitem; niet bij
+Castle Wars-capes, want die zijn geen variant. Bij oude items die nergens een eis hebben, kan die
+dus nog ontbreken. Eisen buiten combat (Slayer, Hunter …) worden getoond, maar tellen niet mee bij
 "Alleen wat ik kan dragen", omdat de app die levels niet kent.
 
 ## XP per uur
