@@ -21,6 +21,8 @@ import {
 } from '../engine';
 import type { GameData } from '../data/gameData';
 
+export type LevelMode = 'manual' | 'hiscores' | 'none';
+
 /** Stances waarbij je een spell gebruikt (autocast of handmatig). */
 export const CAST_STANCES: readonly Stance[] = ['Autocast', 'Defensive Autocast', 'Manual Cast'];
 
@@ -34,6 +36,8 @@ export interface Setup {
   toa: { raidLevel: number; pathLevel: number };
   coxChallengeMode: boolean;
   phase: string | null;
+  /** Waar de levels vandaan komen: zelf ingevuld, uit de hiscores, of niet opgegeven (alles 99). */
+  levelMode: LevelMode;
   /** RuneScape-naam voor de hiscores. */
   username: string;
   skills: Skills;
@@ -112,6 +116,7 @@ export function createDefaultSetup(data: GameData): Setup {
     toa: { raidLevel: 150, pathLevel: 0 },
     coxChallengeMode: false,
     phase: null,
+    levelMode: 'manual',
     username: '',
     skills: { ...createSkills(99), ranged: 66 },
     otherLevels: {},
@@ -152,7 +157,8 @@ export function pickStyle(
 /** Bouwt de speler voor de rekenkern uit de opgeslagen instelling. */
 export function resolvePlayer(setup: Setup, data: GameData): Player {
   const player = createDefaultPlayer();
-  player.skills = { ...player.skills, ...setup.skills };
+  player.skills =
+    setup.levelMode === 'none' ? createSkills(99) : { ...player.skills, ...setup.skills };
   player.potions = setup.potion ? [setup.potion] : [];
   player.prayers = setup.prayer ? [setup.prayer] : [];
   for (const slot of EQUIPMENT_SLOTS) {
@@ -194,16 +200,18 @@ export function resolveEncounter(setup: Setup, data: GameData): Encounter {
 
 /**
  * Vult een opgeslagen instelling van een eerdere versie aan. Versie 2 (fase 4) voegt de naam voor de
- * hiscores, overige levels, de spell en de magic- en melee-effecten toe.
+ * hiscores, overige levels, de spell en de magic- en melee-effecten toe; versie 3 de keuze waar de
+ * levels vandaan komen.
  */
 export function migrateSetup(persisted: unknown, version: number): { setup: Setup | null } {
   const state = (persisted ?? {}) as { setup?: Partial<Setup> | null };
   const setup = state.setup;
   if (!setup) return { setup: null };
-  if (version >= 2) return { setup: setup as Setup };
+  if (version >= 3) return { setup: setup as Setup };
   return {
     setup: {
       ...(setup as Setup),
+      levelMode: setup.levelMode ?? 'manual',
       username: setup.username ?? '',
       otherLevels: setup.otherLevels ?? {},
       spellName: setup.spellName ?? null,
@@ -222,6 +230,12 @@ export function migrateSetup(persisted: unknown, version: number): { setup: Setu
   };
 }
 
+const NO_LEVELS: Readonly<Record<string, number>> = Object.freeze({});
+
+/** Levels buiten combat die meetellen voor de level-eisen (niets als je geen levels opgeeft). */
+export const knownOtherLevels = (setup: Setup): Readonly<Record<string, number>> =>
+  setup.levelMode === 'none' ? NO_LEVELS : setup.otherLevels;
+
 interface SetupStore {
   setup: Setup | null;
   /** Past de instelling aan met een functie die een nieuwe instelling teruggeeft. */
@@ -238,7 +252,7 @@ export const useSetupStore = create<SetupStore>()(
     }),
     {
       name: 'osrsdps.setup.v1',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ setup: state.setup }),
       migrate: (persisted, version) => migrateSetup(persisted, version),

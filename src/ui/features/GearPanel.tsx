@@ -8,6 +8,7 @@ import {
   type Player,
 } from '../../engine';
 import { useGameData, type GameData } from '../../data/gameData';
+import { useOwnedItemIds } from '../../state/bank';
 import { findItemByName, updateSetup, type Setup } from '../../state/setup';
 import { WikiImage } from '../components/ItemIcon';
 import { formatBonus, formatNumber } from '../format';
@@ -88,7 +89,15 @@ function ItemPicker({
 }) {
   const data = useGameData();
   const [query, setQuery] = useState('');
-  const items = useMemo(() => data.equipment.filter((item) => item.slot === slot), [data, slot]);
+  const owned = useOwnedItemIds(data);
+  const [onlyOwned, setOnlyOwned] = useState(owned !== null);
+  const items = useMemo(
+    () =>
+      data.equipment.filter(
+        (item) => item.slot === slot && (!onlyOwned || !owned || owned.has(item.id)),
+      ),
+    [data, slot, onlyOwned, owned],
+  );
   const results = useMemo(() => searchByName(items, query, itemLabel).slice(0, 60), [items, query]);
   const pick = (item: EquipmentPiece | null) => {
     updateSetup((s) => equip(s, slot, item, data));
@@ -111,6 +120,16 @@ function ItemPicker({
           </button>
         </span>
       </div>
+      {owned && (
+        <label className="chk">
+          <input
+            type="checkbox"
+            checked={onlyOwned}
+            onChange={(e) => setOnlyOwned(e.target.checked)}
+          />
+          Alleen uit mijn bank
+        </label>
+      )}
       <input
         type="search"
         autoFocus

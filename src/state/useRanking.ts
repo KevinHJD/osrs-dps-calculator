@@ -31,6 +31,7 @@ export function useRanking(
   encounter: Encounter,
   includeRestricted: boolean,
   style: RankingStyle,
+  ownedItemIds: readonly number[] | null = null,
 ): RankingState {
   const [state, setState] = useState<RankingState>({
     status: 'busy',
@@ -58,13 +59,14 @@ export function useRanking(
         encounter,
         includeRestricted,
         style,
+        ownedItemIds,
       } satisfies RankingRequest);
     }, 150);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [player, encounter, includeRestricted, style]);
+  }, [player, encounter, includeRestricted, style, ownedItemIds]);
 
   return state;
 }

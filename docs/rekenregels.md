@@ -84,6 +84,16 @@ staat geen verzoeken uit een browser toe). Combat levels gaan naar de speler; de
 (Slayer, Hunter …) gebruikt de app voor de level-eisen. Skills die te laag zijn om in de hiscores te
 staan, blijven ongewijzigd.
 
+## Mijn bank
+
+"Mijn bank" bewaart welke uitrusting je hebt (in de browser, localStorage). Importeren kan uit de
+RuneLite-plugin Bank Memory (per regel item-id, naam en aantal), met een lijst itemnamen, of met het
+JSON-bestand dat de app zelf exporteert. Herkennen gaat eerst op item-id (ook varianten via
+`equipment_aliases.json`), daarna op naam, ook in de schrijfwijze uit de game ("Toxic blowpipe
+(empty)"). Alle versies van een item tellen als in bezit: wie een lege blowpipe heeft, kan hem
+opladen. Alles is optioneel: levels kun je zelf invullen, uit de hiscores halen of niet opgeven
+(dan rekent de app met 99), en de bank kun je importeren, zelf afvinken of niet gebruiken.
+
 ## Level-eisen
 
 De level-eisen komen uit de game-cache (`npm run sync-requirements`): per item maximaal zeven eisen

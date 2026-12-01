@@ -8,7 +8,8 @@ import {
   type RankingStyle,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { CAST_STANCES, updateSetup, useSetup } from '../../state/setup';
+import { CAST_STANCES, knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
+import { useOwnedItemIds } from '../../state/bank';
 import { useRanking } from '../../state/useRanking';
 import { formatClock, formatDps, formatNumber } from '../format';
 import { skillLabel } from '../labels';
@@ -32,8 +33,12 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
   const [onlyWearable, setOnlyWearable] = useState(false);
   const [bestPerWeapon, setBestPerWeapon] = useState(true);
   const [includeRestricted, setIncludeRestricted] = useState(false);
+  const [onlyOwned, setOnlyOwned] = useState(false);
+  const owned = useOwnedItemIds(data);
+  const ownedList = useMemo(() => (onlyOwned && owned ? [...owned] : null), [onlyOwned, owned]);
   const [limit, setLimit] = useState(PAGE);
-  const ranking = useRanking(player, encounter, includeRestricted, rankStyle);
+  const otherLevels = knownOtherLevels(setup);
+  const ranking = useRanking(player, encounter, includeRestricted, rankStyle, ownedList);
   const infinite = hasInfiniteHp(encounter.monster);
   const hp = useMemo(() => (infinite ? 0 : scaledMaxHp(encounter)), [encounter, infinite]);
 
@@ -43,7 +48,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
     return ranking.rows
       .map((row) => ({
         row,
-        missing: missingRequirements(row.requirements, player.skills, setup.otherLevels),
+        missing: missingRequirements(row.requirements, player.skills, otherLevels),
       }))
       .filter(({ row, missing }) => {
         if (onlyWearable && missing.length > 0) return false;
@@ -52,7 +57,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
         seen.add(row.weaponId);
         return true;
       });
-  }, [ranking, rankStyle, player.skills, setup.otherLevels, onlyWearable, bestPerWeapon]);
+  }, [ranking, rankStyle, player.skills, otherLevels, onlyWearable, bestPerWeapon]);
   const busy =
     ranking.status === 'busy' || (ranking.status === 'ready' && ranking.style !== rankStyle);
 
@@ -84,6 +89,18 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
         </div>
       </div>
       <div className="rfilters">
+        <label
+          className="chk"
+          title={owned ? undefined : 'Importeer eerst je bank bij "Mijn bank"'}
+        >
+          <input
+            type="checkbox"
+            checked={onlyOwned && owned !== null}
+            disabled={owned === null}
+            onChange={(e) => setOnlyOwned(e.target.checked)}
+          />
+          Alleen wat ik heb (Mijn bank)
+        </label>
         <label className="chk">
           <input
             type="checkbox"

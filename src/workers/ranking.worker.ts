@@ -10,6 +10,8 @@ export interface RankingRequest {
   encounter: Encounter;
   /** Ook items meenemen die alleen in een minigame werken (Gauntlet, LMS …). */
   includeRestricted: boolean;
+  /** Alleen deze items meenemen ("Mijn bank"); null = alle items. */
+  ownedItemIds: readonly number[] | null;
   style: RankingStyle;
 }
 
@@ -35,7 +37,7 @@ export interface RankingResponse {
 let data: Promise<GameData> | null = null;
 
 self.onmessage = async (event: MessageEvent<RankingRequest>) => {
-  const { id, player, encounter, includeRestricted, style } = event.data;
+  const { id, player, encounter, includeRestricted, style, ownedItemIds } = event.data;
   try {
     data ??= loadGameData();
     const { equipment, requirements, restricted } = await data;
@@ -46,6 +48,7 @@ self.onmessage = async (event: MessageEvent<RankingRequest>) => {
       requirements,
       excludeItemIds,
       style,
+      ownedItemIds: ownedItemIds ? new Set(ownedItemIds) : undefined,
     }).map((row): RankingRowData => ({
       weaponId: row.weapon.id,
       ammoId: row.ammo?.id ?? null,

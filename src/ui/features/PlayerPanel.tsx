@@ -9,7 +9,7 @@ import {
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { fetchHiscores } from '../../data/hiscores';
-import { CAST_STANCES, updateSetup, useSetup } from '../../state/setup';
+import { CAST_STANCES, updateSetup, useSetup, type LevelMode } from '../../state/setup';
 import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel } from '../labels';
 
 const SPELLBOOKS = [
@@ -17,6 +17,12 @@ const SPELLBOOKS = [
   ['ancient', 'Ancient'],
   ['arceuus', 'Arceuus'],
 ] as const;
+
+const LEVEL_MODES: readonly (readonly [LevelMode, string])[] = [
+  ['manual', 'Zelf invullen'],
+  ['hiscores', 'Uit de hiscores'],
+  ['none', 'Niet opgeven'],
+];
 
 type LookupStatus = { kind: 'idle' | 'busy' } | { kind: 'ok' | 'error'; text: string };
 
@@ -112,39 +118,63 @@ export function PlayerPanel({ player }: { player: Player }) {
   return (
     <fieldset>
       <legend>Speler</legend>
-      <HiscoresLookup />
-
-      <div className="levels">
-        {COMBAT_SKILLS.map((skill) => (
-          <label key={skill}>
-            {skillLabel(skill)}
-            <span className="lvl">
-              <input
-                type="number"
-                min={1}
-                max={99}
-                inputMode="numeric"
-                value={setup.skills[skill]}
-                onChange={(e) => {
-                  const level = Math.min(99, Math.max(1, Math.trunc(e.target.valueAsNumber || 1)));
-                  updateSetup((s) => ({ ...s, skills: { ...s.skills, [skill]: level } }));
-                }}
-              />
-              {boosts[skill] !== 0 && (
-                <small title="Boost van de potion">
-                  {boosts[skill] > 0 ? '+' : '−'}
-                  {Math.abs(boosts[skill])}
-                </small>
-              )}
-            </span>
-          </label>
+      <span className="sl">Levels</span>
+      <div className="seg" role="group" aria-label="Waar komen je levels vandaan?">
+        {LEVEL_MODES.map(([mode, label]) => (
+          <button
+            key={mode}
+            type="button"
+            aria-pressed={setup.levelMode === mode}
+            onClick={() => updateSetup((s) => ({ ...s, levelMode: mode }))}
+          >
+            {label}
+          </button>
         ))}
       </div>
-      {otherLevels.length > 0 && (
+      {setup.levelMode === 'hiscores' && <HiscoresLookup />}
+      {setup.levelMode === 'none' ? (
         <p className="info">
-          Uit de hiscores, voor de level-eisen:{' '}
-          {otherLevels.map(([skill, level]) => `${skillLabel(skill)} ${level}`).join(' · ')}
+          De app rekent met level 99 in alle skills, en level-eisen tellen niet mee. Je ingevulde
+          levels blijven bewaard.
         </p>
+      ) : (
+        <>
+          <div className="levels">
+            {COMBAT_SKILLS.map((skill) => (
+              <label key={skill}>
+                {skillLabel(skill)}
+                <span className="lvl">
+                  <input
+                    type="number"
+                    min={1}
+                    max={99}
+                    inputMode="numeric"
+                    value={setup.skills[skill]}
+                    onChange={(e) => {
+                      const level = Math.min(
+                        99,
+                        Math.max(1, Math.trunc(e.target.valueAsNumber || 1)),
+                      );
+                      updateSetup((s) => ({ ...s, skills: { ...s.skills, [skill]: level } }));
+                    }}
+                  />
+                  {boosts[skill] !== 0 && (
+                    <small title="Boost van de potion">
+                      {boosts[skill] > 0 ? '+' : '−'}
+                      {Math.abs(boosts[skill])}
+                    </small>
+                  )}
+                </span>
+              </label>
+            ))}
+          </div>
+          {otherLevels.length > 0 && (
+            <p className="info">
+              Uit de hiscores, voor de level-eisen:{' '}
+              {otherLevels.map(([skill, level]) => `${skillLabel(skill)} ${level}`).join(' · ')}
+            </p>
+          )}
+        </>
       )}
 
       <div className="two">

@@ -10,6 +10,7 @@ import {
   type Setup,
 } from './state/setup';
 import { DataFooter } from './ui/components/DataFooter';
+import { BankCard } from './ui/features/BankCard';
 import { GearPanel } from './ui/features/GearPanel';
 import { MiniBar } from './ui/features/MiniBar';
 import { MonsterPanel } from './ui/features/MonsterPanel';
@@ -36,6 +37,7 @@ function CalculatorView({ setup }: { setup: Setup }) {
           </form>
           <ResultCard player={player} encounter={encounter} result={result} />
           <RankingCard player={player} encounter={encounter} />
+          <BankCard />
           <StepsCard steps={result.steps} />
         </div>
       </main>
