@@ -26,6 +26,13 @@ async function chooseMonster(page: Page, name: string) {
   await expect(page.locator('.hero .vs b').first()).toHaveText(name);
 }
 
+/** Trekt een item aan via het slot in Uitrusting. */
+async function wear(page: Page, slot: string, name: string) {
+  await page.getByRole('button', { name: new RegExp(`^${slot}: `) }).click();
+  await page.getByRole('searchbox', { name: `Zoek een item voor ${slot}` }).fill(name);
+  await page.locator('.picker .plist li button', { hasText: name }).first().click();
+}
+
 /** Zet de cursor achteraan in het veld en drukt de toetsen één voor één in. */
 async function typeKeys(page: Page, field: ReturnType<Page['getByRole']>, keys: string[]) {
   await field.click();
@@ -115,16 +122,29 @@ test.describe('getalvelden', () => {
 
   test('soulreaper-stacks wissen en opnieuw typen', async ({ page }) => {
     await open(page);
-    await page.getByRole('button', { name: /^Wapen: / }).click();
-    await page.getByRole('searchbox', { name: 'Zoek een item voor Wapen' }).fill('Soulreaper axe');
-    await page
-      .locator('.picker .plist li button', { hasText: /^Soulreaper axe/ })
-      .first()
-      .click();
+    await wear(page, 'Wapen', 'Soulreaper axe');
     const stacks = page.getByRole('spinbutton', { name: 'Soulreaper-stacks' });
     await expect(stacks).toHaveValue('5');
     await typeKeys(page, stacks, ['Backspace', '3']);
     await expect(stacks).toHaveValue('3');
     await expect.poll(async () => (await stored(page)).buffs.soulreaperStacks).toBe(3);
   });
+});
+
+test('Magic Dart kun je kiezen; de max hit volgt uit je Magic-level', async ({ page }) => {
+  await open(page);
+  await wear(page, 'Wapen', "Slayer's staff");
+  await page
+    .getByRole('button', { name: /^Spell/ })
+    .first()
+    .click();
+  const spell = page.getByRole('combobox', { name: 'Spell' });
+  const dart = spell.locator('option', { hasText: 'Magic Dart' });
+  await expect(dart).toHaveText('Magic Dart (max volgens je Magic-level)');
+  await spell.selectOption({ label: 'Magic Dart (max volgens je Magic-level)' });
+  // 10 + Magic 99 / 10, naar beneden afgerond.
+  await expect(page.getByRole('img', { name: 'max hit: 19' }).first()).toBeVisible();
+  // Spells zonder schade blijven weg.
+  await expect(spell.locator('option', { hasText: /^(Bind|Confuse|Tele Block) / })).toHaveCount(0);
+  await expect(spell.locator('option', { hasText: '(max 0)' })).toHaveCount(0);
 });

@@ -5,6 +5,7 @@ import {
   type Player,
   type PotionId,
   type PrayerId,
+  type Spell,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { fetchHiscores } from '../../data/hiscores';
@@ -17,6 +18,15 @@ const SPELLBOOKS = [
   ['ancient', 'Ancient'],
   ['arceuus', 'Arceuus'],
 ] as const;
+
+/**
+ * Spells zonder vaste max hit in de data die toch schade doen: de rekenkern rekent hun max hit uit je
+ * Magic-level. De andere spells met max hit 0 (Bind, Confuse, Tele Block …) doen geen schade.
+ */
+const LEVEL_BASED_SPELLS: ReadonlySet<string> = new Set(['Magic Dart']);
+
+const spellOption = (spell: Spell): string =>
+  `${spell.name} (${spell.max_hit > 0 ? `max ${spell.max_hit}` : 'max volgens je Magic-level'})`;
 
 const LEVEL_MODES: readonly (readonly [LevelMode, string])[] = [
   ['manual', 'Zelf invullen'],
@@ -100,7 +110,10 @@ export function PlayerPanel({ player }: { player: Player }) {
       SPELLBOOKS.map(([book, label]) => ({
         label,
         spells: data.spells
-          .filter((spell) => spell.spellbook === book && spell.max_hit > 0)
+          .filter(
+            (spell) =>
+              spell.spellbook === book && (spell.max_hit > 0 || LEVEL_BASED_SPELLS.has(spell.name)),
+          )
           .sort((a, b) => a.max_hit - b.max_hit || a.name.localeCompare(b.name)),
       })),
     [data],
@@ -233,7 +246,7 @@ export function PlayerPanel({ player }: { player: Player }) {
               <optgroup key={book.label} label={book.label}>
                 {book.spells.map((spell) => (
                   <option key={spell.name} value={spell.name}>
-                    {spell.name} (max {spell.max_hit})
+                    {spellOption(spell)}
                   </option>
                 ))}
               </optgroup>
