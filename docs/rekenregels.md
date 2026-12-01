@@ -113,7 +113,47 @@ onbekend is (zonder hiscores), telt als niet gehaald.
 
 Loadouts bewaren de speler-kant van een instelling (levels, gear, stijl, potion, prayer, spell) in de
 browser en worden vergeleken tegen het monster dat je nu hebt gekozen. Een deeplink zet de hele
-instelling gecomprimeerd in het #-deel van de URL; er gaat niets naar een server.
+instelling gecomprimeerd in het #-deel van de URL; er gaat niets naar een server. Je RuneScape-naam
+gaat niet mee: levels uit de hiscores worden in de link gewone ingevulde levels. "Kopieer voor
+Discord" zet zo'n link met de uitkomst als korte tekst op je klembord.
+
+## Special attacks
+
+De special attack komt uit dezelfde rekenkern (`getSpecCalc`), met de velden die de wiki-calculator
+toont: max hit (inclusief schade over tijd), accuracy, gemiddelde schade per spec, DPS met
+onbeperkt energie en DPS van alleen de specs met het opladen meegerekend (10% energie per 30
+seconden, met Lightbearer per 15 seconden). Hoe vaak je kunt speccen volgt daaruit: schade per spec
+÷ DPS van alleen de specs. Wapens waarvan de wiki de spec (nog) niet uitrekent, krijgen een melding
+in plaats van getallen. De golden tests leggen voor alle scenario's ook de special attack vast.
+
+## Kill-tijd en de verdeling ervan
+
+De gemiddelde kill-tijd is `getTtk`: het verwachte aantal hits tot de kill (met overkill) maal de
+aanvalssnelheid. De grafiek gebruikt `getTtkDistribution`: per tick de kans dat het monster dan
+dood is, met de eerste aanval op tick 1 (zoals de grafiek van de wiki). Zonder effecten die van de
+HP van het monster afhangen, is het gemiddelde van de verdeling daarom (aanvalssnelheid − 1) ticks
+lager dan de kill-tijd. Bij zulke effecten (ruby bolts (e), Vardorvis …) rekent de verdeling per
+HP-waarde opnieuw en is ze nauwkeuriger. De berekening stopt als er minder dan 0,01% kans over is.
+
+## Upgrade-advies
+
+Elke regel is één wijziging ten opzichte van de huidige setup: een ander item in één slot (bij een
+blowpipe de dart), een hoger level (+1, +5 en 99) of een andere prayer of potion. Wapens staan in de
+ranglijst. Om het snel te houden, slaat het advies items over die nooit de beste kunnen zijn: een
+item zonder eigen effect telt alleen via de aanvalsbonus van de stijl en de bijbehorende
+strength-bonus, dus een item dat op beide niet beter is dan een ander gewoon item, valt af. Items die
+de rekenkern bij naam kent (void, slayer helmet, salve amulet …; lijst via `npm run engine-items`)
+rekent het altijd volledig door. Een test vergelijkt de uitkomst met alles uitproberen. De
+prayer-levels (bijv. 74 voor Rigour) en Herblore-levels voor potions komen van de OSRS Wiki.
+
+## Items die je in de gewone game niet gebruikt
+
+`npm run sync-requirements` markeert items uit minigames en spelmodi op hun interne naam in de cache
+(The Gauntlet, Barbarian Assault, LMS, PvP Arena …) en daarnaast via categorieën op de OSRS Wiki:
+alle Leagues, Deadman Mode (seizoensitems) en verdwenen content (bijv. de Wilderness champion
+amulet). Een League-item met dezelfde stats als een gewoon item (een ornament-variant zoals de
+Abyssal whip (or)) doet gewoon mee; echte League-items zoals V's helm niet. Met "Ook items uit
+minigames, Leagues en Deadman" in de ranglijst kun je ze toch zien.
 
 ## Level-eisen
 
@@ -133,7 +173,12 @@ in de data.
 
 - **Tests van de wiki zelf** (`src/engine/wiki/tests/`): 344 tests, waaronder scenario's die in de
   game zijn nagemeten. Ze draaien op onze data en onze build van de rekenkern.
-- **Golden tests** (`tests/golden/`): de startwaarden van de website, de ToA-HP en 31 scenario's.
+- **Golden tests** (`tests/golden/`): de startwaarden van de website, de ToA-HP en 45 scenario's,
+  elk met max hit, accuracy, DPS, special attack, kill-tijd en de verdeling van de kill-tijd.
   De verwachte waarden komen uit de referentieroute van de wiki (hun eigen testhulpmiddelen);
   de tests controleren dat onze publieke API met onze eigen typen exact hetzelfde uitrekent.
 - **Unit tests** per formule (`src/engine/formulas.test.ts`) en voor de koppeling.
+- **Upgrade-advies** (`tests/golden/upgrades.test.ts`): het overslaan van items verandert het beste
+  item per slot niet (vergeleken met alles uitproberen).
+- **Browsertests** (`tests/e2e/`, `npm run e2e`): de gebouwde app in Chromium op desktop en
+  telefoon, inclusief een axe-controle op toegankelijkheid.

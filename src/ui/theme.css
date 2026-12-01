@@ -135,7 +135,7 @@ a {
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
-  grid-template-areas: 'ctl hero' 'ctl rank' 'ctl loadouts' 'ctl bank' 'ctl steps';
+  grid-template-areas: 'ctl hero' 'ctl ttk' 'ctl upg' 'ctl rank' 'ctl loadouts' 'ctl bank' 'ctl steps';
   gap: 18px 24px;
   align-items: start;
 }
@@ -151,6 +151,14 @@ a {
 }
 .steps {
   grid-area: steps;
+}
+
+.ttk {
+  grid-area: ttk;
+}
+
+.upg {
+  grid-area: upg;
 }
 .bank {
   grid-area: bank;
@@ -782,7 +790,7 @@ button.link {
 }
 
 .notes .good {
-  color: #1f6b1c;
+  color: #185a16;
   font-weight: 600;
 }
 
@@ -852,8 +860,17 @@ button.link {
   box-shadow: inset 0 0 0 2px var(--red);
 }
 
+/* Iets wat je (nog) niet kunt dragen: gedempt, maar goed leesbaar (contrast minstens 4,5:1). */
 .row.off {
-  opacity: 0.55;
+  color: var(--ink-muted);
+}
+
+.row.off .nm b {
+  font-weight: 500;
+}
+
+.row.off .fill {
+  background: repeating-linear-gradient(135deg, #b8705f 0 6px, #a35a49 6px 12px);
 }
 
 .nm b {
@@ -868,7 +885,7 @@ button.link {
 }
 
 .nm i.make {
-  color: #1f6b1c;
+  color: #185a16;
 }
 
 .nm i {
@@ -973,36 +990,64 @@ button.link {
   font-size: 14px;
 }
 
-/* Smalle uitkomstbalk op een telefoon */
+/* Uitkomstbalk: loopt bovenaan mee zodra de cijfers van de uitkomst uit beeld zijn (overal). */
 .mini {
   display: none;
+}
+
+.mini.show {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  justify-content: center;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  background: var(--redd);
+  color: #fff;
+  font:
+    600 15px Inter,
+    sans-serif;
+  padding: 8px 12px;
+  border-bottom: 2px solid var(--edge);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  animation: slidein 0.18s ease-out;
+}
+
+.mini b {
+  color: var(--yellow);
+}
+
+.mini .wpn {
+  color: #f3d9c4;
+  font-weight: 500;
+}
+
+@keyframes slidein {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'hero' 'ctl' 'rank' 'loadouts' 'bank' 'steps';
+    grid-template-areas: 'hero' 'ctl' 'ttk' 'upg' 'rank' 'loadouts' 'bank' 'steps';
   }
 
-  .mini {
-    display: flex;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    justify-content: center;
-    gap: 6px 14px;
-    flex-wrap: wrap;
-    background: var(--redd);
-    color: #fff;
-    font:
-      600 14px Inter,
-      sans-serif;
-    padding: 8px 12px;
-    border-bottom: 2px solid var(--edge);
+  .mini .wpn {
+    display: none;
   }
+}
 
-  .mini b {
-    color: var(--yellow);
+@media (prefers-reduced-motion: reduce) {
+  .mini.show {
+    animation: none;
   }
 }
 
@@ -1232,13 +1277,15 @@ button.link {
   padding: 14px 18px;
 }
 
-.bank summary {
+.bank summary,
+.loadouts summary {
   cursor: pointer;
   font-family: var(--display);
   font-size: 20px;
 }
 
-.bank summary small {
+.bank summary small,
+.loadouts summary small {
   font-family: Inter, system-ui, sans-serif;
   font-size: 14px;
   color: var(--ink-muted);
@@ -1434,4 +1481,407 @@ button.act:disabled {
 
 .compare .acts button.link {
   color: #8f1d10;
+}
+
+/* Special attack in de uitkomstkaart */
+.spec {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 2px solid var(--parch2);
+}
+
+.spechead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 8px;
+}
+
+.spec h3 {
+  margin: 0;
+  font:
+    700 17px/1.2 Inter,
+    system-ui,
+    sans-serif;
+}
+
+.specbar {
+  position: relative;
+  width: min(220px, 100%);
+  height: 20px;
+  background: #2a231a;
+  border: 2px solid var(--edge);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.specbar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#4fd14a, #23891f);
+}
+
+.specbar b {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.figs.small dd {
+  font-size: 18px;
+}
+
+.spec .info {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* Verdeling van de kill-tijd */
+.ttk {
+  padding: 16px 18px;
+}
+
+.ttk h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.ttk-sum {
+  margin: 0 0 8px;
+}
+
+.ttk-wait {
+  min-height: 210px;
+}
+
+.chartbox {
+  position: relative;
+}
+
+.chartbox svg {
+  display: block;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.chartbox svg:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.ttk-chart.stale {
+  opacity: 0.55;
+}
+
+.chartbox .grid {
+  stroke: var(--parch2);
+  stroke-width: 1;
+}
+
+.chartbox .axis {
+  fill: var(--ink-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartbox .area {
+  fill: rgba(192, 40, 28, 0.1);
+}
+
+.chartbox .line {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chartbox .dot {
+  fill: var(--red);
+  stroke: var(--parch);
+  stroke-width: 2;
+}
+
+.chartbox .label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chartbox .cross {
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+}
+
+.chartbox .tip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -6px);
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  background: var(--ink);
+  color: var(--parch);
+  border-radius: 4px;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.chartbox .tip b {
+  font-size: 16px;
+  color: #fff;
+}
+
+.ttk-table {
+  margin-top: 8px;
+}
+
+.ttk-table summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.ttk-table table {
+  margin-top: 6px;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ttk-table th,
+.ttk-table td {
+  padding: 3px 14px 3px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.ttk .info {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+/* Upgrade-advies */
+.upg {
+  padding: 16px 18px;
+}
+
+.upg h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.upg h3 {
+  margin: 14px 0 4px;
+  font:
+    700 15px/1.3 Inter,
+    system-ui,
+    sans-serif;
+  color: var(--ink-muted);
+}
+
+.upg .chk {
+  color: var(--ink);
+  font-size: 14px;
+  min-height: 32px;
+}
+
+.upg-body.stale {
+  opacity: 0.55;
+}
+
+.upg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.upg-list li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.upg-list li > .nm:first-child {
+  grid-column: 1 / 3;
+}
+
+.upg .gain {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #185a16;
+}
+
+.upg .alt {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.upg-levels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.upg-levels li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--parch2);
+}
+
+.upg-levels b {
+  font-variant-numeric: tabular-nums;
+}
+
+.upg .info {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .upg-list li {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+
+  .upg-list li button {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+}
+
+/* Delen (Discord) */
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.share .info {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.sharetext {
+  width: 100%;
+  font:
+    13px/1.4 ui-monospace,
+    monospace;
+  color: var(--ink);
+  background: #f3e7c4;
+  border: 2px solid var(--parch2);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+/* Inventaris (dichtgeklapt bij Uitrusting) */
+.invsearch {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.invresults {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px;
+  background: var(--inset);
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+}
+
+.invresults button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.invresults button:hover {
+  background: rgba(255, 152, 31, 0.15);
+}
+
+.inv {
+  display: grid;
+  grid-template-columns: repeat(4, 54px);
+  gap: 6px;
+  justify-content: center;
+  padding: 12px;
+  background: var(--inset);
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+}
+
+.invslot {
+  width: 54px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.invslot:hover:not(:disabled) {
+  background: rgba(255, 152, 31, 0.14);
+  border-color: var(--orange);
+}
+
+.invslot:disabled {
+  cursor: default;
+}
+
+.inv.dropping .invslot:not(:disabled) {
+  border: 2px dashed #ff7a5c;
+}
+
+.pre button[aria-pressed='true'] {
+  color: var(--yellow);
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+
+.invbox {
+  margin-top: 16px;
+  border-top: 2px solid var(--hl);
+  padding-top: 10px;
+}
+
+.invbox > summary {
+  cursor: pointer;
+  color: var(--orange);
+  font-weight: 700;
+  font-size: 15px;
+  text-shadow: 1px 1px 0 #000;
+  min-height: 32px;
+}
+
+.invpanel {
+  margin-top: 8px;
 }

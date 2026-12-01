@@ -11,9 +11,10 @@ import { useGameData, type GameData } from '../../data/gameData';
 import { useOwnedItemIds } from '../../state/bank';
 import { findItemByName, updateSetup, type Setup } from '../../state/setup';
 import { WikiImage } from '../components/ItemIcon';
+import { InventoryPanel } from './InventoryPanel';
 import { OptimizerBox } from './OptimizerBox';
 import { formatBonus, formatNumber } from '../format';
-import { itemLabel, searchByName, skillLabel, SLOT_LABELS } from '../labels';
+import { SLOT_LABELS, itemLabel, restrictedLabel, searchByName, skillLabel } from '../labels';
 
 const PRESETS: { label: string; items: Partial<Record<EquipmentSlot, string>> }[] = [
   {
@@ -159,7 +160,7 @@ function ItemPicker({
                   {(data.recipes[String(item.id)] ?? []).length > 0 &&
                     ` · maken: ${(data.recipes[String(item.id)] ?? []).map(([skill, level]) => `${level} ${skillLabel(skill)}`).join(', ')}`}
                   {data.restricted[String(item.id)] &&
-                    ` · alleen in ${data.restricted[String(item.id)]}`}
+                    ` · ${restrictedLabel(data.restricted[String(item.id)] ?? '')}`}
                 </small>
               </span>
             </button>
@@ -326,6 +327,11 @@ export function GearPanel({ player, encounter }: { player: Player; encounter: En
       </div>
 
       <OptimizerBox player={player} encounter={encounter} />
+
+      <details className="invbox">
+        <summary>Inventaris (zoals in het spel)</summary>
+        <InventoryPanel player={player} encounter={encounter} />
+      </details>
 
       <EquipmentStats player={player} encounter={encounter} />
     </fieldset>

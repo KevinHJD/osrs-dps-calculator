@@ -22,19 +22,41 @@ registerData({
 // Pas na het registreren van de data importeren: TestUtils leest de monsters bij het laden.
 const { calculatePlayerVsNpc, findEquipment, findSpell, getTestMonster, getTestPlayer } =
   await import('../src/engine/wiki/tests/utils/TestUtils');
-const { getCombatStylesForCategory, PotionMap } = await import('../src/engine/wiki/shims/utils');
+const { FeatureStatus, getCombatStylesForCategory, PotionMap } =
+  await import('../src/engine/wiki/shims/utils');
 const { Prayer } = await import('../src/engine/wiki/enums/Prayer');
 const { default: Potion } = await import('../src/engine/wiki/enums/Potion');
 const { scaleMonster } = await import('../src/engine/wiki/lib/MonsterScaling');
 const { createSkills } = await import('../src/engine/wiki/shims/PlayerStore');
 const { default: PlayerVsNPCCalc } = await import('../src/engine/wiki/lib/PlayerVsNPCCalc');
+const { INFINITE_HEALTH_MONSTERS } = await import('../src/engine/wiki/lib/constants');
 
 const split = (ref: Ref): [string, string] =>
   typeof ref === 'string' ? [ref, ''] : [ref[0], ref[1]];
 
+interface ExpectedSpecial {
+  support: string;
+  cost?: number | null;
+  maxHit?: number;
+  accuracy?: number;
+  expectedHit?: number;
+  dps?: number;
+  dpsOverRegen?: number;
+}
+
 const scenarios: Record<
   string,
-  { maxHit: number; maxHitWithEffects: number; accuracy: number; dps: number }
+  {
+    maxHit: number;
+    maxHitWithEffects: number;
+    accuracy: number;
+    dps: number;
+    special: ExpectedSpecial | null;
+    /** Gemiddelde kill-tijd in seconden (getTtk), null bij oneindig HP of zonder schade. */
+    killTime: number | null;
+    /** Samenvatting van de verdeling van de kill-tijd (getTtkDistribution). */
+    killTimeDistribution: { points: number; total: number; meanTicks: number; medianTicks: number };
+  }
 > = {};
 
 for (const scenario of SCENARIOS) {
@@ -90,18 +112,47 @@ for (const scenario of SCENARIOS) {
   });
 
   const result = calculatePlayerVsNpc(monster, player);
-  const maxHit = Math.min(
-    new PlayerVsNPCCalc(player, monster, { loadoutName: 'test' }).getMinAndMax()[1],
-    result.maxHit,
-  );
+  // Dezelfde velden als de worker van de wiki-calculator (src/worker/worker.ts upstream).
+  const calc = new PlayerVsNPCCalc(player, monster, { loadoutName: 'test' });
+  const maxHit = Math.min(calc.getMinAndMax()[1], result.maxHit);
+  const support = calc.isSpecSupported();
+  const spec = calc.getSpecCalc();
+  const special: ExpectedSpecial | null =
+    support === FeatureStatus.UNIMPLEMENTED
+      ? { support: 'unsupported' }
+      : spec
+        ? {
+            support: support === FeatureStatus.PARTIALLY_IMPLEMENTED ? 'partial' : 'full',
+            cost: calc.getSpecCost() ?? null,
+            maxHit: spec.getMax(),
+            accuracy: spec.getDisplayHitChance(),
+            expectedHit: spec.getExpectedDamage(),
+            dps: spec.getDps(),
+            dpsOverRegen: spec.getSpecDps(),
+          }
+        : null;
+  const infinite = INFINITE_HEALTH_MONSTERS.includes(monster.id);
+  const ttkDist = infinite ? new Map<number, number>() : calc.getTtkDistribution();
+  const points = [...ttkDist.entries()].sort(([a], [b]) => a - b);
+  const total = points.reduce((sum, [, p]) => sum + p, 0);
+  let cumulative = 0;
+  const median = points.find(([, p]) => (cumulative += p) >= total / 2)?.[0] ?? 0;
   scenarios[scenario.name] = {
     maxHit,
     maxHitWithEffects: result.maxHit,
-    accuracy: result.accuracy,
+    accuracy: calc.getDisplayHitChance(),
     dps: result.dps,
+    special,
+    killTime: infinite || result.dps === 0 ? null : calc.getTtk(),
+    killTimeDistribution: {
+      points: points.length,
+      total,
+      meanTicks: total > 0 ? points.reduce((sum, [t, p]) => sum + t * p, 0) / total : 0,
+      medianTicks: median,
+    },
   };
   console.log(
-    `${scenario.name}: max hit ${maxHit} (${result.maxHit}), accuracy ${(result.accuracy * 100).toFixed(2)}%, DPS ${result.dps.toFixed(3)}`,
+    `${scenario.name}: max hit ${maxHit} (${result.maxHit}), accuracy ${(calc.getDisplayHitChance() * 100).toFixed(2)}%, DPS ${result.dps.toFixed(3)}${special?.maxHit !== undefined ? `, spec max ${special.maxHit} (${special.cost ?? '?'}%)` : special ? `, spec ${special.support}` : ''}`,
   );
 }
 

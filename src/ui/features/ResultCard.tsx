@@ -13,8 +13,11 @@ import { useGameData } from '../../data/gameData';
 import { knownOtherLevels, useSetup } from '../../state/setup';
 import { BattleScene } from '../components/BattleScene';
 import { Hitsplat } from '../components/Hitsplat';
+import { setupTitle } from '../title';
+import { ShareBar } from './ShareBar';
+import { SpecialAttackBox } from './SpecialAttackBox';
 import { formatClock, formatDps, formatInteger, formatNumber, formatPercent } from '../format';
-import { itemLabel, skillLabel } from '../labels';
+import { skillLabel } from '../labels';
 
 const XP_LABELS: Record<string, string> = {
   ranged: 'Ranged',
@@ -75,6 +78,7 @@ export function ResultCard({
     knownOtherLevels(setup),
   );
   const levelText = attackLevelText(player);
+  const title = setupTitle(player, data);
 
   const notes: { text: string; tone?: 'bad' }[] = [];
   if (missing.length > 0) {
@@ -105,10 +109,7 @@ export function ResultCard({
       <BattleScene player={player} encounter={encounter} result={result} />
       <Hitsplat value={result.maxHit} />
       <div>
-        <h2>
-          {weapon ? itemLabel(weapon) : 'Zonder wapen'}
-          {player.spell ? ` + ${player.spell.name}` : second && ` + ${second.name}`}
-        </h2>
+        <h2>{title}</h2>
         <p className="vs">
           Tegen <b>{encounter.monster.name}</b>
           {encounter.monster.version && ` (${encounter.monster.version})`} · stijl{' '}
@@ -157,6 +158,7 @@ export function ResultCard({
             </div>
           )}
         </dl>
+        <SpecialAttackBox result={result} />
         {notes.length > 0 && (
           <ul className="notes">
             {notes.map((note) => (
@@ -166,6 +168,7 @@ export function ResultCard({
             ))}
           </ul>
         )}
+        <ShareBar title={title} encounter={encounter} result={result} />
       </div>
     </section>
   );

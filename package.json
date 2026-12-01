@@ -22,7 +22,9 @@
     "golden:generate": "tsx scripts/golden-generate.ts",
     "sync-requirements": "tsx scripts/sync-requirements.ts",
     "sync-recipes": "tsx scripts/sync-recipes.ts",
-    "sync-quests": "tsx scripts/sync-quests.ts"
+    "sync-quests": "tsx scripts/sync-quests.ts",
+    "engine-items": "tsx scripts/engine-items.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "d3-array": "^3.2.5",
@@ -34,7 +36,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
     "@types/d3-array": "^3.2.2",
     "@types/lodash.mergewith": "^4.6.9",
     "@types/node": "^22.20.5",
@@ -45,6 +49,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
+    "playwright-core": "1.63.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
     "type-fest": "^6.0.0",

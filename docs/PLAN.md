@@ -383,3 +383,25 @@ export function rankCombos(
   loadouts opslaan en vergelijken, deeplinks, en een wekelijkse controle of rekenkern en data nog
   gelijk zijn aan de wiki-calculator. Voor de wiki-toegang heeft het project een eigen cloudomgeving
   (`osrs-dps-calculator`) met oldschool.runescape.wiki als toegestane host.
+- **Fase 6 (1 december 2026):** special attacks (zelfde velden als de wiki-calculator), de verdeling
+  van de kill-tijd als grafiek met tabel, en upgrade-advies (beste item per slot, hogere levels,
+  prayer en potion). De getoonde accuracy is nu die van de wiki (`getDisplayHitChance`, bijv. met de
+  Brimstone ring). Items uit Leagues, Deadman Mode en verdwenen content worden gemarkeerd via
+  wiki-categorieën, zodat ze niet meer in de ranglijst en het advies opduiken. Op verzoek erbij:
+  delen via Discord (kopieerknop met link en een linkvoorvertoning), vier opmaakvarianten
+  (Standaard, Horizontaal, Verticaal, Spelclient) en browsertests met Playwright en axe in CI. De
+  optionele wekelijkse data-sync-workflow die zelf een PR opent, is nog niet gebouwd; de wekelijkse
+  controle meldt wel wanneer de wiki is bijgewerkt.
+- **Na fase 6 (1 december 2026):** de weergave "In het spel" (eerst "Spelclient") heeft een
+  inventaris van 28 vakjes: klik op een item om het aan te trekken (wat je droeg, gaat terug naar dat
+  vakje; tweehandig wapen en schild volgen de regels van de game) en klik bij Uitrusting op gedragen
+  gear om het uit te doen. Items zoek je erbij of zet je erin met "Beste items erin" (het
+  upgrade-advies, uit je bank als die er is). Alles in onze eigen tekenstijl; alleen de
+  item-plaatjes komen van de wiki. De weergaves verschillen nu ook in een smaller venster (601–900
+  pixels); daaronder is alles één kolom, met een tip bij de keuze.
+- **Eén opmaak (1 december 2026):** op verzoek gekozen voor de overzichtelijkste opmaak met zo min
+  mogelijk klikken: Standaard (links de invoer, rechts de uitkomst; op de telefoon één kolom). De
+  keuzeknop, Horizontaal, Verticaal en de tabbladen van "In het spel" zijn weg; de inventaris staat
+  dichtgeklapt bij Uitrusting. Minder klikken: de ranglijst volgt de vechtstijl van je wapen,
+  "Alleen wat ik kan dragen" staat standaard aan, en Mijn bank en Loadouts zijn dichtgeklapt zolang
+  je ze niet gebruikt. De uitkomstbalk loopt bij scrollen mee.

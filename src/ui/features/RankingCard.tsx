@@ -11,6 +11,7 @@ import { useGameData } from '../../data/gameData';
 import { CAST_STANCES, knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
 import { makeableItemIds, useOwnedItemIds } from '../../state/bank';
 import { useRanking } from '../../state/useRanking';
+import type { RankingRowData } from '../../workers/ranking.worker';
 import { formatClock, formatDps, formatNumber } from '../format';
 import { skillLabel } from '../labels';
 
@@ -25,12 +26,36 @@ const STYLE_TABS: { id: RankingStyle; label: string }[] = [
 const styleOf = (player: Player): RankingStyle =>
   player.style.type === 'magic' ? 'magic' : player.style.type === 'ranged' ? 'ranged' : 'melee';
 
+/** Regels die we tonen: met de ontbrekende eisen, gefilterd op dragen en één per wapen. */
+function visibleRows(
+  all: readonly RankingRowData[],
+  skills: Player['skills'],
+  otherLevels: Readonly<Record<string, number>>,
+  onlyWearable: boolean,
+  bestPerWeapon: boolean,
+) {
+  const seen = new Set<number>();
+  return all
+    .map((row) => ({ row, missing: missingRequirements(row.requirements, skills, otherLevels) }))
+    .filter(({ row, missing }) => {
+      if (onlyWearable && missing.length > 0) return false;
+      if (!bestPerWeapon) return true;
+      if (seen.has(row.weaponId)) return false;
+      seen.add(row.weaponId);
+      return true;
+    });
+}
+
 /** Ranglijst van alle wapens (en ammo) voor ranged, melee of magic tegen het gekozen monster. */
 export function RankingCard({ player, encounter }: { player: Player; encounter: Encounter }) {
   const data = useGameData();
   const setup = useSetup();
-  const [rankStyle, setRankStyle] = useState<RankingStyle>(() => styleOf(player));
-  const [onlyWearable, setOnlyWearable] = useState(false);
+  // De tab volgt de vechtstijl van je wapen; met een klik kies je zelf een andere.
+  const ownStyle = styleOf(player);
+  const [chosen, setChosen] = useState<{ style: RankingStyle; for: RankingStyle } | null>(null);
+  const rankStyle = chosen && chosen.for === ownStyle ? chosen.style : ownStyle;
+  const setRankStyle = (style: RankingStyle) => setChosen({ style, for: ownStyle });
+  const [onlyWearable, setOnlyWearable] = useState(true);
   const [bestPerWeapon, setBestPerWeapon] = useState(true);
   const [includeRestricted, setIncludeRestricted] = useState(false);
   const [onlyOwned, setOnlyOwned] = useState(false);
@@ -51,22 +76,10 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
   const infinite = hasInfiniteHp(encounter.monster);
   const hp = useMemo(() => (infinite ? 0 : scaledMaxHp(encounter)), [encounter, infinite]);
 
-  const rows = useMemo(() => {
-    if (ranking.status === 'error' || !ranking.rows || ranking.style !== rankStyle) return [];
-    const seen = new Set<number>();
-    return ranking.rows
-      .map((row) => ({
-        row,
-        missing: missingRequirements(row.requirements, player.skills, otherLevels),
-      }))
-      .filter(({ row, missing }) => {
-        if (onlyWearable && missing.length > 0) return false;
-        if (!bestPerWeapon) return true;
-        if (seen.has(row.weaponId)) return false;
-        seen.add(row.weaponId);
-        return true;
-      });
-  }, [ranking, rankStyle, player.skills, otherLevels, onlyWearable, bestPerWeapon]);
+  const rows =
+    ranking.status === 'error' || !ranking.rows || ranking.style !== rankStyle
+      ? []
+      : visibleRows(ranking.rows, player.skills, otherLevels, onlyWearable, bestPerWeapon);
   const busy =
     ranking.status === 'busy' || (ranking.status === 'ready' && ranking.style !== rankStyle);
 
@@ -144,7 +157,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
             checked={includeRestricted}
             onChange={(e) => setIncludeRestricted(e.target.checked)}
           />
-          Ook items die alleen in een minigame werken
+          Ook items uit minigames, Leagues en Deadman
         </label>
       </div>
       {rankStyle === 'magic' && !player.spell && (

@@ -176,7 +176,11 @@ export function rankCombos(
 
   const best = new Map<string, RankingRow>();
   for (const attempt of attempts) {
-    const result = calculate(attempt.player, encounter, { killTime: false, steps: false });
+    const result = calculate(attempt.player, encounter, {
+      killTime: false,
+      steps: false,
+      special: false,
+    });
     if (result.dps <= 0) continue;
     const key = `${attempt.weapon.id}|${attempt.ammo?.id ?? ''}`;
     const current = best.get(key);

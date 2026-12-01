@@ -14,12 +14,15 @@ import { DataFooter } from './ui/components/DataFooter';
 import { BankCard } from './ui/features/BankCard';
 import { LoadoutsCard } from './ui/features/LoadoutsCard';
 import { GearPanel } from './ui/features/GearPanel';
+import { KillTimeCard } from './ui/features/KillTimeCard';
 import { MiniBar } from './ui/features/MiniBar';
 import { MonsterPanel } from './ui/features/MonsterPanel';
 import { PlayerPanel } from './ui/features/PlayerPanel';
 import { RankingCard } from './ui/features/RankingCard';
 import { ResultCard } from './ui/features/ResultCard';
 import { StepsCard } from './ui/features/StepsCard';
+import { UpgradeCard } from './ui/features/UpgradeCard';
+import { setupTitle } from './ui/title';
 
 function CalculatorView({ setup }: { setup: Setup }) {
   const data = useGameData();
@@ -29,7 +32,7 @@ function CalculatorView({ setup }: { setup: Setup }) {
 
   return (
     <>
-      <MiniBar result={result} encounter={encounter} />
+      <MiniBar title={setupTitle(player, data)} result={result} encounter={encounter} />
       <main className="band">
         <div className="wrap grid">
           <form className="panel ctl" autoComplete="off" onSubmit={(e) => e.preventDefault()}>
@@ -38,6 +41,8 @@ function CalculatorView({ setup }: { setup: Setup }) {
             <GearPanel player={player} encounter={encounter} />
           </form>
           <ResultCard player={player} encounter={encounter} result={result} />
+          <KillTimeCard player={player} encounter={encounter} result={result} />
+          <UpgradeCard player={player} encounter={encounter} />
           <RankingCard player={player} encounter={encounter} />
           <LoadoutsCard encounter={encounter} />
           <BankCard />
