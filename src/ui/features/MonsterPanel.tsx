@@ -6,15 +6,20 @@ import {
   raidOf,
   scaledStats,
   type Encounter,
+  type Raid,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { updateSetup, useSetup } from '../../state/setup';
 import { WikiImage } from '../components/ItemIcon';
+import { NumberField } from '../components/NumberField';
 import { formatInteger } from '../format';
 import { searchByName } from '../labels';
 
-const clamp = (value: number, min: number, max: number) =>
-  Number.isFinite(value) ? Math.min(max, Math.max(min, Math.trunc(value))) : min;
+/**
+ * Grootste team per raid. Een groter team (bijv. nog van een CoX-monster) rekent de rekenkern als dit
+ * maximum, en zo toont het veld het ook.
+ */
+const PARTY_MAX: Record<Raid, number> = { tob: 5, toa: 8, cox: 100 };
 
 /** Monster kiezen met zoekfunctie, versie of fase, stats en de raid-instellingen. */
 export function MonsterPanel({ encounter }: { encounter: Encounter }) {
@@ -162,46 +167,35 @@ export function MonsterPanel({ encounter }: { encounter: Encounter }) {
           {raid === 'toa' && (
             <label>
               Raid level
-              <input
-                type="number"
+              <NumberField
                 min={0}
                 max={600}
                 step={5}
                 value={setup.toa.raidLevel}
-                onChange={(e) =>
-                  updateSetup((s) => ({
-                    ...s,
-                    toa: { ...s.toa, raidLevel: clamp(e.target.valueAsNumber, 0, 600) },
-                  }))
+                onValueChange={(raidLevel) =>
+                  updateSetup((s) => ({ ...s, toa: { ...s.toa, raidLevel } }))
                 }
               />
             </label>
           )}
           <label>
             Spelers
-            <input
-              type="number"
+            <NumberField
               min={1}
-              max={raid === 'tob' ? 5 : 8}
-              value={setup.partySize}
-              onChange={(e) =>
-                updateSetup((s) => ({ ...s, partySize: clamp(e.target.valueAsNumber, 1, 100) }))
-              }
+              max={PARTY_MAX[raid]}
+              value={Math.min(setup.partySize, PARTY_MAX[raid])}
+              onValueChange={(partySize) => updateSetup((s) => ({ ...s, partySize }))}
             />
           </label>
           {raid === 'toa' && hasToaPathLevel(monster) && (
             <label>
               Path level
-              <input
-                type="number"
+              <NumberField
                 min={0}
                 max={6}
                 value={setup.toa.pathLevel}
-                onChange={(e) =>
-                  updateSetup((s) => ({
-                    ...s,
-                    toa: { ...s.toa, pathLevel: clamp(e.target.valueAsNumber, 0, 6) },
-                  }))
+                onValueChange={(pathLevel) =>
+                  updateSetup((s) => ({ ...s, toa: { ...s.toa, pathLevel } }))
                 }
               />
             </label>

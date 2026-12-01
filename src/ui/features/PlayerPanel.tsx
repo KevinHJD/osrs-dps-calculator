@@ -9,6 +9,7 @@ import {
 import { useGameData } from '../../data/gameData';
 import { fetchHiscores } from '../../data/hiscores';
 import { CAST_STANCES, updateSetup, useSetup, type LevelMode } from '../../state/setup';
+import { NumberField } from '../components/NumberField';
 import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel, styleLabel } from '../labels';
 
 const SPELLBOOKS = [
@@ -137,19 +138,13 @@ export function PlayerPanel({ player }: { player: Player }) {
               <label key={skill}>
                 {skillLabel(skill)}
                 <span className="lvl">
-                  <input
-                    type="number"
+                  <NumberField
                     min={1}
                     max={99}
-                    inputMode="numeric"
                     value={setup.skills[skill]}
-                    onChange={(e) => {
-                      const level = Math.min(
-                        99,
-                        Math.max(1, Math.trunc(e.target.valueAsNumber || 1)),
-                      );
-                      updateSetup((s) => ({ ...s, skills: { ...s.skills, [skill]: level } }));
-                    }}
+                    onValueChange={(level) =>
+                      updateSetup((s) => ({ ...s, skills: { ...s.skills, [skill]: level } }))
+                    }
                   />
                   {boosts[skill] !== 0 && (
                     <small title="Boost van de potion">
@@ -305,15 +300,13 @@ export function PlayerPanel({ player }: { player: Player }) {
       {player.equipment.weapon?.name.startsWith('Soulreaper axe') && (
         <label>
           Soulreaper-stacks
-          <input
-            type="number"
+          <NumberField
             min={0}
             max={5}
             value={setup.buffs.soulreaperStacks}
-            onChange={(e) => {
-              const stacks = Math.min(5, Math.max(0, Math.trunc(e.target.valueAsNumber || 0)));
-              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, soulreaperStacks: stacks } }));
-            }}
+            onValueChange={(stacks) =>
+              updateSetup((s) => ({ ...s, buffs: { ...s.buffs, soulreaperStacks: stacks } }))
+            }
           />
         </label>
       )}

@@ -1,0 +1,130 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { Setup } from '../../src/state/setup';
+
+/*
+ * Invoer in het zijpaneel: getalvelden, zoeken en kiezen, zoals iemand dat met toetsenbord en muis
+ * doet.
+ */
+
+async function open(page: Page) {
+  await page.goto('');
+  await expect(page.locator('.hero h2')).toBeVisible();
+}
+
+/** De opgeslagen instelling (localStorage), zoals de app die bij elke wijziging bewaart. */
+const stored = (page: Page): Promise<Setup> =>
+  page.evaluate(
+    () =>
+      (JSON.parse(localStorage.getItem('osrsdps.setup.v1') ?? '{}') as { state: { setup: Setup } })
+        .state.setup,
+  );
+
+async function chooseMonster(page: Page, name: string) {
+  const search = page.getByRole('combobox', { name: 'Zoek een monster' });
+  await search.fill(name);
+  await search.press('Enter');
+  await expect(page.locator('.hero .vs b').first()).toHaveText(name);
+}
+
+/** Zet de cursor achteraan in het veld en drukt de toetsen één voor één in. */
+async function typeKeys(page: Page, field: ReturnType<Page['getByRole']>, keys: string[]) {
+  await field.click();
+  await page.keyboard.press('End');
+  for (const key of keys) await page.keyboard.press(key);
+}
+
+test.describe('getalvelden', () => {
+  test('een level wissen en opnieuw typen', async ({ page }) => {
+    await open(page);
+    const ranged = page.getByRole('spinbutton', { name: /^Ranged/ });
+    await expect(ranged).toHaveValue('66');
+
+    // Twee keer Backspace: het veld mag even leeg zijn, zonder dat er "1" in springt.
+    await typeKeys(page, ranged, ['Backspace', 'Backspace']);
+    await expect(ranged).toHaveValue('');
+    await page.keyboard.type('75');
+    await expect(ranged).toHaveValue('75');
+    await expect.poll(async () => (await stored(page)).skills.ranged).toBe(75);
+
+    // Pijltjes werken zoals altijd.
+    await page.keyboard.press('ArrowUp');
+    await expect(ranged).toHaveValue('76');
+    await expect.poll(async () => (await stored(page)).skills.ranged).toBe(76);
+    await ranged.blur();
+
+    // Alles wissen en het veld verlaten: de waarde van ervoor komt terug (niet 1, en niet de 7
+    // die je tijdens het wissen even zag).
+    await typeKeys(page, ranged, ['Backspace', 'Backspace']);
+    await expect(ranged).toHaveValue('');
+    await ranged.blur();
+    await expect(ranged).toHaveValue('76');
+    await expect.poll(async () => (await stored(page)).skills.ranged).toBe(76);
+
+    // Te hoog: bij het verlaten wordt het 99.
+    await ranged.fill('150');
+    await ranged.blur();
+    await expect(ranged).toHaveValue('99');
+    await expect.poll(async () => (await stored(page)).skills.ranged).toBe(99);
+
+    // Enter rondt ook af.
+    await ranged.fill('0');
+    await ranged.press('Enter');
+    await expect(ranged).toHaveValue('1');
+    await expect.poll(async () => (await stored(page)).skills.ranged).toBe(1);
+  });
+
+  test('raid-instellingen: spelers, raid level en path level', async ({ page }) => {
+    await open(page);
+    const party = page.getByRole('spinbutton', { name: 'Spelers' });
+
+    await chooseMonster(page, 'Verzik Vitur');
+    await expect(party).toHaveAttribute('max', '5');
+    await typeKeys(page, party, ['Backspace', '4']);
+    await expect(party).toHaveValue('4');
+    await expect.poll(async () => (await stored(page)).partySize).toBe(4);
+    await party.fill('12');
+    await party.blur();
+    await expect(party).toHaveValue('5');
+    await expect.poll(async () => (await stored(page)).partySize).toBe(5);
+
+    await chooseMonster(page, 'Tekton');
+    await expect(party).toHaveAttribute('max', '100');
+    await party.fill('12');
+    await party.blur();
+    await expect.poll(async () => (await stored(page)).partySize).toBe(12);
+
+    await chooseMonster(page, 'Akkha');
+    await expect(party).toHaveAttribute('max', '8');
+    // 12 spelers van de CoX telt hier als 8, het grootste team in ToA.
+    await expect(party).toHaveValue('8');
+    await typeKeys(page, party, ['Backspace', '3']);
+    await expect.poll(async () => (await stored(page)).partySize).toBe(3);
+
+    const raidLevel = page.getByRole('spinbutton', { name: 'Raid level' });
+    await typeKeys(page, raidLevel, ['Backspace', 'Backspace', 'Backspace', '3', '0', '0']);
+    await expect(raidLevel).toHaveValue('300');
+    await expect.poll(async () => (await stored(page)).toa.raidLevel).toBe(300);
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(async () => (await stored(page)).toa.raidLevel).toBe(305);
+
+    const pathLevel = page.getByRole('spinbutton', { name: 'Path level' });
+    await typeKeys(page, pathLevel, ['Backspace', '3']);
+    await expect(pathLevel).toHaveValue('3');
+    await expect.poll(async () => (await stored(page)).toa.pathLevel).toBe(3);
+  });
+
+  test('soulreaper-stacks wissen en opnieuw typen', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: /^Wapen: / }).click();
+    await page.getByRole('searchbox', { name: 'Zoek een item voor Wapen' }).fill('Soulreaper axe');
+    await page
+      .locator('.picker .plist li button', { hasText: /^Soulreaper axe/ })
+      .first()
+      .click();
+    const stacks = page.getByRole('spinbutton', { name: 'Soulreaper-stacks' });
+    await expect(stacks).toHaveValue('5');
+    await typeKeys(page, stacks, ['Backspace', '3']);
+    await expect(stacks).toHaveValue('3');
+    await expect.poll(async () => (await stored(page)).buffs.soulreaperStacks).toBe(3);
+  });
+});
