@@ -72,11 +72,13 @@ De ranglijst (`rankCombos`, in de app in een Web Worker) werkt per vechtstijl:
 - **Magic:** powered staves met hun ingebouwde spell, en staves die kunnen autocasten met de spell die
   je bij Speler hebt gekozen.
 
-Per wapen (en ammo) telt de beste aanvalsstijl, ook bij ranged: de stance van je huidige wapen
-zegt niets als dat een melee- of magic-wapen is. Levels, prayers, potions en de rest van de
-uitrusting blijven gelijk. Weggelaten worden: cosmetische varianten, lege of kapotte versies en
-(standaard) items die alleen in een minigame werken. De kolom "Kill ≈" is HP ÷ DPS, zonder
-overkill; de kill-tijd bovenaan de pagina is exact.
+Per wapen (en ammo) telt de beste aanvalsstijl, ook bij ranged: de stance van je huidige wapen zegt
+niets als dat een melee- of magic-wapen is. Levels, prayers, potions en de rest van de uitrusting
+blijven gelijk. Met alleen de items uit je bank telt, als je geen passende ammo hebt, de ammo uit je
+setup (als die bij het wapen past; anders valt het wapen af), en bij een blowpipe zonder losse darts
+de dart uit je setup: die zit in de blowpipe en staat niet in een bankexport. Weggelaten worden:
+cosmetische varianten, lege of kapotte versies en (standaard) items die alleen in een minigame
+werken. De kolom "Kill ≈" is HP ÷ DPS, zonder overkill; de kill-tijd bovenaan de pagina is exact.
 
 ## Hiscores
 

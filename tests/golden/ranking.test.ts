@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { calculate, combatStylesFor, rankRangedCombos, weaponUsesAmmo } from '../../src/engine';
+import { expandOwned } from '../../src/data/bankImport';
+import {
+  calculate,
+  combatStylesFor,
+  rankRangedCombos,
+  weaponUsesAmmo,
+  type Encounter,
+  type Player,
+} from '../../src/engine';
 import {
   createDefaultSetup,
   findItemByName,
@@ -155,5 +163,44 @@ describe('ranglijst vanuit de setup van de app', () => {
           ).dps,
       );
     expect(row?.result.dps).toBeCloseTo(Math.max(...dps), 12);
+  });
+
+  describe('met alleen de items uit je bank (zoals de worker)', () => {
+    const restricted = new Set(Object.keys(data.restricted).map(Number));
+    const fromBank = (player: Player, encounter: Encounter, bank: number[]) =>
+      rankRangedCombos(player, encounter, data.equipment, {
+        ownedItemIds: expandOwned(bank, data),
+        excludeItemIds: restricted,
+      }).map((row) => `${row.weapon.name} + ${row.ammo?.name ?? 'geen ammo'}`);
+    // Dragon crossbow, Magic shortbow, Dragon hunter crossbow; geen ammo in de bank.
+    const bows = [21902, 861, 21012];
+
+    it('neemt zonder passende ammo in je bank de ammo uit je setup, als die past', () => {
+      const { player, encounter } = setupWith({});
+      expect(fromBank(player, encounter, bows).sort()).toEqual([
+        'Dragon crossbow + Ruby bolts (e)',
+        'Dragon hunter crossbow + Ruby bolts (e)',
+      ]);
+      const arrows = setupWith({
+        equipment: { ...createDefaultSetup(data).equipment, ammo: item('Rune arrow').id },
+      });
+      expect(fromBank(arrows.player, arrows.encounter, bows)).toEqual([
+        'Magic shortbow + Rune arrow',
+      ]);
+    });
+
+    it('neemt bij een blowpipe zonder losse darts de dart uit je setup', () => {
+      const { player, encounter } = setupWith({}); // Adamant dart in de blowpipe
+      // Toxic blowpipe en Rune crossbow
+      const rows = fromBank(player, encounter, [12926, 9185]);
+      expect(rows.sort()).toEqual([
+        'Rune crossbow + Ruby bolts (e)',
+        'Toxic blowpipe + Adamant dart',
+      ]);
+      const [pipe] = rankRangedCombos(player, encounter, data.equipment, {
+        ownedItemIds: expandOwned([12926], data),
+      });
+      expect(pipe?.result.dps).toBeCloseTo(6.174, 3);
+    });
   });
 });

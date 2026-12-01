@@ -51,6 +51,13 @@ export function registerEngineData(data: {
   definitions = null;
 }
 
+/**
+ * Een item uit alle geregistreerde uitrusting, of null. Voor items die niet in een voorselectie
+ * (zoals je bank) staan, bijvoorbeeld de dart die in je blowpipe zit.
+ */
+export const registeredItem = (id: number): EquipmentPiece | null =>
+  (equipmentData.find((item) => item.id === id) as unknown as EquipmentPiece | undefined) ?? null;
+
 export const toWikiPrayer = (id: PrayerId): Prayer =>
   Prayer[id.toUpperCase() as keyof typeof Prayer] as Prayer;
 

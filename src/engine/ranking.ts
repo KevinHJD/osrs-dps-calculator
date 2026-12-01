@@ -1,4 +1,5 @@
 import { calculate, combatStylesFor } from './calculate';
+import { registeredItem } from './adapter';
 import { combinedRequirements, type RequirementsTable } from './requirements';
 import type {
   CombatStyle,
@@ -73,19 +74,70 @@ export function candidates(
 
 const isBlowpipe = (weapon: EquipmentPiece): boolean => /blowpipe/i.test(weapon.name);
 
+const isDart = (item: EquipmentPiece): boolean =>
+  item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name);
+
+/** Ammo en losse darts waaruit de ranglijst kiest (alles, of alleen wat in je bank zit). */
+interface AmmoPools {
+  ammo: EquipmentPiece[];
+  darts: EquipmentPiece[];
+}
+
+/**
+ * De ammo waarmee de ranglijst een wapen probeert (bij een blowpipe de darts): [null] als het
+ * wapen geen ammo gebruikt, en niets als het niet kan schieten. Zonder passende ammo in `pools`
+ * (bijvoorbeeld in je bank) telt de ammo uit je setup als die past. Bij een blowpipe telt dan de
+ * dart uit je setup: die zit in de blowpipe en staat dus niet in een bankexport.
+ */
+function ammoChoices(
+  base: Player,
+  weapon: EquipmentPiece,
+  pools: AmmoPools,
+): (EquipmentPiece | null)[] {
+  if (isBlowpipe(weapon)) {
+    if (pools.darts.length > 0) return pools.darts;
+    const dart = base.blowpipeDartId === null ? null : registeredItem(base.blowpipeDartId);
+    return dart ? [dart] : [];
+  }
+  // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Rune crossbow (or)).
+  const weaponId = getCanonicalItemId(weapon.id);
+  if (ammoApplicability(weaponId, undefined) === AmmoApplicability.ALLOWED) return [null];
+  const fits = (item: EquipmentPiece) =>
+    ammoApplicability(weaponId, item.id) === AmmoApplicability.INCLUDED;
+  const valid = pools.ammo.filter(fits);
+  if (valid.length > 0) return valid;
+  const current = base.equipment.ammo;
+  return current && fits(current) ? [current] : [];
+}
+
 interface Attempt {
   weapon: EquipmentPiece;
+  /** Ammo, of bij een blowpipe de dart; null als het wapen geen ammo gebruikt. */
   ammo: EquipmentPiece | null;
   style: CombatStyle;
   player: Player;
 }
 
-function withWeapon(base: Player, weapon: EquipmentPiece, style: CombatStyle): Player {
-  return {
+/** De speler met dit wapen, deze stijl en deze ammo (bij een blowpipe: deze dart). */
+function attempt(
+  base: Player,
+  weapon: EquipmentPiece,
+  style: CombatStyle,
+  ammo: EquipmentPiece | null,
+): Attempt {
+  const blowpipe = isBlowpipe(weapon);
+  const player: Player = {
     ...base,
     style,
-    equipment: { ...base.equipment, weapon, ...(weapon.isTwoHanded ? { shield: null } : {}) },
+    equipment: {
+      ...base.equipment,
+      weapon,
+      ...(weapon.isTwoHanded ? { shield: null } : {}),
+      ...(!blowpipe && ammo ? { ammo } : {}),
+    },
+    blowpipeDartId: blowpipe ? (ammo?.id ?? null) : base.blowpipeDartId,
   };
+  return { weapon, ammo, style, player };
 }
 
 /**
@@ -93,35 +145,16 @@ function withWeapon(base: Player, weapon: EquipmentPiece, style: CombatStyle): P
  * met alle darts). Per wapen en ammo telt de beste stijl, net als bij melee: de stance van het
  * huidige wapen zegt niets als dat een melee- of magic-wapen is.
  */
-function rangedAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
-  const ammo = usable.filter((item) => item.slot === 'ammo');
-  const darts = usable.filter(
-    (item) => item.slot === 'weapon' && item.category === 'Thrown' && / dart$/i.test(item.name),
-  );
+function rangedAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools): Attempt[] {
   const attempts: Attempt[] = [];
   for (const weapon of usable) {
     if (weapon.slot !== 'weapon' || !RANGED_CATEGORIES.includes(weapon.category as WeaponCategory))
       continue;
     const styles = combatStylesFor(weapon).filter((s) => s.type === 'ranged');
     if (styles.length === 0) continue;
-    const blowpipe = isBlowpipe(weapon);
-    // De ammo-tabel van de wiki kent alleen basisitems (niet bijv. Rune crossbow (or)).
-    const weaponId = getCanonicalItemId(weapon.id);
-    const validAmmo = ammo.filter(
-      (item) => ammoApplicability(weaponId, item.id) === AmmoApplicability.INCLUDED,
-    );
-    const choices: (EquipmentPiece | null)[] = blowpipe
-      ? darts
-      : validAmmo.length > 0
-        ? validAmmo
-        : [null];
+    const choices = ammoChoices(base, weapon, pools);
     for (const style of styles) {
-      for (const option of choices) {
-        const player = withWeapon(base, weapon, style);
-        if (!blowpipe && option) player.equipment = { ...player.equipment, ammo: option };
-        player.blowpipeDartId = blowpipe ? (option?.id ?? null) : base.blowpipeDartId;
-        attempts.push({ weapon, ammo: option, style, player });
-      }
+      for (const ammo of choices) attempts.push(attempt(base, weapon, style, ammo));
     }
   }
   return attempts;
@@ -135,7 +168,7 @@ function meleeAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
     if (weapon.slot !== 'weapon' || !weapon.category || weapon.category === 'Unarmed') continue;
     for (const style of combatStylesFor(weapon)) {
       if (!style.type || !MELEE_TYPES.has(style.type)) continue;
-      attempts.push({ weapon, ammo: null, style, player: withWeapon(base, weapon, style) });
+      attempts.push(attempt(base, weapon, style, null));
     }
   }
   return attempts;
@@ -153,9 +186,9 @@ function magicAttempts(base: Player, usable: EquipmentPiece[]): Attempt[] {
       if (style.type !== 'magic') continue;
       const casts = CAST_STANCES.has(style.stance);
       if (casts && (!base.spell || style.stance !== 'Autocast')) continue;
-      const player = withWeapon(base, weapon, style);
-      if (!casts) player.spell = null;
-      attempts.push({ weapon, ammo: null, style, player });
+      const next = attempt(base, weapon, style, null);
+      if (!casts) next.player.spell = null;
+      attempts.push(next);
     }
   }
   return attempts;
@@ -173,13 +206,17 @@ export function rankCombos(
   options: RankOptions = {},
 ): RankingRow[] {
   const usable = candidates(items, options);
+  const pools: AmmoPools = {
+    ammo: usable.filter((item) => item.slot === 'ammo'),
+    darts: usable.filter(isDart),
+  };
   const style = options.style ?? 'ranged';
   const attempts =
     style === 'melee'
       ? meleeAttempts(base, usable)
       : style === 'magic'
         ? magicAttempts(base, usable)
-        : rangedAttempts(base, usable);
+        : rangedAttempts(base, usable, pools);
 
   const best = new Map<string, RankingRow>();
   for (const attempt of attempts) {
