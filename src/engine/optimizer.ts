@@ -1,5 +1,5 @@
-import { calculate, weaponUsesAmmo } from './calculate';
-import { candidates, rankCombos, type RankingStyle } from './ranking';
+import { prepareEncounter, quickCalculate, weaponUsesAmmo } from './calculate';
+import { candidates, rankPrepared, type RankingStyle } from './ranking';
 import type {
   CombatStyle,
   CombatType,
@@ -38,9 +38,6 @@ export interface OptimizeResult {
   noWeaponForStyle?: boolean;
 }
 
-const dpsOf = (player: Player, encounter: Encounter): number =>
-  calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
-
 /** Vechtstijl bij een aanvalstype: ranged, magic, en anders melee. */
 const styleGroup = (type: CombatType | null): RankingStyle =>
   type === 'ranged' || type === 'magic' ? type : 'melee';
@@ -60,18 +57,21 @@ export function optimizeGear(
   style: RankingStyle,
 ): OptimizeResult {
   const usable = candidates(items, {});
+  // Alle berekeningen tegen hetzelfde gevecht: het monster één keer opbouwen.
+  const prepared = prepareEncounter(encounter);
+  const dpsOf = (player: Player): number => quickCalculate(player, prepared).dps;
   const bySlot = new Map<EquipmentSlot, EquipmentPiece[]>();
   for (const item of usable) bySlot.set(item.slot, [...(bySlot.get(item.slot) ?? []), item]);
 
   let player: Player = { ...base, equipment: { ...base.equipment } };
-  let dps = dpsOf(player, encounter);
+  let dps = dpsOf(player);
   const baseDps = dps;
   let otherStyle = styleGroup(base.style.type) !== style;
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     let improved = false;
 
-    const [bestWeapon] = rankCombos(player, encounter, usable, { style });
+    const [bestWeapon] = rankPrepared(player, prepared, usable, { style });
     if (!bestWeapon && otherStyle) {
       return {
         player,
@@ -97,7 +97,7 @@ export function optimizeGear(
           ...(!blowpipe && bestWeapon.ammo ? { ammo: bestWeapon.ammo } : {}),
         },
       };
-      dps = dpsOf(player, encounter);
+      dps = dpsOf(player);
       improved = true;
     }
 
@@ -108,7 +108,7 @@ export function optimizeGear(
       for (const item of [null, ...(bySlot.get(slot) ?? [])]) {
         if (item?.id === player.equipment[slot]?.id) continue;
         const trial = { ...player, equipment: { ...player.equipment, [slot]: item } };
-        const trialDps = dpsOf(trial, encounter);
+        const trialDps = dpsOf(trial);
         if (trialDps > dps + 1e-9) {
           dps = trialDps;
           bestItem = item;

@@ -1,4 +1,10 @@
-import { calculate, combatStylesFor } from './calculate';
+import {
+  combatStylesFor,
+  prepareEncounter,
+  quickCalculate,
+  type PreparedEncounter,
+  type QuickResult,
+} from './calculate';
 import { canonicalItemId, registeredItem } from './adapter';
 import { combinedRequirements, type RequirementsTable } from './requirements';
 import type {
@@ -118,7 +124,8 @@ function ammoChoices(
   return current && fits(current) ? [current] : [];
 }
 
-interface Attempt {
+/** Eén poging van de ranglijst: een wapen met ammo (of dart) en een stijl, en de speler daarmee. */
+export interface Attempt {
   weapon: EquipmentPiece;
   /** Ammo, of bij een blowpipe de dart; null als het wapen geen ammo gebruikt. */
   ammo: EquipmentPiece | null;
@@ -217,6 +224,25 @@ function magicAttempts(base: Player, usable: EquipmentPiece[], pools: AmmoPools)
   return attempts;
 }
 
+/** Alle pogingen van de ranglijst voor de vechtstijl in `options`, in vaste volgorde. */
+export function rankingAttempts(
+  base: Player,
+  items: readonly EquipmentPiece[],
+  options: RankOptions = {},
+): Attempt[] {
+  const usable = candidates(items, options);
+  const pools: AmmoPools = {
+    ammo: usable.filter((item) => item.slot === 'ammo'),
+    darts: usable.filter(isDart),
+  };
+  const style = options.style ?? 'ranged';
+  return style === 'melee'
+    ? meleeAttempts(base, usable, pools)
+    : style === 'magic'
+      ? magicAttempts(base, usable, pools)
+      : rangedAttempts(base, usable, pools);
+}
+
 /**
  * Alle wapencombinaties voor een vechtstijl tegen het monster, van hoog naar laag op DPS. Per
  * wapen (en ammo) telt de beste aanvalsstijl. De rest van de uitrusting, de levels, prayers en
@@ -228,41 +254,41 @@ export function rankCombos(
   items: readonly EquipmentPiece[],
   options: RankOptions = {},
 ): RankingRow[] {
-  const usable = candidates(items, options);
-  const pools: AmmoPools = {
-    ammo: usable.filter((item) => item.slot === 'ammo'),
-    darts: usable.filter(isDart),
-  };
-  const style = options.style ?? 'ranged';
-  const attempts =
-    style === 'melee'
-      ? meleeAttempts(base, usable, pools)
-      : style === 'magic'
-        ? magicAttempts(base, usable, pools)
-        : rangedAttempts(base, usable, pools);
+  return rankPrepared(base, prepareEncounter(encounter), items, options);
+}
 
-  const best = new Map<string, RankingRow>();
-  for (const attempt of attempts) {
-    const result = calculate(attempt.player, encounter, {
-      killTime: false,
-      steps: false,
-      special: false,
-    });
-    if (result.dps <= 0) continue;
+/**
+ * rankCombos met een klaargezet gevecht (voor de beste setup, die steeds tegen hetzelfde gevecht
+ * rekent). Per poging rekent het alleen de DPS uit; de volledige uitkomst alleen voor de beste stijl
+ * per wapen (en ammo), met dezelfde berekening. Dat geeft dezelfde regels als bij elke poging
+ * calculate().
+ */
+export function rankPrepared(
+  base: Player,
+  prepared: PreparedEncounter,
+  items: readonly EquipmentPiece[],
+  options: RankOptions = {},
+): RankingRow[] {
+  const best = new Map<string, { attempt: Attempt; calc: QuickResult }>();
+  for (const attempt of rankingAttempts(base, items, options)) {
+    const calc = quickCalculate(attempt.player, prepared);
+    if (calc.dps <= 0) continue;
     const key = `${attempt.weapon.id}|${attempt.ammo?.id ?? ''}`;
     const current = best.get(key);
-    if (current && current.result.dps >= result.dps) continue;
-    best.set(key, {
+    if (current && current.calc.dps >= calc.dps) continue;
+    best.set(key, { attempt, calc });
+  }
+  return [...best.values()]
+    .map(({ attempt, calc }) => ({
       weapon: attempt.weapon,
       ammo: attempt.ammo,
       style: attempt.style,
-      result,
+      result: calc.result(),
       requirements: options.requirements
         ? combinedRequirements([attempt.weapon.id, attempt.ammo?.id], options.requirements)
         : [],
-    });
-  }
-  return [...best.values()].sort((a, b) => b.result.dps - a.result.dps);
+    }))
+    .sort((a, b) => b.result.dps - a.result.dps);
 }
 
 /** Ranglijst voor ranged (bestaande naam, blijft werken). */

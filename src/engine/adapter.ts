@@ -232,6 +232,23 @@ export function scaledMaxHp(encounter: Encounter): number {
 export const toWikiMonster = (encounter: Encounter): WikiMonster =>
   withInputs(encounter, encounter.currentHp ?? scaledMaxHp(encounter));
 
+function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+}
+
+/**
+ * Het monster van toWikiMonster, bevroren, om te delen tussen veel berekeningen. De rekenkern maakt
+ * altijd een kopie als hij iets aan het monster verandert (schaling, huidige HP, demonbane); zou hij
+ * het toch rechtstreeks wijzigen, dan geeft dat door het bevriezen een fout in plaats van een
+ * verkeerde uitkomst bij de volgende berekening.
+ */
+export const sharedWikiMonster = (encounter: Encounter): WikiMonster =>
+  deepFreeze(toWikiMonster(encounter));
+
 /** Het geschaalde monster (ToA, CoX, ToB, fases, defence-verlagingen) voor weergave. */
 export const scaledMonster = (encounter: Encounter): WikiMonster =>
   scaleMonster(toWikiMonster(encounter));

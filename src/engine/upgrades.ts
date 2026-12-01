@@ -1,4 +1,4 @@
-import { calculate, weaponUsesAmmo } from './calculate';
+import { prepareEncounter, quickCalculate, weaponUsesAmmo } from './calculate';
 import { canonicalItemId, prayerInfo, registeredItem } from './adapter';
 import { ENGINE_ITEM_NAMES } from './engineItems.generated';
 import { candidates } from './ranking';
@@ -127,15 +127,15 @@ function withoutDominated(items: readonly EquipmentPiece[], keys: StatKeys): Equ
   return items.filter((item) => hasEngineEffect(item) || !dominated(item));
 }
 
-const dpsOf = (player: Player, encounter: Encounter): number =>
-  calculate(player, encounter, { killTime: false, steps: false, special: false }).dps;
+/** DPS van een speler tegen het gevecht van het advies. */
+type DpsOf = (player: Player) => number;
 
 const isBlowpipe = (weapon: EquipmentPiece | null): boolean =>
   weapon !== null && /blowpipe/i.test(weapon.name);
 
 function slotUpgrades(
   player: Player,
-  encounter: Encounter,
+  dpsOf: DpsOf,
   usable: readonly EquipmentPiece[],
   keys: StatKeys,
   baseDps: number,
@@ -153,7 +153,7 @@ function slotUpgrades(
       );
       for (const dart of darts) {
         if (dart.id === player.blowpipeDartId) continue;
-        const dps = dpsOf({ ...player, blowpipeDartId: dart.id }, encounter);
+        const dps = dpsOf({ ...player, blowpipeDartId: dart.id });
         options.push({ slot, item: dart, dps, gain: dps - baseDps });
       }
     } else {
@@ -168,10 +168,7 @@ function slotUpgrades(
           : withoutDominated(inSlot, keys);
       for (const item of pool) {
         if (item.id === player.equipment[slot]?.id) continue;
-        const dps = dpsOf(
-          { ...player, equipment: { ...player.equipment, [slot]: item } },
-          encounter,
-        );
+        const dps = dpsOf({ ...player, equipment: { ...player.equipment, [slot]: item } });
         options.push({ slot, item, dps, gain: dps - baseDps });
       }
     }
@@ -198,14 +195,14 @@ function skillsFor(type: CombatType | null): UpgradeSkill[] {
   return [];
 }
 
-function levelUpgrades(player: Player, encounter: Encounter, baseDps: number): LevelUpgrade[] {
+function levelUpgrades(player: Player, dpsOf: DpsOf, baseDps: number): LevelUpgrade[] {
   const result: LevelUpgrade[] = [];
   for (const skill of skillsFor(player.style.type)) {
     const from = player.skills[skill];
     const targets = [...new Set([from + 1, from + 5, 99])].filter((to) => to > from && to <= 99);
     for (const to of targets.sort((a, b) => a - b)) {
       const skills: Skills = { ...player.skills, [skill]: to };
-      const dps = dpsOf({ ...player, skills }, encounter);
+      const dps = dpsOf({ ...player, skills });
       if (dps - baseDps > EPSILON) result.push({ skill, from, to, dps, gain: dps - baseDps });
     }
   }
@@ -248,7 +245,7 @@ const POTION_CHOICES: Record<'melee' | 'ranged' | 'magic', [PotionId, number | n
 const styleGroup = (type: CombatType | null): 'melee' | 'ranged' | 'magic' | null =>
   type === 'ranged' || type === 'magic' ? type : type ? 'melee' : null;
 
-function boostUpgrades(player: Player, encounter: Encounter, baseDps: number): BoostUpgrade[] {
+function boostUpgrades(player: Player, dpsOf: DpsOf, baseDps: number): BoostUpgrade[] {
   const group = styleGroup(player.style.type);
   if (!group) return [];
   const result: BoostUpgrade[] = [];
@@ -256,7 +253,7 @@ function boostUpgrades(player: Player, encounter: Encounter, baseDps: number): B
   const kept = player.prayers.filter((id) => !prayerInfo(id).offensive);
   for (const set of PRAYER_SETS[group]) {
     if (set.every((id) => player.prayers.includes(id))) continue;
-    const dps = dpsOf({ ...player, prayers: [...kept, ...set] }, encounter);
+    const dps = dpsOf({ ...player, prayers: [...kept, ...set] });
     if (dps - baseDps <= EPSILON) continue;
     const requirements: Requirement[] = [];
     let unlock = false;
@@ -280,7 +277,7 @@ function boostUpgrades(player: Player, encounter: Encounter, baseDps: number): B
   for (const [potion, herblore] of POTION_CHOICES[group]) {
     if (player.potions.includes(potion)) continue;
     // De app kent één potion tegelijk, dus het advies vervangt de huidige.
-    const dps = dpsOf({ ...player, potions: [potion] }, encounter);
+    const dps = dpsOf({ ...player, potions: [potion] });
     if (dps - baseDps <= EPSILON) continue;
     result.push({
       kind: 'potion',
@@ -311,13 +308,16 @@ export function upgradeAdvice(
   options: UpgradeOptions = {},
 ): UpgradeAdvice {
   const { perSlot = 3 } = options;
-  const baseDps = dpsOf(player, encounter);
+  // Alle berekeningen tegen hetzelfde gevecht: het monster één keer opbouwen.
+  const prepared = prepareEncounter(encounter);
+  const dpsOf: DpsOf = (trial) => quickCalculate(trial, prepared).dps;
+  const baseDps = dpsOf(player);
   const keys = statKeys(player.style.type);
   const usable = candidates(items, {});
   return {
     baseDps,
-    slots: keys ? slotUpgrades(player, encounter, usable, keys, baseDps, perSlot) : [],
-    levels: levelUpgrades(player, encounter, baseDps),
-    boosts: boostUpgrades(player, encounter, baseDps),
+    slots: keys ? slotUpgrades(player, dpsOf, usable, keys, baseDps, perSlot) : [],
+    levels: levelUpgrades(player, dpsOf, baseDps),
+    boosts: boostUpgrades(player, dpsOf, baseDps),
   };
 }

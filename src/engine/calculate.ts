@@ -2,6 +2,7 @@ import {
   canonicalEquipment,
   canonicalItemId,
   scaledMonster,
+  sharedWikiMonster,
   toWikiMonster,
   toWikiPlayer,
 } from './adapter';
@@ -27,6 +28,7 @@ import {
 import { AmmoApplicability, ammoApplicability } from './wiki/lib/Equipment';
 import PlayerVsNPCCalc from './wiki/lib/PlayerVsNPCCalc';
 import { FeatureStatus, getCombatStylesForCategory } from './wiki/shims/utils';
+import type { Monster as WikiMonster } from './wiki/types/Monster';
 import { monsterXpModifier, xpPerHour } from './xp';
 
 export interface CalculateOptions {
@@ -68,13 +70,11 @@ class EngineCalc extends PlayerVsNPCCalc {
   }
 }
 
-const createCalc = (player: Player, encounter: Encounter, steps: boolean): PlayerVsNPCCalc => {
-  const monster = toWikiMonster(encounter);
-  return new EngineCalc(toWikiPlayer(player, monster), monster, {
+const createCalc = (player: Player, monster: WikiMonster, steps: boolean): EngineCalc =>
+  new EngineCalc(toWikiPlayer(player, monster), monster, {
     loadoutName: 'loadout',
     detailedOutput: steps,
   });
-};
 
 /** Berekent max hit, accuracy, DPS, kill-tijd en XP per uur met de rekenkern van de wiki. */
 export function calculate(
@@ -83,7 +83,53 @@ export function calculate(
   options: CalculateOptions = {},
 ): CalcResult {
   const { killTime = true, steps = true, special = true } = options;
-  const calc = createCalc(player, encounter, steps);
+  const calc = createCalc(player, toWikiMonster(encounter), steps);
+  return resultOf(calc, player, encounter, killTime, special);
+}
+
+/**
+ * Een gevecht, klaargezet voor veel berekeningen (ranglijst, beste setup, upgrade-advies): het
+ * monster voor de rekenkern één keer opgebouwd en gedeeld. Een berekening ermee geeft hetzelfde als
+ * calculate.
+ */
+export interface PreparedEncounter {
+  readonly encounter: Encounter;
+  readonly monster: WikiMonster;
+}
+
+export const prepareEncounter = (encounter: Encounter): PreparedEncounter => ({
+  encounter,
+  monster: sharedWikiMonster(encounter),
+});
+
+/** Eén berekening waarvan eerst alleen de DPS bekend is (voor de ranglijst). */
+export interface QuickResult {
+  dps: number;
+  /** De volledige uitkomst: gelijk aan calculate(…, { killTime: false, steps: false, special: false }). */
+  result: () => CalcResult;
+}
+
+/**
+ * Rekent alleen de DPS uit; de rest van de uitkomst (max hit, accuracy, XP …) pas als je die
+ * opvraagt, met dezelfde berekening. De ranglijst probeert per wapen elke stijl en heeft die rest
+ * alleen voor de beste nodig; de beste setup en het upgrade-advies alleen de DPS.
+ */
+export function quickCalculate(player: Player, prepared: PreparedEncounter): QuickResult {
+  const calc = createCalc(player, prepared.monster, false);
+  return {
+    dps: calc.getDps(),
+    result: () => resultOf(calc, player, prepared.encounter, false, false),
+  };
+}
+
+/** De uitkomst van een berekening, voor calculate en quickCalculate dezelfde. */
+function resultOf(
+  calc: EngineCalc,
+  player: Player,
+  encounter: Encounter,
+  killTime: boolean,
+  special: boolean,
+): CalcResult {
   const dps = calc.getDps();
   const infinite = INFINITE_HEALTH_MONSTERS.includes(encounter.monster.id);
   return {
@@ -116,7 +162,7 @@ export function calculate(
  */
 export function killTimeDistribution(player: Player, encounter: Encounter): KillTimePoint[] {
   if (INFINITE_HEALTH_MONSTERS.includes(encounter.monster.id)) return [];
-  const distribution = createCalc(player, encounter, false).getTtkDistribution();
+  const distribution = createCalc(player, toWikiMonster(encounter), false).getTtkDistribution();
   return [...distribution.entries()]
     .map(([ticks, probability]) => ({ ticks, probability }))
     .sort((a, b) => a.ticks - b.ticks);
