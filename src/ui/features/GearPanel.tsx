@@ -11,8 +11,9 @@ import { useGameData, type GameData } from '../../data/gameData';
 import { useOwnedItemIds } from '../../state/bank';
 import { findItemByName, updateSetup, type Setup } from '../../state/setup';
 import { WikiImage } from '../components/ItemIcon';
+import { OptimizerBox } from './OptimizerBox';
 import { formatBonus, formatNumber } from '../format';
-import { itemLabel, searchByName, SLOT_LABELS } from '../labels';
+import { itemLabel, searchByName, skillLabel, SLOT_LABELS } from '../labels';
 
 const PRESETS: { label: string; items: Partial<Record<EquipmentSlot, string>> }[] = [
   {
@@ -155,6 +156,8 @@ function ItemPicker({
                 {item.version && <small> ({item.version})</small>}
                 <small className="bon">
                   {bonusSummary(item)}
+                  {(data.recipes[String(item.id)] ?? []).length > 0 &&
+                    ` · maken: ${(data.recipes[String(item.id)] ?? []).map(([skill, level]) => `${level} ${skillLabel(skill)}`).join(', ')}`}
                   {data.restricted[String(item.id)] &&
                     ` · alleen in ${data.restricted[String(item.id)]}`}
                 </small>
@@ -321,6 +324,8 @@ export function GearPanel({ player, encounter }: { player: Player; encounter: En
           Alles leeg
         </button>
       </div>
+
+      <OptimizerBox player={player} encounter={encounter} />
 
       <EquipmentStats player={player} encounter={encounter} />
     </fieldset>
