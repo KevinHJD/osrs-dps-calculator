@@ -16,9 +16,15 @@ export type Stance =
 
 /** Een aanvalsstijl zoals in het combat-tabblad, bijv. { name: 'Rapid', type: 'ranged', stance: 'Rapid' }. */
 export interface CombatStyle {
+  /** Vaste naam uit de wiki-calculator; hiermee slaan we de gekozen stijl op. */
   name: string;
   type: CombatType | null;
   stance: Stance;
+  /**
+   * Naam om te tonen als die afwijkt van `name`, bijv. 'Accurate' voor de tweede stijl 'Accurate2'
+   * van powered staves. Zie styleLabel in src/ui/labels.ts.
+   */
+  displayNameOverride?: string;
 }
 
 export interface Skills {

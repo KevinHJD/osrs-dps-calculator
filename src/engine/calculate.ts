@@ -87,6 +87,8 @@ export function calculate(
       highlight: detail.highlight,
     })),
     special: special ? specialAttack(calc) : null,
+    // Na de special attack, zodat ook meldingen daarover meekomen.
+    issues: calc.userIssues.map(({ type, message }) => ({ type, message })),
   };
 }
 

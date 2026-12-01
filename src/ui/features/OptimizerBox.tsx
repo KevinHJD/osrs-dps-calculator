@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Encounter, Player, RankingStyle } from '../../engine';
 import { useGameData } from '../../data/gameData';
 import { makeableItemIds, useOwnedItemIds } from '../../state/bank';
-import { knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
+import { knownOtherLevels, recipeLevels, updateSetup, useSetup } from '../../state/setup';
 import { useOptimizer } from '../../state/useOptimizer';
 import { formatDps } from '../format';
 import { itemLabel, SLOT_LABELS } from '../labels';
@@ -34,7 +34,7 @@ export function OptimizerBox({ player, encounter }: { player: Player; encounter:
         ...new Set([
           ...owned,
           ...(withMakeable
-            ? makeableItemIds(data.recipes, player.skills, knownOtherLevels(setup))
+            ? makeableItemIds(data.recipes, player.skills, recipeLevels(setup))
             : []),
         ]),
       ],

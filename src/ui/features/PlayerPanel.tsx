@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   combatStylesFor,
   playerBoosts,
-  type CombatStyle,
   type Player,
   type PotionId,
   type PrayerId,
@@ -10,7 +9,7 @@ import {
 import { useGameData } from '../../data/gameData';
 import { fetchHiscores } from '../../data/hiscores';
 import { CAST_STANCES, updateSetup, useSetup, type LevelMode } from '../../state/setup';
-import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel } from '../labels';
+import { COMBAT_SKILLS, POTION_OPTIONS, PRAYER_GROUPS, skillLabel, styleLabel } from '../labels';
 
 const SPELLBOOKS = [
   ['standard', 'Standard'],
@@ -25,12 +24,6 @@ const LEVEL_MODES: readonly (readonly [LevelMode, string])[] = [
 ];
 
 type LookupStatus = { kind: 'idle' | 'busy' } | { kind: 'ok' | 'error'; text: string };
-
-/** Label van een stijl; bij dubbele namen (bijv. "Spell") komt de stance erbij. */
-const styleLabel = (style: CombatStyle, styles: readonly CombatStyle[]) =>
-  styles.filter((s) => s.name === style.name).length > 1
-    ? `${style.name} (${style.stance})`
-    : style.name;
 
 function HiscoresLookup() {
   const setup = useSetup();

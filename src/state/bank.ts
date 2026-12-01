@@ -61,19 +61,22 @@ export function useOwnedItemIds(source: BankSource): Set<number> | null {
 
 /**
  * Items die je zelf kunt maken: er is een recept en je haalt alle maak-eisen. Een skill waarvan we
- * het level niet weten (bijv. Fletching zonder hiscores), telt als niet gehaald.
+ * het level niet weten (bijv. Fletching zonder hiscores), telt als niet gehaald. Met `otherLevels`
+ * null geef je geen levels op ("Niet opgeven"): dan telt elk recept, net als level 99 overal.
  */
 export function makeableItemIds(
   recipes: RequirementsTable,
   skills: Skills,
-  otherLevels: Readonly<Record<string, number>>,
+  otherLevels: Readonly<Record<string, number>> | null,
 ): Set<number> {
   const result = new Set<number>();
   for (const [id, requirements] of Object.entries(recipes)) {
-    const ok = requirements.every(([skill, level]) => {
-      const known = skill in skills ? skills[skill as keyof Skills] : otherLevels[skill];
-      return known !== undefined && known >= level;
-    });
+    const ok =
+      otherLevels === null ||
+      requirements.every(([skill, level]) => {
+        const known = skill in skills ? skills[skill as keyof Skills] : otherLevels[skill];
+        return known !== undefined && known >= level;
+      });
     if (ok) result.add(Number(id));
   }
   return result;

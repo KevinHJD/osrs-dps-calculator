@@ -3,11 +3,29 @@ import {
   POTIONS,
   prayerInfo,
   PRAYERS,
+  type CombatStyle,
   type EquipmentPiece,
   type EquipmentSlot,
   type PotionId,
   type PrayerId,
 } from '../engine';
+
+const shownStyleName = (style: CombatStyle): string => style.displayNameOverride ?? style.name;
+
+/**
+ * Naam van een aanvalsstijl zoals in de game ("Accurate", niet de interne naam "Accurate2"). Hebben
+ * meer stijlen van het wapen dezelfde naam, dan komt de stance erbij ("Spell (Autocast)", "Thrust
+ * (Aggressive)"); is ook die gelijk (de twee Accurate-stijlen van powered staves), dan een nummer.
+ */
+export function styleLabel(style: CombatStyle, styles: readonly CombatStyle[] = []): string {
+  const name = shownStyleName(style);
+  const sameName = styles.filter((s) => shownStyleName(s) === name);
+  if (sameName.length <= 1) return name;
+  const sameStance = sameName.filter((s) => s.stance === style.stance);
+  if (sameStance.length <= 1) return `${name} (${style.stance})`;
+  const index = sameStance.findIndex((s) => s.name === style.name);
+  return index <= 0 ? name : `${name} (${index + 1})`;
+}
 
 export const SLOT_LABELS: Record<EquipmentSlot, string> = {
   head: 'Hoofd',

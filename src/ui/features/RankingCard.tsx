@@ -8,7 +8,13 @@ import {
   type RankingStyle,
 } from '../../engine';
 import { useGameData } from '../../data/gameData';
-import { CAST_STANCES, knownOtherLevels, updateSetup, useSetup } from '../../state/setup';
+import {
+  CAST_STANCES,
+  knownOtherLevels,
+  recipeLevels,
+  updateSetup,
+  useSetup,
+} from '../../state/setup';
 import { makeableItemIds, useOwnedItemIds } from '../../state/bank';
 import { useRanking } from '../../state/useRanking';
 import type { RankingRowData } from '../../workers/ranking.worker';
@@ -61,7 +67,7 @@ export function RankingCard({ player, encounter }: { player: Player; encounter: 
   const [onlyOwned, setOnlyOwned] = useState(false);
   const owned = useOwnedItemIds(data);
   const [orMakeable, setOrMakeable] = useState(false);
-  const levelsForRecipes = knownOtherLevels(setup);
+  const levelsForRecipes = recipeLevels(setup);
   const makeable = useMemo(
     () => (orMakeable ? makeableItemIds(data.recipes, player.skills, levelsForRecipes) : null),
     [orMakeable, data.recipes, player.skills, levelsForRecipes],

@@ -1,6 +1,6 @@
 import { calculate, weaponUsesAmmo } from './calculate';
 import { candidates, rankCombos, type RankingStyle } from './ranking';
-import type { Encounter, EquipmentPiece, EquipmentSlot, Player } from './types';
+import type { CombatStyle, Encounter, EquipmentPiece, EquipmentSlot, Player } from './types';
 
 /** Slots die de optimizer per stuk langsloopt (wapen en ammo komen uit de ranglijst). */
 const GEAR_SLOTS: readonly EquipmentSlot[] = [
@@ -23,6 +23,12 @@ export interface OptimizeResult {
   baseDps: number;
   dps: number;
   changes: { slot: EquipmentSlot; from: EquipmentPiece | null; to: EquipmentPiece | null }[];
+  /** Andere aanvalsstijl dan nu; null als de stijl gelijk blijft. */
+  styleChange: { from: CombatStyle; to: CombatStyle } | null;
+  /** Andere dart in de blowpipe dan nu (item-id's); null als die gelijk blijft of niet meetelt. */
+  dartChange: { from: number | null; to: number | null } | null;
+  /** Er is in de opgegeven items (bijv. je bank) geen wapen voor de gevraagde vechtstijl. */
+  noWeaponForStyle?: boolean;
 }
 
 const dpsOf = (player: Player, encounter: Encounter): number =>
@@ -92,5 +98,17 @@ export function optimizeGear(
   const changes = (Object.keys(player.equipment) as EquipmentSlot[])
     .filter((slot) => player.equipment[slot]?.id !== base.equipment[slot]?.id)
     .map((slot) => ({ slot, from: base.equipment[slot], to: player.equipment[slot] }));
-  return { player, baseDps, dps, changes };
+  // Ook een andere stijl of dart is een wijziging, ook als de uitrusting gelijk blijft.
+  const sameStyle =
+    player.style.name === base.style.name && player.style.stance === base.style.stance;
+  const blowpipe = /blowpipe/i.test(player.equipment.weapon?.name ?? '');
+  const dartChanged = blowpipe && player.blowpipeDartId !== base.blowpipeDartId;
+  return {
+    player,
+    baseDps,
+    dps,
+    changes,
+    styleChange: sameStyle ? null : { from: base.style, to: player.style },
+    dartChange: dartChanged ? { from: base.blowpipeDartId, to: player.blowpipeDartId } : null,
+  };
 }

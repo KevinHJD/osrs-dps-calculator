@@ -25,4 +25,10 @@ describe('maak-eisen uit de recepten van de wiki', () => {
     expect(makeableItemIds(file.items, skills, {}).has(9185)).toBe(false); // Fletching onbekend
     expect(makeableItemIds(file.items, createSkills(49), {}).has(9242)).toBe(true); // alleen Magic
   });
+
+  it('telt bij "Niet opgeven" (geen levels) elk recept, zoals level 99 overal', () => {
+    const all = makeableItemIds(file.items, createSkills(1), null);
+    expect(all.size).toBe(Object.keys(file.items).length);
+    expect(all.has(9185)).toBe(true); // Rune crossbow: Fletching 69
+  });
 });

@@ -236,6 +236,13 @@ const NO_LEVELS: Readonly<Record<string, number>> = Object.freeze({});
 export const knownOtherLevels = (setup: Setup): Readonly<Record<string, number>> =>
   setup.levelMode === 'none' ? NO_LEVELS : setup.otherLevels;
 
+/**
+ * Levels buiten combat voor de maak-eisen ("… of zelf kan maken"). null als je geen levels opgeeft:
+ * dan telt elk recept, zoals de app ook met level 99 in alle skills rekent.
+ */
+export const recipeLevels = (setup: Setup): Readonly<Record<string, number>> | null =>
+  setup.levelMode === 'none' ? null : setup.otherLevels;
+
 interface SetupStore {
   setup: Setup | null;
   /** Past de instelling aan met een functie die een nieuwe instelling teruggeeft. */
