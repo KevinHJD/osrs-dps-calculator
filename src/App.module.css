@@ -1,0 +1,27 @@
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.header {
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font: 700 clamp(1.5rem, 4vw, 2.2rem) / 1.2 var(--font-display);
+  color: var(--osrs-orange);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--parchment-300);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
